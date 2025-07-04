@@ -8,6 +8,11 @@ const fs = require('fs');
 const path = require('path');
 const client = new Client();
 const Tesseract = require('tesseract.js');
+// ffmpeg/fluent-ffmpeg setup
+const ffmpeg = require("fluent-ffmpeg");
+const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
+ffmpeg.setFfmpegPath(ffmpegPath);
+
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
@@ -29,46 +34,89 @@ client.on('ready', () => {
 client.on('messageCreate', async (message) => {
 if (message.attachments.size > 0) {
     const attachment = message.attachments.first();
-    const imageUrl = attachment.url;
-
-/*     console.log("Gelen görsel URL:", imageUrl); */
+    const fileUrl = attachment.url;
+    const fileName = attachment.name || "video.mp4"; // custom name default (server hata atıyor bazen)
+    //aklıma başka video uzantıları gelirse eklerim şimdilik bunlar ++++ ffmpeg ile çakışmaması için
+    const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".webm");
 
     try {
-        const response = await axios.get(imageUrl, { responseType: 'arraybuffer' });
+        const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
         const buffer = Buffer.from(response.data, 'binary');
 
-        fs.writeFileSync('temp_ocr.png', buffer);
-/*         console.log("Görsel diske yazıldı: temp_ocr.png"); */
+        if (isVideo) {
+            const videoPath = 'siksok31_video.mp4';
+            const outputImage = 'weloxugottens2eyim.png';
 
-        const result = await Tesseract.recognize('temp_ocr.png', 'eng');
-        const ocrText = result.data.text.trim();
-/*     console.log(ocrText); */
-        let history = conversationHistory.get(message.channel.id) || [];
-        const currentPrompt = createPrompt(ocrText, message.author.username);
-        const aiResponse = await getAIResponse(history, currentPrompt);
+            fs.writeFileSync(videoPath, buffer);
 
-        history.push({ role: 'user', parts: [{ text: ocrText }] });
-        history.push({ role: 'model', parts: [{ text: aiResponse }] });
+            await new Promise((resolve, reject) => {
+                ffmpeg(videoPath)
+                    .on("end", resolve)
+                    .on("error", reject)
+                    .screenshots({
+                        timestamps: ["0"],
+                        filename: outputImage,
+                        folder: "."
+                    });
+            });
 
-        if (history.length > MAX_HISTORY_MESSAGES * 2) {
-            history = history.slice(2);
+            const result = await Tesseract.recognize(outputImage, 'eng');
+            const ocrText = result.data.text.trim();
+
+            let history = conversationHistory.get(message.channel.id) || [];
+            const currentPrompt = createPrompt(ocrText, message.author.username);
+            const aiResponse = await getAIResponse(history, currentPrompt);
+
+            history.push({ role: 'user', parts: [{ text: ocrText }] });
+            history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+            if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                history = history.slice(2);
+            }
+            conversationHistory.set(message.channel.id, history);
+
+            let responseText = aiResponse;
+            const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+            if (wordCount > MAX_WORDS) {
+                responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+            }
+
+            message.channel.send(responseText);
+
+            fs.unlinkSync(videoPath);
+            fs.unlinkSync(outputImage);
+        } else {
+            // nonmp4 image handling 31 purna weloxu gottensikeyim.mp4
+            fs.writeFileSync('temp_ocr.png', buffer);
+            const result = await Tesseract.recognize('temp_ocr.png', 'eng');
+            const ocrText = result.data.text.trim();
+
+            let history = conversationHistory.get(message.channel.id) || [];
+            const currentPrompt = createPrompt(ocrText, message.author.username);
+            const aiResponse = await getAIResponse(history, currentPrompt);
+
+            history.push({ role: 'user', parts: [{ text: ocrText }] });
+            history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+            if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                history = history.slice(2);
+            }
+            conversationHistory.set(message.channel.id, history);
+
+            let responseText = aiResponse;
+            const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+            if (wordCount > MAX_WORDS) {
+                responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+            }
+
+            message.channel.send(responseText);
+
+            fs.unlinkSync('temp_ocr.png');
         }
-        conversationHistory.set(message.channel.id, history);
-
-        let responseText = aiResponse;
-        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
-        if (wordCount > MAX_WORDS) {
-            responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
-        }
-
-        message.channel.send(responseText);
-
-        fs.unlinkSync('temp_ocr.png');
     } catch (err) {
-       console.error("Hata:", err);
-        message.channel.send("Fotodaki pixelleri sayıyorum.........903 pixel vay be son rekorunu kırdın. Ama ben bu kadarını sayamam, çok az var. Lütfen yazılı olarak sorunu belirt.");
+        console.error("Hata (media handling):", err);
+        message.channel.send("Video ya da görsel işlenirken hata oluştu.");
     }
-
     return;
 }
 
@@ -242,6 +290,7 @@ function createPrompt(userMessage, username) {
     let prompt = `Mesajı "${username}" gönderdi.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran.)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""}
 Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
 Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
+hile açmanın kötü olduğundan bahsetme hiç bir şekilde çok sinir bozucu. buraya gelen herkes biliyor zaten bunu. sadece aklında tut.
 Kullanıcıya yardımcı ol, sorularını cevapla.
 Yanıtta sadece istenen metin olsun, ek bilgi verme.
 İnatçı olma, mesajı anlamazsan bile uygun bir şekilde cevap ver.
