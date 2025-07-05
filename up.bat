@@ -1,10 +1,17 @@
 @echo off
 cd /d "%~dp0"
 
+echo --- Güncellemeler çekiliyor (pull) ---
+git pull --rebase
+
+echo --- Değişiklikler ekleniyor ---
 git add .
 
-git commit -m "auto up1" 
+echo --- Commit atılıyor ---
+git commit -m "otomatik commit"
+
+echo --- Push ediliyor ---
 git push
 
-echo İşlem tamamlandı.
+echo --- İşlem tamamlandı ---
 pause
