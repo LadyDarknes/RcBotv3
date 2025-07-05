@@ -8,7 +8,6 @@ const fs = require('fs');
 const path = require('path');
 const client = new Client();
 const Tesseract = require('tesseract.js');
-// ffmpeg/fluent-ffmpeg setup
 const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
