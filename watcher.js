@@ -1,12 +1,12 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
-const path = require('path');
-
+//koda debug ekle üşeniyorum, her işlemden sonra
+//Done!
 let bot;
 
 function startBot() {
     bot = spawn('node', ['index.js'], { stdio: 'inherit' });
-    console.log("Başlatılıyor: Bot çalıştırılıyor...");
+    console.log("[BOT] Başlatıldı.");
 }
 
 function stopBot() {
@@ -20,18 +20,26 @@ startBot();
 
 setInterval(() => {
     if (fs.existsSync('stop.flag')) {
-        console.log("bot durduruluyor...");
+        console.log("[KONTROL] stop.flag bulundu, bot durduruluyor.");
         stopBot();
         fs.unlinkSync('stop.flag');
     }
 
     if (fs.existsSync('update.flag')) {
-        console.log("oto update");
+        console.log("[KONTROL] update.flag bulundu, güncelleniyor...");
         stopBot();
 
-        const gitPull = spawn('git', ['pull'], { stdio: 'inherit' });
-        gitPull.on('close', () => {
-            console.log("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
+        const gitPull = spawn('git', ['pull', 'origin', 'main'], {
+            stdio: 'inherit',
+            env: {
+                ...process.env,
+                GIT_ASKPASS: 'echo',
+                GIT_TERMINAL_PROMPT: '0'
+            }
+        });
+          
+        gitPull.on('close', (code) => {
+            console.log(`[GÜNCELLEME] Git pull bitti (kod ${code}), bot tekrar başlatılıyor.`);
             fs.unlinkSync('update.flag');
             startBot();
         });

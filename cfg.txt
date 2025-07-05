@@ -1,0 +1,3 @@
+[remote "origin"]
+    url = https://LadyDarknes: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@github.com/LadyDarknes/RcBotv3.git
+    fetch = +refs/heads/*:refs/remotes/origin/*
