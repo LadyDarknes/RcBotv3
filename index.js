@@ -187,7 +187,7 @@ if (!isMentioned && !isReplyToBot) {
 
 
     if (!userMessageContent) {
-        message.channel.send("311");
+        message.channel.send("3111");
         return;
     }
 
