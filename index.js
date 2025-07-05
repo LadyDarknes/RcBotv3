@@ -187,7 +187,7 @@ if (!isMentioned && !isReplyToBot) {
 
 
     if (!userMessageContent) {
-        message.channel.send("3111");
+        message.channel.send("Merhaba. Nasıl yardımcı olabilirim?");
         return;
     }
 
