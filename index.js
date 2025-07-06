@@ -55,6 +55,8 @@ client.on('messageCreate', async (message) => {
                 message.channel.send("Güncellemede Sorun Var");
             }
             return;
+        }else{
+            await message.channel.send(createPrompt(message.content));
         }
     }
 
