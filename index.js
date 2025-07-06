@@ -37,7 +37,7 @@ client.on('messageCreate', async (message) => {
         if (message.author.bot) return;
 
         const allowedUsers = ['osderda', 'swansizz'];
-             const isPermUser(allowedUsers.includes(message.author.username.toLowerCase());
+             const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
      if(isPermUser){
          message.channel.send(" Güncelleme başlatılıyor...");
          try {
