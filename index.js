@@ -47,7 +47,7 @@ client.on('messageCreate', async (message) => {
             const pullResult = await git.pull('origin', 'main'); 
             const size = pullResult.summary.changes;  //götünü sikim length
             if (size > 0) {
-                await message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
+                await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
             } else {
                 await  message.channel.send("Güncelleme mülleme yok gardaş");
             }
