@@ -340,8 +340,8 @@ Mesaj: "${userMessage}"`;
     } else if (lowered.includes('mal') || lowered.includes('salak') || lowered.includes('maymun')) {
         prompt = `Kullanıcı (${username}) hakaret içeren bir mesaj yazmış. Hafif alaycı ama yaratıcı bir şekilde yanıt ver:\n\nMesaj: "${userMessage}"`;
 
-    } else if (lowered.includes('dm bak') || lowered.includes('dm bakabilir misin?') || lowered.includes('maymun')) {
-        prompt = `Direkt olarak şunu yaz: yazacaklarını radanda yazabilirsin. Lütfen buradan belirt sorununu:\n\nMesaj: "${userMessage}"`;
+    } else if (lowered.includes('dm bak lütfen') || lowered.includes('dm bakabilir misin?') || lowered.includes('maymun')) {
+        prompt = `Kullanıcı (${username} dm bakmasını sitemiş birine ancak. yazacaklarını buradanda yazabilir. şöyle cevap ver: Lütfen buradan belirt sorununu:\n\nMesaj: "${userMessage}"`;
 
     } else if (lowered.includes('sevgili') || lowered.includes('sevişelim mi')) {
         prompt = `Kullanıcı (${username}) Seninle sevgili olmak istedi swansizi etiketleyip izin al izin verirse ol. Yanıtta sadece istenen metin olsun, ek bilgi verme. :\n\nMesaj: "${userMessage}"`;
