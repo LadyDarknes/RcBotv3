@@ -36,16 +36,22 @@ client.on('messageCreate', async (message) => {
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
          message.channel.send(" Güncelleme başlatılıyor...");
-        try { 
+         try {
             await git.reset(simpleGit.ResetMode.HARD);
             const pullResult = await git.pull('origin', 'main');
-            console.log("[DEBUG] Git pull:");
-            console.log(pullResult);
-            message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
-            process.exit(0); 
+            // console.log("[DEBUG] Git pull:");
+            // console.log(pullResult); 
+            let { files } = pullResult 
+            const size = files.lenght; 
+            if (size > 0) {
+                message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
+            } else {
+                message.channel.send("Güncelleme mülleme yok gardaş");
+            }
+             process.exit(0);
         } catch (err) {
-            console.error("[GÜNCELLEME HATASI]", err);
-            message.channel.send("update hatası");
+            console.error("[HATA]", err);
+                message.channel.send("Güncellemede Sorun Var");
         }
         return;
     }
@@ -202,7 +208,6 @@ if (!isMentioned && !isReplyToBot) {
     }
 
 
-// UPDATE TEST: 07/06/2025 UPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TEST
 //BURADAAAAAAAAAA
     if (!userMessageContent) {
         message.channel.send("Merhaba, nasıl yardımcı olabilirim?");
