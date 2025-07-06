@@ -210,7 +210,7 @@ if (!isMentioned && !isReplyToBot) {
 
 //BURADAAAAAAAAAA
     if (!userMessageContent) {
-        message.channel.send("hepinizi seviyorum <3");
+        message.channel.send("Merhaba, nasıl yardımcı olabilirim.");
         return;
     }
 
