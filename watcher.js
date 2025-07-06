@@ -5,13 +5,16 @@ const fs = require('fs');
 let bot;
 
 function startBot() {
+    if (bot) {
+        console.log("[BOT] Zaten çalışıyor, tekrar başlatılmadı.");
+        return;
+    }
     bot = spawn('node', ['index.js'], { stdio: 'inherit' });
     console.log("[BOT] Başlatıldı.");
 
     bot.on('exit', (code, signal) => {
         console.log(`[BOT] Kapanış kodu: ${code}, sinyal: ${signal}`);
-        console.log("[BOT] Bot kapandı, tekrar başlatılıyor...");
-        startBot();
+        bot = null; // null yaparak botu durduruldu olarak işaretleyip kendini öldür
     });
 
     bot.on('error', (err) => {
@@ -23,6 +26,7 @@ function stopBot() {
     if (bot) {
         bot.kill();
         console.log("[BOT] Durduruldu.");
+        bot = null;
     }
 }
 
