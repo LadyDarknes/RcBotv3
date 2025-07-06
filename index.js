@@ -452,6 +452,10 @@ Başlat menüsüne yaz: Core Isolation → Memory Integrity (Hafıza Bütünlü�
 Bilgisayarı yeniden başlat.
 Sonra tekrar dene. Artık daha az saçma hata göreceksin.
 
+13. realui yüklenmiyor.
+
+vpn kapat, dns değiştir
+
 listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat.
 
         :\n\nMesaj: "${userMessage}"`;
