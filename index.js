@@ -1,6 +1,8 @@
 require('dotenv').config();
 
 const { Client } = require('discord.js-selfbot-v13');
+const simpleGit = require('simple-git');
+const git = simpleGit();
 
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const axios = require('axios');
@@ -31,6 +33,23 @@ client.on('ready', () => {
     console.log(`Bot ID: ${client.user.id}`);
 });
 client.on('messageCreate', async (message) => {
+    // !güncelle komutu ile atcam en basiti sikerim
+    if (message.content.toLowerCase() === '!update') {
+        if (message.author.id !== client.user.id) return;
+
+        message.channel.send(" Güncelleme başlatılıyor...");
+        try {
+            const pullResult = await git.pull('origin', 'main');
+            message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
+
+            process.exit(0); 
+        } catch (err) {
+            console.error("[GÜNCELLEME HATASI]", err);
+            message.channel.send("update hatası");
+        }
+        return;
+    }
+
 if (message.attachments.size > 0) {
     const attachment = message.attachments.first();
     const fileUrl = attachment.url;
