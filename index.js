@@ -35,13 +35,18 @@ client.on('ready', () => {
 client.on('messageCreate', async (message) => {
     // !güncelle komutu ile atcam en basiti sikerim
     if (message.content.toLowerCase() === '!update') {
-        if (message.author.id !== client.user.id) return;
+        // Komutu herkes kullanabilir, sadece botların kullanmasını engelle
+        if (message.author.bot) return;
 
+        console.log(`[DEBUG] !update komutu tetiklendi. Kullanıcı: ${message.author.tag} (${message.author.id})`);
         message.channel.send(" Güncelleme başlatılıyor...");
         try {
+            console.log("[DEBUG] Git pull başlatılıyor...");
             const pullResult = await git.pull('origin', 'main');
+            console.log("[DEBUG] Git pull sonucu:", pullResult);
             message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
 
+            console.log("[DEBUG] process.exit(0) çağrılıyor...");
             process.exit(0); 
         } catch (err) {
             console.error("[GÜNCELLEME HATASI]", err);

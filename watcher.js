@@ -1,11 +1,22 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 
+
 let bot;
 
 function startBot() {
     bot = spawn('node', ['index.js'], { stdio: 'inherit' });
     console.log("[BOT] Başlatıldı.");
+
+    bot.on('exit', (code, signal) => {
+        console.log(`[BOT] Kapanış kodu: ${code}, sinyal: ${signal}`);
+        console.log("[BOT] Bot kapandı, tekrar başlatılıyor...");
+        startBot();
+    });
+
+    bot.on('error', (err) => {
+        console.error("[BOT] Hata oluştu:", err);
+    });
 }
 
 function stopBot() {
@@ -16,6 +27,7 @@ function stopBot() {
 }
 
 startBot();
+
 
 setInterval(() => {
     if (fs.existsSync('stop.flag')) {
