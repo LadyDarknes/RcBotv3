@@ -42,7 +42,6 @@ client.on('messageCreate', async (message) => {
             // console.log("[DEBUG] Git pull:");
             // console.log(pullResult); 
             let { files } = pullResult 
-            console.log(files);
             const size = files.lenght; 
             if (size > 0) {
                 await message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
