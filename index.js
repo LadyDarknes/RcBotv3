@@ -205,7 +205,7 @@ if (!isMentioned && !isReplyToBot) {
 // UPDATE TEST: 07/06/2025 UPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TEST
 //BURADAAAAAAAAAA
     if (!userMessageContent) {
-        message.channel.send("güncel versiyon);
+        message.channel.send("syntax hatalarını s2m");
         return;
     }
 
