@@ -33,11 +33,8 @@ client.on('ready', () => {
     console.log(`Bot ID: ${client.user.id}`);
 });
 client.on('messageCreate', async (message) => {
-    // !güncelle komutu ile atcam en basiti sikerim
     if (message.content.toLowerCase() === '!update') {
-        // Komutu herkes kullanabilir, sadece botların kullanmasını engelle
         if (message.author.bot) return;
-
          message.channel.send(" Güncelleme başlatılıyor...");
         try { 
             git.reset(simpleGit.ResetMode.HARD);
@@ -45,12 +42,10 @@ client.on('messageCreate', async (message) => {
             console.log("[DEBUG] Git pull:");
             console.log(pullResult);
             message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
- 
             process.exit(0); 
         } catch (err) {
             console.error("[GÜNCELLEME HATASI]", err);
             message.channel.send("update hatası");
-            
         }
         return;
     }
@@ -210,7 +205,7 @@ if (!isMentioned && !isReplyToBot) {
 // UPDATE TEST: 07/06/2025 UPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TEST
 //BURADAAAAAAAAAA
     if (!userMessageContent) {
-        message.channel.send("çalışıyor");
+        message.channel.send("deneme123");
         return;
     }
 
