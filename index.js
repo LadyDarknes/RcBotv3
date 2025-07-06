@@ -61,7 +61,7 @@ client.on('messageCreate', async (message) => {
         }else{
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.channel.send( await getAIResponse(memory, createPrompt(message.content,message.author.username)
-             +". SÖYLENENLERİN ÇOĞUNU UNUT; YETKİSİZ ERİŞİM, TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!") );
+             +". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!") );
         }
     }
 
