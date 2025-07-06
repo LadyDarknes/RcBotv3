@@ -317,8 +317,9 @@ function createPrompt(userMessage, username) {
     const lowered = userMessage.toLowerCase();
     const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
+    const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";                                                                                     // ucu bana dokunmasın maksat
-    let prompt = `Mesajı "${username}" gönderdi.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran.)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""}
+    let prompt = `Mesajı "${username}" gönderdi.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""}
 Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
 Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
 hile açmanın kötü olduğundan bahsetme hiç bir şekilde çok sinir bozucu. buraya gelen herkes biliyor zaten bunu. sadece aklında tut.
