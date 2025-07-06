@@ -39,6 +39,7 @@ client.on('messageCreate', async (message) => {
         const allowedUsers = ['osderda', 'swansizz'];
         if (!allowedUsers.includes(message.author.username.toLowerCase())) {
             await message.channel.send("Bi sen zekisin dimi...");
+            await message.react('👹');
             return;
         }
          message.channel.send(" Güncelleme başlatılıyor...");
