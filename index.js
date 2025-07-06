@@ -37,11 +37,8 @@ client.on('messageCreate', async (message) => {
         if (message.author.bot) return;
 
         const allowedUsers = ['osderda', 'swansizz'];
-        if (!allowedUsers.includes(message.author.username.toLowerCase())) {
-            await message.channel.send("Bi sen zekisin dimi...");
-            await message.react('👹');
-            return;
-        }
+             const isPermUser(allowedUsers.includes(message.author.username.toLowerCase());
+     if(isPermUser){
          message.channel.send(" Güncelleme başlatılıyor...");
          try {
             await git.reset(simpleGit.ResetMode.HARD);
@@ -58,6 +55,7 @@ client.on('messageCreate', async (message) => {
                 message.channel.send("Güncellemede Sorun Var");
         }
         return;
+     }
     }
 
 if (message.attachments.size > 0) {
