@@ -37,25 +37,25 @@ client.on('messageCreate', async (message) => {
         if (message.author.bot) return;
 
         const allowedUsers = ['osderda', 'swansizz'];
-             const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
-     if(isPermUser){
-         message.channel.send(" Güncelleme başlatılıyor...");
-         try {
-            await git.reset(simpleGit.ResetMode.HARD);
-            const pullResult = await git.pull('origin', 'main'); 
-            const size = pullResult.summary.changes;  //götünü sikim length
-            if (size > 0) {
-                await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
-            } else {
-                await  message.channel.send("Güncelleme mülleme yok gardaş");
-            }
-             process.exit(0);
-        } catch (err) {
-            console.error("[HATA]", err);
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+            message.channel.send(" Güncelleme başlatılıyor...");
+            try {
+                await git.reset(simpleGit.ResetMode.HARD);
+                const pullResult = await git.pull('origin', 'main');
+                const size = pullResult.summary.changes;  //götünü sikim length
+                if (size > 0) {
+                    await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
+                } else {
+                    await message.channel.send("Güncelleme mülleme yok gardaş");
+                }
+                process.exit(0);
+            } catch (err) {
+                console.error("[HATA]", err);
                 message.channel.send("Güncellemede Sorun Var");
+            }
+            return;
         }
-        return;
-     }
     }
 
 if (message.attachments.size > 0) {
