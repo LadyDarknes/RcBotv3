@@ -38,7 +38,7 @@ client.on('messageCreate', async (message) => {
 
         const allowedUsers = ['osderda', 'swansizz'];
         if (!allowedUsers.includes(message.author.username.toLowerCase())) {
-            await message.channel.send("Bu komutu sadece yetkili kişiler kullanabilir.");
+            await message.channel.send("Bi sen zekisin dimi...");
             return;
         }
          message.channel.send(" Güncelleme başlatılıyor...");
