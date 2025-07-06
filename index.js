@@ -56,7 +56,7 @@ client.on('messageCreate', async (message) => {
             }
             return;
         }else{
-            await message.channel.send(createPrompt(message.content));
+            await message.channel.send(createPrompt(message.content),message.author.username);
         }
     }
 
