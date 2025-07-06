@@ -213,7 +213,7 @@ if (!isMentioned && !isReplyToBot) {
 
 //BURADAAAAAAAAAA
     if (!userMessageContent) {
-        message.channel.send("Merhaba, nasıl yardımcı olabilirim?");
+        message.channel.send("Merhaba, nasıl yardımcı olabilirim??");
         return;
     }
 
