@@ -323,7 +323,7 @@ Karşındakini sürekli tii ye alma ve dalge geçme.
 çözüm ver açıklama yap ama çook kısa olsun.
 kaynakların:
 https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
-
+Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
 Mesaj: "${userMessage}"`;
 
     // özel durumlar if else döngüsü bozulursa while al
