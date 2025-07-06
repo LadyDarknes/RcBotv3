@@ -37,8 +37,8 @@ client.on('messageCreate', async (message) => {
         if (message.author.bot) return;
          message.channel.send(" Güncelleme başlatılıyor...");
         try { 
-            git.reset(simpleGit.ResetMode.HARD);
-            const pullResult =  git.pull('origin', 'main');
+            await git.reset(simpleGit.ResetMode.HARD);
+            const pullResult = await git.pull('origin', 'main');
             console.log("[DEBUG] Git pull:");
             console.log(pullResult);
             message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
