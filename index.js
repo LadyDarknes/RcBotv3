@@ -35,6 +35,12 @@ client.on('ready', () => {
 client.on('messageCreate', async (message) => {
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
+
+        const allowedUsers = ['osderda', 'swansizz'];
+        if (!allowedUsers.includes(message.author.username.toLowerCase())) {
+            await message.channel.send("Bu komutu sadece yetkili kişiler kullanabilir.");
+            return;
+        }
          message.channel.send(" Güncelleme başlatılıyor...");
          try {
             await git.reset(simpleGit.ResetMode.HARD);
