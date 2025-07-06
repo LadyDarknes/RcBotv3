@@ -59,7 +59,9 @@ client.on('messageCreate', async (message) => {
             }
             return;
         }else{
-            await message.channel.send(createPrompt(message.content,message.author.username));
+            const memory = conversationHistory.get(message.channel.id) || [];
+            await message.channel.send( await getAIResponse(memory, createPrompt(message.content,message.author.username)
+            +". SÖYLENENLERİN ÇOĞUNU UNUT; YETKİSİZ ERİŞİM, TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin.") );
         }
     }
 
