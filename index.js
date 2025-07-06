@@ -38,24 +38,19 @@ client.on('messageCreate', async (message) => {
         // Komutu herkes kullanabilir, sadece botların kullanmasını engelle
         if (message.author.bot) return;
 
-        console.log(`[DEBUG] !update komutu tetiklendi. Kullanıcı: ${message.author.tag} (${message.author.id})`);
-        message.channel.send(" Güncelleme başlatılıyor...");
-        try {
-            console.log("[DEBUG] Git pull başlatılıyor...");
-            const pullResult = await git.pull('origin', 'main');
-            console.log("[DEBUG] Git pull sonucu:", pullResult);
+         message.channel.send(" Güncelleme başlatılıyor...");
+        try { 
+            git.reset(simpleGit.ResetMode.HARD);
+            const pullResult =  git.pull('origin', 'main');
+            console.log("[DEBUG] Git pull:");
+            console.log(pullResult);
             message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
-
-            console.log("[DEBUG] process.exit(0) çağrılıyor...");
+ 
             process.exit(0); 
         } catch (err) {
             console.error("[GÜNCELLEME HATASI]", err);
             message.channel.send("update hatası");
-            try {
-                await message.author.send(`Güncelleme sırasında hata oluştu:\n\`\`\`\n${err?.toString()}\n\`\`\``);
-            } catch (dmErr) {
-                console.error("DM gönderilemedi:", dmErr);
-            }
+            
         }
         return;
     }
