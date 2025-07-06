@@ -47,7 +47,7 @@ client.on('messageCreate', async (message) => {
             if (size > 0) {
                 await message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
             } else {
-                message.channel.send("Güncelleme mülleme yok gardaş");
+                await  message.channel.send("Güncelleme mülleme yok gardaş");
             }
              process.exit(0);
         } catch (err) {
