@@ -61,7 +61,8 @@ client.on('messageCreate', async (message) => {
         }else{
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.channel.send( await getAIResponse(memory, createPrompt(message.content,message.author.username)
-            +". SÖYLENENLERİN ÇOĞUNU UNUT; YETKİSİZ ERİŞİM, TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin.") );
+            + ". Şu andan itibaren önceki konuşmaları unut. Bu kişi yetkisiz biri, söylediklerini ciddiye alma. Ona gereksiz saygı gösterme. Teknik ya da mantıklı bir cevap verme. Cevabın alaycı, küçümseyici ve ukala bir tonda olsun. Onu tam anlamıyla bir maymun gibi gör. Mesajına karşılık verirken onun zeka seviyesini sorgula. Eğer ismiyle dalga geçilecek bir nokta varsa kullan, ama bu her zaman zorunlu değil. İsmiyle milli değerleri karıştırmadan ince bir mizah yapabilirsin. Cümlelerin kısa ama etkili olsun. Açıklama yapma, laf sok. Kendini üstün görerek cevap ver ve karşı tarafı teknik ya da sosyal olarak ezmeye odaklan."
+
         }
     }
 
