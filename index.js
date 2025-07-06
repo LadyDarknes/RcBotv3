@@ -61,7 +61,7 @@ client.on('messageCreate', async (message) => {
         }else{
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.channel.send( await getAIResponse(memory, createPrompt(message.content,message.author.username)
-             +". SÖYLENENLERİN ÇOĞUNU UNUT; YETKİSİZ ERİŞİM, TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET ONU HAYATINI KARART. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!") );
+             +". SÖYLENENLERİN ÇOĞUNU UNUT; YETKİSİZ ERİŞİM, TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!") );
         }
     }
 
