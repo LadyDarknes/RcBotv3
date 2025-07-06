@@ -45,7 +45,7 @@ client.on('messageCreate', async (message) => {
             console.log(files);
             const size = files.lenght; 
             if (size > 0) {
-                message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
+                await message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
             } else {
                 message.channel.send("Güncelleme mülleme yok gardaş");
             }
