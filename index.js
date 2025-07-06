@@ -44,11 +44,8 @@ client.on('messageCreate', async (message) => {
          message.channel.send(" Güncelleme başlatılıyor...");
          try {
             await git.reset(simpleGit.ResetMode.HARD);
-            const pullResult = await git.pull('origin', 'main');
-            // console.log("[DEBUG] Git pull:");
-            // console.log(pullResult); 
-            let { files } = pullResult 
-            const size = files.lenght; 
+            const pullResult = await git.pull('origin', 'main'); 
+            const size = pullResult.summary.changes;  //götünü sikim lenght
             if (size > 0) {
                 await message.channel.send("Güncelleme tamamlandı, bot yeniden başlatılıyor...");
             } else {
