@@ -68,8 +68,7 @@ client.on('messageCreate', async (message) => {
 if (message.attachments.size > 0) {
     const attachment = message.attachments.first();
     const fileUrl = attachment.url;
-    const fileName = attachment.name || "video.mp4"; // custom name default (server hata atıyor bazen)
-    //aklıma başka video uzantıları gelirse eklerim şimdilik bunlar ++++ ffmpeg ile çakışmaması için
+    const fileName = attachment.name || "video.mp4";
     const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".webm");
 
     try {
@@ -172,12 +171,10 @@ if (!isMentioned && !isReplyToBot) {
     const userMessageContent = message.content.replace(botMention, '').trim();
 
 
-// coplot şurayı kontrol et, soru eki bypasslarını götten seks uygula
+
     const hataliSoruEkleri = [
-    // Normal halleri
     "mısın", "misin", "muşsun", "mişsin", "musun", "müsün",
     "mıyım", "muyum", "miyim", "muymuşum", "müyüm",
-    // Sık yapılan sansürlü/troll halleri
     "m1s1n", "m1sin", "m1şsin", "m1ssin", "mu$un", "mvsun", "mu5un", "mu5sun",
     "rnısın", "rnisin", "rnusun", "rnüsün", "rnuyum", "rnüyüm",
     "m1y1m", "m1yum", "m1yım", "m1yüm", "muymu$um", "muymu5um",
@@ -187,22 +184,15 @@ if (!isMentioned && !isReplyToBot) {
     "mvsin", "mvsın", "mvsün", "mvsım",
     "m1şs1n", "m1şsin", "m1ssin", "mi$in", "mi$in", "mi5in",
     "muymuşum", "muymusum", "muymuşüm", "muymuşım",
-    // Harf değişimleri
     "rnısın", "rn1s1n", "rn1sin", "rn1şsin", "rn1ssin",
     "m1y1m", "m1yum", "m1yım", "m1yüm",
     "muymu$um", "muymu5um", "muymvsum",
-    // Ş yerine sh
     "mishin", "mushsun", "mushin", "mushum", "mushsun", "mushsin",
-    // S yerine $
     "mı$ın", "mi$in", "mu$un", "mü$ün", "mu$um", "mü$üm",
-    // S yerine 5
     "mı5ın", "mi5in", "mu5un", "mü5ün", "mu5um", "mü5üm",
-    // U yerine v
     "mısvn", "misvn", "mvsun", "mvsün", "mvyum", "mvyüm",
-    // Kombinasyonlar
     "m1$1n", "m1$in", "m1$sin", "m1$şin", "m1$şın", "m1$şüm",
     "m1v1m", "m1vım", "m1vüm", "m1vyum",
-    // Ekstra
     "muymuşum", "muymuşüm", "muymuşım", "muymuşım", "muymuşüm"
 ];
 
