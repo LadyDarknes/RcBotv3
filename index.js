@@ -423,7 +423,35 @@ Bu çözüm sadece Wolftü için değil, tüm hileler için geçerlidir.
 10. "0x0000000000000E1" Hatası (Yüklendi ama Hiçbir Şey Gelmiyor)
 Çözüm: Defender'daki Gerçek zamanlı koruma ve Virüs koruma araçlarını kapat.
 Bu çözümleri sadece uygun olduğunda at her zaman atma. Genel olarak her zaman kullanıcının mesaj içeriğine uygun yaz.
-    
+
+11. [!] Your PubgM architecture is not supported. [+] Gameloop PubgM X32 architecture is supported.
+[!!] Crash at addr 0x00000001400BEA2E by 0xc0000005 -> Please report this issue to Osderda.
+Çözüm:
+
+Bak şimdi, olay şu:
+Hile sadece 32 bit PUBG Mobile sürümünde çalışır. Senin oyun 64 bit olabilir.
+
+🔧 Adım 1: Oyunu aç. Oyun içindeyken F8 tuşuna bas.
+🧠 Eğer hâlâ ekranda "64 bit detected" gibisinden bir şey çıkıyorsa...
+
+💥 Oyun 64 bit’tir.
+📥 Git 32 bit sürümünü kur. Hile onu sever.
+
+“Ama ben zaten 32 bitim” diyorsan: O zaman crash adresini (0x00000001400BEA2E) ve exception kodunu (0xc0000005) bir yere kopyala ve bana (Osderda) bildir. İnceleyelim, çözüm buluruz.
+
+12. Error translate
+Çözüm:
+
+⚙️ Büyük ihtimalle Hyper-V koruması açık.
+Bu hata genelde HVCI (Memory Integrity) yüzünden olur. Kapalı olması gerek.
+
+📛 Adım 1:
+Başlat menüsüne yaz: Core Isolation → Memory Integrity (Hafıza Bütünlüğü) kısmını KAPAT.
+
+🧊 Adım 2:
+Bilgisayarı yeniden başlat.
+Sonra tekrar dene. Artık daha az saçma hata göreceksin.
+
 listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat.
 
         :\n\nMesaj: "${userMessage}"`;
