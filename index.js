@@ -210,7 +210,7 @@ if (!isMentioned && !isReplyToBot) {
 // UPDATE TEST: 07/06/2025 UPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TESTUPDATE TEST
 //BURADAAAAAAAAAA
     if (!userMessageContent) {
-        message.channel.send("denemeson");
+        message.channel.send("purna");
         return;
     }
 
