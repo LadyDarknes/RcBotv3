@@ -36,10 +36,7 @@ client.on('messageCreate', async (message) => {
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
 
-          if (!message.author || !message.author.username) {
-            message.channel.send("hayallerim..Umutlarım..gençliğim...");
-            return;
-        }
+
 
         
         const allowedUsers = ['osderda', 'swansizz'];
