@@ -51,6 +51,11 @@ client.on('messageCreate', async (message) => {
         } catch (err) {
             console.error("[GÜNCELLEME HATASI]", err);
             message.channel.send("update hatası");
+            try {
+                await message.author.send(`Güncelleme sırasında hata oluştu:\n\`\`\`\n${err?.toString()}\n\`\`\``);
+            } catch (dmErr) {
+                console.error("DM gönderilemedi:", dmErr);
+            }
         }
         return;
     }
@@ -353,7 +358,7 @@ Mesaj: "${userMessage}"`;
  }
 
 if (lowered.includes('developer')) {
-    prompt = `Seni kodlayan kişi benim. swansizz\n\n
+    prompt = `Seni kodlayan kişi benim. swansizi\n\n
  \n\nMesaj: "${userMessage}"`;
  }
 
