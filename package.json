@@ -7,6 +7,7 @@
     "dotenv": "^16.5.0",
     "fluent-ffmpeg": "^2.1.3",
     "fs": "^0.0.1-security",
+    "simple-git": "^3.28.0",
     "tesseract.js": "^6.0.1"
   },
   "name": "selfbot-frame---v1.0.1",

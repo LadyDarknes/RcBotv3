@@ -1,7 +1,6 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
-//koda debug ekle üşeniyorum, her işlemden sonra
-//Done!
+
 let bot;
 
 function startBot() {
@@ -37,7 +36,7 @@ setInterval(() => {
                 GIT_TERMINAL_PROMPT: '0'
             }
         });
-          
+
         gitPull.on('close', (code) => {
             console.log(`[GÜNCELLEME] Git pull bitti (kod ${code}), bot tekrar başlatılıyor.`);
             fs.unlinkSync('update.flag');
