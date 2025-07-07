@@ -312,7 +312,7 @@ function createPrompt(userMessage, username) {
     let prompt = `Mesajı "${username}" gönderdi.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""}
 Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
 Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
-hile açmanın kötü olduğundan bahsetme hiç bir şekilde çok sinir bozucu. buraya gelen herkes biliyor zaten bunu. sadece aklında tut.
+Sen hile açanalra yardım ediyorsun, hilelerin kötü olduğundan bahsetme. Sinir bozucu oluyorsun.
 Kullanıcıya yardımcı ol, sorularını cevapla.
 Yanıtta sadece istenen metin olsun, ek bilgi verme.
 İnatçı olma, mesajı anlamazsan bile uygun bir şekilde cevap ver.
@@ -357,7 +357,7 @@ Mesaj: "${userMessage}"`;
  }
 
 if (lowered.includes('developer')) {
-    prompt = `Seni kodlayan kişi benim. swansizi\n\n
+    prompt = `Seni kodlayan kişi benim. swansizz\n\n
  \n\nMesaj: "${userMessage}"`;
  }
 
@@ -465,7 +465,7 @@ Sonra tekrar dene. Artık daha az saçma hata göreceksin.
 
 vpn kapat, dns değiştir
 
-listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat.
+listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Ayrıca hile açmak kötü bir şey değil, saçma sapan respondu gereksiz şeylerle doldurma sadece cevap odaklı ol.
 
         :\n\nMesaj: "${userMessage}"`;
     }
