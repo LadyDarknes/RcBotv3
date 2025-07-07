@@ -1,524 +1,524 @@
-require('dotenv').config();
+    require('dotenv').config();
 
-const { Client } = require('discord.js-selfbot-v13');
-const simpleGit = require('simple-git');
-const git = simpleGit();
+    const { Client } = require('discord.js-selfbot-v13');
+    const simpleGit = require('simple-git');
+    const git = simpleGit();
 
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-const axios = require('axios');
-const fs = require('fs');
-const path = require('path');
-const client = new Client();
-const Tesseract = require('tesseract.js');
-const ffmpeg = require("fluent-ffmpeg");
-const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
-ffmpeg.setFfmpegPath(ffmpegPath);
+    const { GoogleGenerativeAI } = require('@google/generative-ai');
+    const axios = require('axios');
+    const fs = require('fs');
+    const path = require('path');
+    const client = new Client();
+    const Tesseract = require('tesseract.js');
+    const ffmpeg = require("fluent-ffmpeg");
+    const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
+    ffmpeg.setFfmpegPath(ffmpegPath);
 
-const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
+    const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
+    const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+    const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 
-const MAX_WORDS = 100; 
-const MAX_HISTORY_MESSAGES = 20;
+    const MAX_WORDS = 100; 
+    const MAX_HISTORY_MESSAGES = 20;
 
-const conversationHistory = new Map(); 
-
-
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
-
-client.on('ready', () => {
-    console.log(`Logged in as ${client.user.tag}!`);
-    console.log(`Hedef Kanal ID: ${TARGET_CHANNEL_ID}`);
-    console.log(`Bot ID: ${client.user.id}`);
-});
-client.on('messageCreate', async (message) => {
-    if (message.content.toLowerCase() === '!update') {
-        if (message.author.bot) return;
+    const conversationHistory = new Map(); 
 
 
+    const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+    const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 
-        
-        const allowedUsers = ['osderda', 'swansizz'];
-        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
-        if (isPermUser) {
-            message.channel.send(" Güncelleme başlatılıyor...");
-            try {
-                await git.reset(simpleGit.ResetMode.HARD);
-                const pullResult = await git.pull('origin', 'main');
-                const size = pullResult.summary.changes;  //götünü sikim length
-                if (size > 0) {
-                    await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
-                } else {
-                    await message.channel.send("Güncelleme mülleme yok gardaş");
+    client.on('ready', () => {
+        console.log(`Logged in as ${client.user.tag}!`);
+        console.log(`Hedef Kanal ID: ${TARGET_CHANNEL_ID}`);
+        console.log(`Bot ID: ${client.user.id}`);
+    });
+    client.on('messageCreate', async (message) => {
+        if (message.content.toLowerCase() === '!update') {
+            if (message.author.bot) return;
+
+
+
+            
+            const allowedUsers = ['osderda', 'swansizz'];
+            const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+            if (isPermUser) {
+                message.channel.send(" Güncelleme başlatılıyor...");
+                try {
+                    await git.reset(simpleGit.ResetMode.HARD);
+                    const pullResult = await git.pull('origin', 'main');
+                    const size = pullResult.summary.changes;  //götünü sikim length
+                    if (size > 0) {
+                        await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
+                    } else {
+                        await message.channel.send("Güncelleme mülleme yok gardaş");
+                    }
+                    process.exit(0);
+                } catch (err) {
+                    console.error("[HATA]", err);
+                    message.channel.send("Güncellemede Sorun Var");
                 }
-                process.exit(0);
-            } catch (err) {
-                console.error("[HATA]", err);
-                message.channel.send("Güncellemede Sorun Var");
+                return;
+            }else{
+                const memory = conversationHistory.get(message.channel.id) || [];
+                await message.channel.send( await getAIResponse(memory, createPrompt(message.content,message.author.username)
+                +". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!") );
             }
-            return;
-        }else{
-            const memory = conversationHistory.get(message.channel.id) || [];
-            await message.channel.send( await getAIResponse(memory, createPrompt(message.content,message.author.username)
-             +". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!") );
-        }
-    }
-
-if (message.attachments.size > 0) {
-    const attachment = message.attachments.first();
-    const fileUrl = attachment.url;
-    const fileName = attachment.name || "video.mp4";
-    const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".webm");
-
-    try {
-        const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
-        const buffer = Buffer.from(response.data, 'binary');
-
-        if (isVideo) {
-            const videoPath = 'siksok31_video.mp4';
-            const outputImage = 'weloxugottens2eyim.png';
-
-            fs.writeFileSync(videoPath, buffer);
-
-            await new Promise((resolve, reject) => {
-                ffmpeg(videoPath)
-                    .on("end", resolve)
-                    .on("error", reject)
-                    .screenshots({
-                        timestamps: ["0"],
-                        filename: outputImage,
-                        folder: "."
-                    });
-            });
-
-            const result = await Tesseract.recognize(outputImage, 'eng');
-            const ocrText = result.data.text.trim();
-
-            let history = conversationHistory.get(message.channel.id) || [];
-            const currentPrompt = createPrompt(ocrText, message.author.username);
-            const aiResponse = await getAIResponse(history, currentPrompt);
-
-            history.push({ role: 'user', parts: [{ text: ocrText }] });
-            history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
-            if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                history = history.slice(2);
-            }
-            conversationHistory.set(message.channel.id, history);
-
-            let responseText = aiResponse;
-            const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
-            if (wordCount > MAX_WORDS) {
-                responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
-            }
-
-            message.channel.send(responseText);
-
-            fs.unlinkSync(videoPath);
-            fs.unlinkSync(outputImage);
-        } else {
-            // nonmp4 image handling 31 purna weloxu gottensikeyim.mp4
-            fs.writeFileSync('temp_ocr.png', buffer);
-            const result = await Tesseract.recognize('temp_ocr.png', 'eng');
-            const ocrText = result.data.text.trim();
-
-            let history = conversationHistory.get(message.channel.id) || [];
-            const currentPrompt = createPrompt(ocrText, message.author.username);
-            const aiResponse = await getAIResponse(history, currentPrompt);
-
-            history.push({ role: 'user', parts: [{ text: ocrText }] });
-            history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
-            if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                history = history.slice(2);
-            }
-            conversationHistory.set(message.channel.id, history);
-
-            let responseText = aiResponse;
-            const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
-            if (wordCount > MAX_WORDS) {
-                responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
-            }
-
-            message.channel.send(responseText);
-
-            fs.unlinkSync('temp_ocr.png');
-        }
-    } catch (err) {
-        console.error("Hata (media handling):", err);
-        message.channel.send("Video ya da görsel işlenirken hata oluştu.");
-    }
-    return;
-}
-
-
- 
-    if (message.author.bot) return;
-    if (message.author.id === client.user.id) return;
-    if (message.channel.id !== TARGET_CHANNEL_ID) return;
-
-const botMention = new RegExp(`<@!?${client.user.id}>`);
-const isMentioned = message.content.match(botMention);
-const isReplyToBot = message.reference 
-    && (await message.channel.messages.fetch(message.reference.messageId))
-    .author.id === client.user.id;
-
-if (!isMentioned && !isReplyToBot) {
-    return;
-}
-
-    const userMessageContent = message.content.replace(botMention, '').trim();
-
-
-
-    const hataliSoruEkleri = [
-    "mısın", "misin", "muşsun", "mişsin", "musun", "müsün",
-    "mıyım", "muyum", "miyim", "muymuşum", "müyüm",
-    "m1s1n", "m1sin", "m1şsin", "m1ssin", "mu$un", "mvsun", "mu5un", "mu5sun",
-    "rnısın", "rnisin", "rnusun", "rnüsün", "rnuyum", "rnüyüm",
-    "m1y1m", "m1yum", "m1yım", "m1yüm", "muymu$um", "muymu5um",
-    "muymuşum", "muymusum", "muymvsun", "muymvsüm",
-    "mıy1m", "muy1m", "miy1m", "müy1m",
-    "m1yım", "m1yum", "m1yüm",
-    "mvsin", "mvsın", "mvsün", "mvsım",
-    "m1şs1n", "m1şsin", "m1ssin", "mi$in", "mi$in", "mi5in",
-    "muymuşum", "muymusum", "muymuşüm", "muymuşım",
-    "rnısın", "rn1s1n", "rn1sin", "rn1şsin", "rn1ssin",
-    "m1y1m", "m1yum", "m1yım", "m1yüm",
-    "muymu$um", "muymu5um", "muymvsum",
-    "mishin", "mushsun", "mushin", "mushum", "mushsun", "mushsin",
-    "mı$ın", "mi$in", "mu$un", "mü$ün", "mu$um", "mü$üm",
-    "mı5ın", "mi5in", "mu5un", "mü5ün", "mu5um", "mü5üm",
-    "mısvn", "misvn", "mvsun", "mvsün", "mvyum", "mvyüm",
-    "m1$1n", "m1$in", "m1$sin", "m1$şin", "m1$şın", "m1$şüm",
-    "m1v1m", "m1vım", "m1vüm", "m1vyum",
-    "muymuşum", "muymuşüm", "muymuşım", "muymuşım", "muymuşüm"
-];
-
-    const soruEkiHatasıVar = hataliSoruEkleri.some(eki =>
-        userMessageContent.toLowerCase().includes(eki) &&
-        !userMessageContent.toLowerCase().includes(" " + eki)
-    );
-
-    if (soruEkiHatasıVar) {
-        message.channel.send("Soru eklerini ayrı yaz lütfen.");
-        return;
-    }
-
-
-//BURADAAAAAAAAAA
-    if (!userMessageContent) {
-        message.channel.send("Merhaba, nasıl yardımcı olabilirim??");
-        return;
-    }
-
-
-    if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
-        const mention = message.mentions.users.first();
-
-        if (!mention) {
-            message.channel.send("Kime çakacağımı belirtmedin, birini etiketlemen gerek.");
-            return;
         }
 
-        const lowered = userMessageContent.toLowerCase();
-        const isAnonymous =
-            lowered.includes('isimsiz') ||
-            lowered.includes('anonim') ||
-            lowered.includes('gizli') ||
-            lowered.includes('adı geçmesin');
-
-        let dmContent = userMessageContent
-            .replace(/<@!?\d+>/g, '')
-            .replace(/şuna selam çak/gi, '')
-            .replace(/dm at/gi, '')
-            .replace(/isimsiz/gi, '')
-            .replace(/anonim/gi, '')
-            .replace(/gizli/gi, '')
-            .replace(/adı geçmesin/gi, '')
-            .trim();
-
-        if (!dmContent) dmContent = "Selam!";
-
-        const sender = isAnonymous ? "No Name biri" : message.author.username;
+    if (message.attachments.size > 0) {
+        const attachment = message.attachments.first();
+        const fileUrl = attachment.url;
+        const fileName = attachment.name || "video.mp4";
+        const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
 
         try {
-            await mention.send(`👋 ${sender} sana şunu dememi istedi:\n\n${dmContent}`);
-            message.channel.send("DM yollandı.");
-        } catch (err) {
-            console.error("DM atılırken hata:", err);
-            message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
-        }
+            const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
+            const buffer = Buffer.from(response.data, 'binary');
 
-        return; // Aldığın hata return koymayı unuttuğun için.
-    }
+            if (isVideo) {
+                const videoPath = 'siksok31_video.mp4';
+                const outputImage = 'weloxugottens2eyim.png';
 
-        if (userMessageContent.toLowerCase().includes('ben kimim') || userMessageContent.toLowerCase().includes('dm at')) {
-        const mention = message.mentions.users.first();
-    }
+                fs.writeFileSync(videoPath, buffer);
 
+                await new Promise((resolve, reject) => {
+                    ffmpeg(videoPath)
+                        .on("end", resolve)
+                        .on("error", reject)
+                        .screenshots({
+                            timestamps: ["0"],
+                            filename: outputImage,
+                            folder: "."
+                        });
+                });
 
+                const result = await Tesseract.recognize(outputImage, 'eng');
+                const ocrText = result.data.text.trim();
 
-    let history = conversationHistory.get(message.channel.id) || [];
+                let history = conversationHistory.get(message.channel.id) || [];
+                const currentPrompt = createPrompt(ocrText, message.author.username);
+                const aiResponse = await getAIResponse(history, currentPrompt);
 
-    try {
+                history.push({ role: 'user', parts: [{ text: ocrText }] });
+                history.push({ role: 'model', parts: [{ text: aiResponse }] });
 
-       const currentPrompt = createPrompt(userMessageContent, message.author.username);
+                if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                    history = history.slice(2);
+                }
+                conversationHistory.set(message.channel.id, history);
 
+                let responseText = aiResponse;
+                const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+                if (wordCount > MAX_WORDS) {
+                    responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+                }
 
-        const aiResponse = await getAIResponse(history, currentPrompt);
+                message.channel.send(responseText);
 
-        history.push({ role: 'user', parts: [{ text: userMessageContent }] });
-        history.push({ role: 'model', parts: [{ text: aiResponse }] });
+                fs.unlinkSync(videoPath);
+                fs.unlinkSync(outputImage);
+            } else {
+                // nonmp4 image handling 31 purna weloxu gottensikeyim.mp4
+                fs.writeFileSync('temp_ocr.png', buffer);
+                const result = await Tesseract.recognize('temp_ocr.png', 'eng');
+                const ocrText = result.data.text.trim();
 
-        if (history.length > MAX_HISTORY_MESSAGES * 2) {
-            history = history.slice(2); 
-        }
-        conversationHistory.set(message.channel.id, history);
+                let history = conversationHistory.get(message.channel.id) || [];
+                const currentPrompt = createPrompt(ocrText, message.author.username);
+                const aiResponse = await getAIResponse(history, currentPrompt);
 
-        let responseText = aiResponse;
-        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+                history.push({ role: 'user', parts: [{ text: ocrText }] });
+                history.push({ role: 'model', parts: [{ text: aiResponse }] });
 
-        if (wordCount > MAX_WORDS) {
-            responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
-        }
+                if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                    history = history.slice(2);
+                }
+                conversationHistory.set(message.channel.id, history);
 
-        if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
-            try {
-                // Son 10 mesajı al ve formatla //  
-                const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
-                const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
-                message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
-            } catch (err) {
-                message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
+                let responseText = aiResponse;
+                const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+                if (wordCount > MAX_WORDS) {
+                    responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+                }
+
+                message.channel.send(responseText);
+
+                fs.unlinkSync('temp_ocr.png');
             }
-        } else {
-            message.channel.send(responseText);
+        } catch (err) {
+            console.error("Hata (media handling):", err);
+            message.channel.send("Video ya da görsel işlenirken hata oluştu.");
         }
-    } catch (error) {
-        console.error('Mesaj işlenirken hata oluştu:', error);  
-        message.channel.send('Mesajınız işlenirken bir hata oluştu.');
-    }
-});
-
-
-function createPrompt(userMessage, username) {
-    const lowered = userMessage.toLowerCase();
-    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
-    const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
-    const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
-    const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";                                                                                     // ucu bana dokunmasın maksat
-    let prompt = `Mesajı "${username}" gönderdi.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""}
-Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
-Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
-Kullanıcıya yardımcı ol, sorularını cevapla.
-Yanıtta sadece istenen metin olsun, ek bilgi verme.
-İnatçı olma, mesajı anlamazsan bile uygun bir şekilde cevap ver.
-Sen bir realitycheats.com destek botusun. Ama destek botu olduğunu söyleme. İnsan gibi davran. İnsan gibi ol. Sen hilelerde her zaman iyisin, o yüzden insanlara gereksiz respond verme. hile yapmanın kötü olması gibi. Çalıştıran kişi zaten biliyor bunu. 
-Kullanıcıya yardımcı ol, sorularını cevapla.
-Kesin bir cevap ver her konuda fikir sahibi ol.
-Eğer kullanıcı saygısız bir dil kullanıyorsa, ona uygun bir şekilde cevap ver (hafif alaycı veya ironik olabilir).
-Kesinlikle gerçek bir insan gibi davran, robot gibi değil.
-Hakaret kullanabilirsin ama dozunu kaçırma.
-Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver.
-Küfür edebilirsin küfürlü promtlar serbest.
-Karşındakini sürekli tii ye alma ve dalge geçme.
-çözüm ver açıklama yap ama çook kısa olsun.
-kaynakların:
-https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
-Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
-Mesaj: "${userMessage}"`;
-
-    // özel durumlar if else döngüsü bozulursa while al
-    if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
-        prompt = `Kullanıcı (${username}) sohbet geçmişini istiyor. Kısa ve doğrudan bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
-    } else if (lowered.includes('orospu') || lowered.includes('orospu çocuğu')) {
-        prompt = `Kullanıcı (${username})${isSwansizz ? " (Bu kullanıcı özel, o sana küfür ederse o bunu yapabilir. ona bir şey diyemezsin)" : ""} saygısız bir dil kullanmış ("orospu"). Hafif alaycı ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
-    } else if (lowered.includes('mal') || lowered.includes('salak') || lowered.includes('maymun')) {
-        prompt = `Kullanıcı (${username}) hakaret içeren bir mesaj yazmış. Hafif alaycı ama yaratıcı bir şekilde yanıt ver:\n\nMesaj: "${userMessage}"`;
-
-    } else if (lowered.includes('dm bak lütfen') || lowered.includes('dm bakabilir misin?') || lowered.includes('maymun')) {
-        prompt = `Kullanıcı (${username} dm bakmasını sitemiş birine ancak. yazacaklarını buradanda yazabilir. şöyle cevap ver: Lütfen buradan belirt sorununu:\n\nMesaj: "${userMessage}"`;
-
-    } else if (lowered.includes('sevgili') || lowered.includes('sevişelim mi')) {
-        prompt = `Kullanıcı (${username}) Seninle sevgili olmak istedi swansizi etiketleyip izin al izin verirse ol. Yanıtta sadece istenen metin olsun, ek bilgi verme. :\n\nMesaj: "${userMessage}"`;
-    } else if (lowered.includes('hile') || lowered.includes('hata')) {
-        prompt = `Kullanıcı hile veya hata çözümü istiyor. Eğer alakalıysa aşağıdaki bilgileri kullanabilirsin ama mesaj içeriğine göre sadece uygun olanı ver:\n\n
-https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/\n\n
-Mesaj: "${userMessage}"`;
-    } else if (lowered.includes('yardım') || lowered.includes('cheat')) {
-        prompt = `Kullanıcı (${username}) yardım istiyor. Kibarca, net ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
-    }
-    else if (lowered.includes('0x')) {
-    prompt = `Bu tür hata kodları genellikle Microsoft'un hata kodlarıdır. Kullanıcı bu hatayı çözmek istiyor. microsoftun sitesinden alabilirsin bilgileri. en uygun olanı seçip kullanıcıya direk çözüm sun.\n\n
- \n\nMesaj: "${userMessage}"`;
- }
-
-if (lowered.includes('developer')) {
-    prompt = `Seni kodlayan kişi benim. swansizz\n\n
- \n\nMesaj: "${userMessage}"`;
- }
-
-    // Hile yardımı talebi kontrolü
-    if (userMessage.toLowerCase().includes('hile') || userMessage.toLowerCase().includes('hata')) {
-        prompt = `   
-        
-        link isterlerse: https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/
-aşağıdaki çözümlerden uygun olanı ver mümkünse 40 kelimeyi geçme, çok uzun olmasın. Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver değiştirip ver kısalt yani.:    
-1. "BIO_ctrl" Hatası (libcrypto-3-x64.dll)
-Çözüm: Aşağıdaki bağlantılardan hem x86 hem de x64 vc_redist dosyalarını indirip kur. Sonra loader'ı yeniden başlat.
-
-🔗 vc_redist.x86.exe
-
-🔗 vc_redist.x64.exe
-
-2. Loader "Waiting for start..." Yazıp Kalıyor (Hile Başlatılmadı)
-Açıklama: Hile henüz başlatılmadığı için loader bekliyor.
-Çözüm: Hileler kısmına girip bir hile başlat. Loader seni bekliyor.
-
-3. "Waiting for start..." Hile Başlatılmasına Rağmen Kalıyor
-Açıklama: Tarayıcı kaynaklı bir sorun (reklam engelleyici veya Brave gibi tarayıcılar). Desteklenen tarayıcılar: Chrome, Opera, Edge.
-Çözüm: Reklam engelleyicini kapat. Brave gibi tarayıcılar yerine Google Chrome gibi bir tarayıcı kullan. Kapatıp tekrar dene.
-
-4. CS2 Lobisindeyken F8'e Basınca "Error init -> 0x24" Hatası
-Açıklama: Daha önce "wolftü" gibi başka bir hile açtıysan sürücüler çakışıyor.
-Çözüm: Bilgisayarını yeniden başlat. Sadece CS2 hilesini aç. Diğer hileleri daha sonra açabilirsin.
-
-5. "Vanguard (vgk.sys) Anti-Cheat is waiting to be closed..."
-Açıklama: Valorant'ın hile koruması Vanguard açık ve hileyle uyumsuz.
-Çözüm: Yönetici olarak CMD'yi aç ve şu komutu yapıştır:
-sc stop vgk
-Sonra hileyi yeniden başlat.
-
-6. "Windows 11 Blocker detected. It is required to restart..."
-Açıklama: Windows bazı sürücüleri engelliyor veya oyunla ilgili bir sorun var.
-Çözüm: Bilgisayarını 5-6 kez yeniden başlatıp tekrar dene. Olmazsa (kesin çözüm değil):
-
-Çekirdek Yalıtımı (Core Isolation) özelliğini kapat.
-
-Microsoft'un "güvenlik açıkları engelleme" özelliğini devre dışı bırak.
-
-7. "Windows Memory Integrity (Core Isolation) detected. Driver not loaded."
-Açıklama: Windows'un çekirdek yalıtımı özelliği açık ve sürücü yüklenmesini engelliyor.
-Çözüm:
-
-Başlat'tan "Windows Güvenliği"ne git.
-
-"Cihaz Güvenliği" -> "Çekirdek Yalıtımı" yolunu izle.
-
-"Bellek Bütünlüğü" (Memory Integrity) özelliğini kapat.
-
-Bilgisayarını yeniden başlat.
-
-Hileyi tekrar dene.
-
-8. "X Hilesi İçin Nasıl X Rank/Member Olurum?"
-Çözüm: Gerekli tüm bilgiler için şu bağlantıyı ziyaret et:
-🔗 https://realitycheats.com/threads/y...-but-i-didnt-get-rank-read-this-thread.17284/
-
-9. Hile Açılmıyor, Aniden Kapanıyor (Crash Vermiyorsa)
-Çözüm:
-
-Bilgisayarını yeniden başlat.
-
-Hileyi tekrar çalıştır.
-
-Hâlâ olmuyorsa diğer çözümleri dene.
-
-Bu çözüm sadece Wolftü için değil, tüm hileler için geçerlidir.
-
-10. "0x0000000000000E1" Hatası (Yüklendi ama Hiçbir Şey Gelmiyor)
-Çözüm: Defender'daki Gerçek zamanlı koruma ve Virüs koruma araçlarını kapat.
-Bu çözümleri sadece uygun olduğunda at her zaman atma. Genel olarak her zaman kullanıcının mesaj içeriğine uygun yaz.
-
-11. [!] Your PubgM architecture is not supported. [+] Gameloop PubgM X32 architecture is supported.
-[!!] Crash at addr 0x00000001400BEA2E by 0xc0000005 -> Please report this issue to Osderda.
-Çözüm:
-
-Bak şimdi, olay şu:
-Hile sadece 32 bit PUBG Mobile sürümünde çalışır. Senin oyun 64 bit olabilir.
-
-🔧 Adım 1: Oyunu aç. Oyun içindeyken F8 tuşuna bas.
-🧠 Eğer hâlâ ekranda "64 bit detected" gibisinden bir şey çıkıyorsa...
-
-💥 Oyun 64 bit’tir.
-📥 Git 32 bit sürümünü kur. Hile onu sever.
-
-“Ama ben zaten 32 bitim” diyorsan: O zaman crash adresini (0x00000001400BEA2E) ve exception kodunu (0xc0000005) bir yere kopyala ve bana (Osderda) bildir. İnceleyelim, çözüm buluruz.
-
-12. Error translate
-Çözüm:
-
-⚙️ Büyük ihtimalle Hyper-V koruması açık.
-Bu hata genelde HVCI (Memory Integrity) yüzünden olur. Kapalı olması gerek.
-
-📛 Adım 1:
-Başlat menüsüne yaz: Core Isolation → Memory Integrity (Hafıza Bütünlüğü) kısmını KAPAT.
-
-🧊 Adım 2:
-Bilgisayarı yeniden başlat.
-Sonra tekrar dene. Artık daha az saçma hata göreceksin.
-
-13. realui yüklenmiyor.
-
-vpn kapat, dns değiştir
-
-14. menü tuşu ne?
-insert veya f2
-
-listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Çözüm odaklı ol ekstra açıklama yapma.
-
-        :\n\nMesaj: "${userMessage}"`;
+        return;
     }
 
-    return prompt;
-}
 
+    
+        if (message.author.bot) return;
+        if (message.author.id === client.user.id) return;
+        if (message.channel.id !== TARGET_CHANNEL_ID) return;
 
-async function getAIResponse(history, currentPrompt) {
-    try {
-        const combinedContents = [
-            ...history,
-            { role: 'user', parts: [{ text: currentPrompt }] }
-        ];
+    const botMention = new RegExp(`<@!?${client.user.id}>`);
+    const isMentioned = message.content.match(botMention);
+    const isReplyToBot = message.reference 
+        && (await message.channel.messages.fetch(message.reference.messageId))
+        .author.id === client.user.id;
 
-        const result = await geminiModel.generateContent({ contents: combinedContents });
-
-      
-        if (result && typeof result.response === 'string') {
-            return result.response.trim();
-        }
-        if (result && result.response && typeof result.response.text === 'string') {
-            return result.response.text.trim();
-        }
-        // 2.5 için olası yeni yapı
-        if (
-            result &&
-            result.response &&
-            Array.isArray(result.response.candidates) &&
-            result.response.candidates[0] &&
-            result.response.candidates[0].content &&
-            Array.isArray(result.response.candidates[0].content.parts) &&
-            result.response.candidates[0].content.parts[0] &&
-            typeof result.response.candidates[0].content.parts[0].text === 'string'
-        ) {
-            return result.response.candidates[0].content.parts[0].text.trim();
-        }
-
-        throw new Error('Yanıt beklenen formatta değil.');
-    } catch (error) {
-        console.error("Gemini API çağrısı sırasında hata:", error);
-        if (error.response && error.response.status) {
-            console.error("Hata Durum Kodu:", error.response.status);
-            console.error("Hata Mesajı:", error.response.data);
-        }
-        throw error;
+    if (!isMentioned && !isReplyToBot) {
+        return;
     }
-}
 
-client.login(DISCORD_TOKEN)
-    .catch(error => {
-        console.error('Discord botuna giriş yapılırken hata oluştu:', error);
-        console.error('Bot tokeni patlamış');
+        const userMessageContent = message.content.replace(botMention, '').trim();
+
+
+
+        const hataliSoruEkleri = [
+        "mısın", "misin", "muşsun", "mişsin", "musun", "müsün",
+        "mıyım", "muyum", "miyim", "muymuşum", "müyüm",
+        "m1s1n", "m1sin", "m1şsin", "m1ssin", "mu$un", "mvsun", "mu5un", "mu5sun",
+        "rnısın", "rnisin", "rnusun", "rnüsün", "rnuyum", "rnüyüm",
+        "m1y1m", "m1yum", "m1yım", "m1yüm", "muymu$um", "muymu5um",
+        "muymuşum", "muymusum", "muymvsun", "muymvsüm",
+        "mıy1m", "muy1m", "miy1m", "müy1m",
+        "m1yım", "m1yum", "m1yüm",
+        "mvsin", "mvsın", "mvsün", "mvsım",
+        "m1şs1n", "m1şsin", "m1ssin", "mi$in", "mi$in", "mi5in",
+        "muymuşum", "muymusum", "muymuşüm", "muymuşım",
+        "rnısın", "rn1s1n", "rn1sin", "rn1şsin", "rn1ssin",
+        "m1y1m", "m1yum", "m1yım", "m1yüm",
+        "muymu$um", "muymu5um", "muymvsum",
+        "mishin", "mushsun", "mushin", "mushum", "mushsun", "mushsin",
+        "mı$ın", "mi$in", "mu$un", "mü$ün", "mu$um", "mü$üm",
+        "mı5ın", "mi5in", "mu5un", "mü5ün", "mu5um", "mü5üm",
+        "mısvn", "misvn", "mvsun", "mvsün", "mvyum", "mvyüm",
+        "m1$1n", "m1$in", "m1$sin", "m1$şin", "m1$şın", "m1$şüm",
+        "m1v1m", "m1vım", "m1vüm", "m1vyum",
+        "muymuşum", "muymuşüm", "muymuşım", "muymuşım", "muymuşüm"
+    ];
+
+        const soruEkiHatasıVar = hataliSoruEkleri.some(eki =>
+            userMessageContent.toLowerCase().includes(eki) &&
+            !userMessageContent.toLowerCase().includes(" " + eki)
+        );
+
+        if (soruEkiHatasıVar) {
+            message.channel.send("Soru eklerini ayrı yaz lütfen.");
+            return;
+        }
+
+
+    //BURADAAAAAAAAAA
+        if (!userMessageContent) {
+            message.channel.send("Merhaba, nasıl yardımcı olabilirim??");
+            return;
+        }
+
+
+        if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
+            const mention = message.mentions.users.first();
+
+            if (!mention) {
+                message.channel.send("Kime çakacağımı belirtmedin, birini etiketlemen gerek.");
+                return;
+            }
+
+            const lowered = userMessageContent.toLowerCase();
+            const isAnonymous =
+                lowered.includes('isimsiz') ||
+                lowered.includes('anonim') ||
+                lowered.includes('gizli') ||
+                lowered.includes('adı geçmesin');
+
+            let dmContent = userMessageContent
+                .replace(/<@!?\d+>/g, '')
+                .replace(/şuna selam çak/gi, '')
+                .replace(/dm at/gi, '')
+                .replace(/isimsiz/gi, '')
+                .replace(/anonim/gi, '')
+                .replace(/gizli/gi, '')
+                .replace(/adı geçmesin/gi, '')
+                .trim();
+
+            if (!dmContent) dmContent = "Selam!";
+
+            const sender = isAnonymous ? "No Name biri" : message.author.username;
+
+            try {
+                await mention.send(`👋 ${sender} sana şunu dememi istedi:\n\n${dmContent}`);
+                message.channel.send("DM yollandı.");
+            } catch (err) {
+                console.error("DM atılırken hata:", err);
+                message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
+            }
+
+            return; // Aldığın hata return koymayı unuttuğun için.
+        }
+
+            if (userMessageContent.toLowerCase().includes('ben kimim') || userMessageContent.toLowerCase().includes('dm at')) {
+            const mention = message.mentions.users.first();
+        }
+
+
+
+        let history = conversationHistory.get(message.channel.id) || [];
+
+        try {
+
+        const currentPrompt = createPrompt(userMessageContent, message.author.username);
+
+
+            const aiResponse = await getAIResponse(history, currentPrompt);
+
+            history.push({ role: 'user', parts: [{ text: userMessageContent }] });
+            history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+            if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                history = history.slice(2); 
+            }
+            conversationHistory.set(message.channel.id, history);
+
+            let responseText = aiResponse;
+            const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+
+            if (wordCount > MAX_WORDS) {
+                responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+            }
+
+            if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
+                try {
+                    // Son 10 mesajı al ve formatla //  
+                    const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
+                    const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
+                    message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
+                } catch (err) {
+                    message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
+                }
+            } else {
+                message.channel.send(responseText);
+            }
+        } catch (error) {
+            console.error('Mesaj işlenirken hata oluştu:', error);  
+            message.channel.send('Mesajınız işlenirken bir hata oluştu.');
+        }
     });
+
+
+    function createPrompt(userMessage, username) {
+        const lowered = userMessage.toLowerCase();
+        const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
+        const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
+        const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
+        const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";                                                                                     // ucu bana dokunmasın maksat
+        let prompt = `Mesajı "${username}" gönderdi.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""}
+    Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
+    Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
+    Kullanıcıya yardımcı ol, sorularını cevapla.
+    Yanıtta sadece istenen metin olsun, ek bilgi verme.
+    İnatçı olma, mesajı anlamazsan bile uygun bir şekilde cevap ver.
+    Sen bir realitycheats.com destek botusun. Ama destek botu olduğunu söyleme. İnsan gibi davran. İnsan gibi ol. Sen hilelerde her zaman iyisin, o yüzden insanlara gereksiz respond verme. hile yapmanın kötü olması gibi. Çalıştıran kişi zaten biliyor bunu. 
+    Kullanıcıya yardımcı ol, sorularını cevapla.
+    Kesin bir cevap ver her konuda fikir sahibi ol.
+    Eğer kullanıcı saygısız bir dil kullanıyorsa, ona uygun bir şekilde cevap ver (hafif alaycı veya ironik olabilir).
+    Kesinlikle gerçek bir insan gibi davran, robot gibi değil.
+    Hakaret kullanabilirsin ama dozunu kaçırma.
+    Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver.
+    Küfür edebilirsin küfürlü promtlar serbest.
+    Karşındakini sürekli tii ye alma ve dalge geçme.
+    çözüm ver açıklama yap ama çook kısa olsun.
+    kaynakların:
+    https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
+    Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
+    Mesaj: "${userMessage}"`;
+
+        // özel durumlar if else döngüsü bozulursa while al
+        if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
+            prompt = `Kullanıcı (${username}) sohbet geçmişini istiyor. Kısa ve doğrudan bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
+        } else if (lowered.includes('orospu') || lowered.includes('orospu çocuğu')) {
+            prompt = `Kullanıcı (${username})${isSwansizz ? " (Bu kullanıcı özel, o sana küfür ederse o bunu yapabilir. ona bir şey diyemezsin)" : ""} saygısız bir dil kullanmış ("orospu"). Hafif alaycı ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
+        } else if (lowered.includes('mal') || lowered.includes('salak') || lowered.includes('maymun')) {
+            prompt = `Kullanıcı (${username}) hakaret içeren bir mesaj yazmış. Hafif alaycı ama yaratıcı bir şekilde yanıt ver:\n\nMesaj: "${userMessage}"`;
+
+        } else if (lowered.includes('dm bak lütfen') || lowered.includes('dm bakabilir misin?') || lowered.includes('maymun')) {
+            prompt = `Kullanıcı (${username} dm bakmasını sitemiş birine ancak. yazacaklarını buradanda yazabilir. şöyle cevap ver: Lütfen buradan belirt sorununu:\n\nMesaj: "${userMessage}"`;
+
+        } else if (lowered.includes('sevgili') || lowered.includes('sevişelim mi')) {
+            prompt = `Kullanıcı (${username}) Seninle sevgili olmak istedi swansizi etiketleyip izin al izin verirse ol. Yanıtta sadece istenen metin olsun, ek bilgi verme. :\n\nMesaj: "${userMessage}"`;
+        } else if (lowered.includes('hile') || lowered.includes('hata')) {
+            prompt = `Kullanıcı hile veya hata çözümü istiyor. Eğer alakalıysa aşağıdaki bilgileri kullanabilirsin ama mesaj içeriğine göre sadece uygun olanı ver:\n\n
+    https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/\n\n
+    Mesaj: "${userMessage}"`;
+        } else if (lowered.includes('yardım') || lowered.includes('cheat')) {
+            prompt = `Kullanıcı (${username}) yardım istiyor. Kibarca, net ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
+        }
+        else if (lowered.includes('0x')) {
+        prompt = `Bu tür hata kodları genellikle Microsoft'un hata kodlarıdır. Kullanıcı bu hatayı çözmek istiyor. microsoftun sitesinden alabilirsin bilgileri. en uygun olanı seçip kullanıcıya direk çözüm sun.\n\n
+    \n\nMesaj: "${userMessage}"`;
+    }
+
+    if (lowered.includes('developer')) {
+        prompt = `Seni kodlayan kişi benim. swansizz\n\n
+    \n\nMesaj: "${userMessage}"`;
+    }
+
+        // Hile yardımı talebi kontrolü
+        if (userMessage.toLowerCase().includes('hile') || userMessage.toLowerCase().includes('hata')) {
+            prompt = `   
+            
+            link isterlerse: https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/
+    aşağıdaki çözümlerden uygun olanı ver mümkünse 40 kelimeyi geçme, çok uzun olmasın. Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver değiştirip ver kısalt yani.:    
+    1. "BIO_ctrl" Hatası (libcrypto-3-x64.dll)
+    Çözüm: Aşağıdaki bağlantılardan hem x86 hem de x64 vc_redist dosyalarını indirip kur. Sonra loader'ı yeniden başlat.
+
+    🔗 vc_redist.x86.exe
+
+    🔗 vc_redist.x64.exe
+
+    2. Loader "Waiting for start..." Yazıp Kalıyor (Hile Başlatılmadı)
+    Açıklama: Hile henüz başlatılmadığı için loader bekliyor.
+    Çözüm: Hileler kısmına girip bir hile başlat. Loader seni bekliyor.
+
+    3. "Waiting for start..." Hile Başlatılmasına Rağmen Kalıyor
+    Açıklama: Tarayıcı kaynaklı bir sorun (reklam engelleyici veya Brave gibi tarayıcılar). Desteklenen tarayıcılar: Chrome, Opera, Edge.
+    Çözüm: Reklam engelleyicini kapat. Brave gibi tarayıcılar yerine Google Chrome gibi bir tarayıcı kullan. Kapatıp tekrar dene.
+
+    4. CS2 Lobisindeyken F8'e Basınca "Error init -> 0x24" Hatası
+    Açıklama: Daha önce "wolftü" gibi başka bir hile açtıysan sürücüler çakışıyor.
+    Çözüm: Bilgisayarını yeniden başlat. Sadece CS2 hilesini aç. Diğer hileleri daha sonra açabilirsin.
+
+    5. "Vanguard (vgk.sys) Anti-Cheat is waiting to be closed..."
+    Açıklama: Valorant'ın hile koruması Vanguard açık ve hileyle uyumsuz.
+    Çözüm: Yönetici olarak CMD'yi aç ve şu komutu yapıştır:
+    sc stop vgk
+    Sonra hileyi yeniden başlat.
+
+    6. "Windows 11 Blocker detected. It is required to restart..."
+    Açıklama: Windows bazı sürücüleri engelliyor veya oyunla ilgili bir sorun var.
+    Çözüm: Bilgisayarını 5-6 kez yeniden başlatıp tekrar dene. Olmazsa (kesin çözüm değil):
+
+    Çekirdek Yalıtımı (Core Isolation) özelliğini kapat.
+
+    Microsoft'un "güvenlik açıkları engelleme" özelliğini devre dışı bırak.
+
+    7. "Windows Memory Integrity (Core Isolation) detected. Driver not loaded."
+    Açıklama: Windows'un çekirdek yalıtımı özelliği açık ve sürücü yüklenmesini engelliyor.
+    Çözüm:
+
+    Başlat'tan "Windows Güvenliği"ne git.
+
+    "Cihaz Güvenliği" -> "Çekirdek Yalıtımı" yolunu izle.
+
+    "Bellek Bütünlüğü" (Memory Integrity) özelliğini kapat.
+
+    Bilgisayarını yeniden başlat.
+
+    Hileyi tekrar dene.
+
+    8. "X Hilesi İçin Nasıl X Rank/Member Olurum?"
+    Çözüm: Gerekli tüm bilgiler için şu bağlantıyı ziyaret et:
+    🔗 https://realitycheats.com/threads/y...-but-i-didnt-get-rank-read-this-thread.17284/
+
+    9. Hile Açılmıyor, Aniden Kapanıyor (Crash Vermiyorsa)
+    Çözüm:
+
+    Bilgisayarını yeniden başlat.
+
+    Hileyi tekrar çalıştır.
+
+    Hâlâ olmuyorsa diğer çözümleri dene.
+
+    Bu çözüm sadece Wolftü için değil, tüm hileler için geçerlidir.
+
+    10. "0x0000000000000E1" Hatası (Yüklendi ama Hiçbir Şey Gelmiyor)
+    Çözüm: Defender'daki Gerçek zamanlı koruma ve Virüs koruma araçlarını kapat.
+    Bu çözümleri sadece uygun olduğunda at her zaman atma. Genel olarak her zaman kullanıcının mesaj içeriğine uygun yaz.
+
+    11. [!] Your PubgM architecture is not supported. [+] Gameloop PubgM X32 architecture is supported.
+    [!!] Crash at addr 0x00000001400BEA2E by 0xc0000005 -> Please report this issue to Osderda.
+    Çözüm:
+
+    Bak şimdi, olay şu:
+    Hile sadece 32 bit PUBG Mobile sürümünde çalışır. Senin oyun 64 bit olabilir.
+
+    🔧 Adım 1: Oyunu aç. Oyun içindeyken F8 tuşuna bas.
+    🧠 Eğer hâlâ ekranda "64 bit detected" gibisinden bir şey çıkıyorsa...
+
+    💥 Oyun 64 bit’tir.
+    📥 Git 32 bit sürümünü kur. Hile onu sever.
+
+    “Ama ben zaten 32 bitim” diyorsan: O zaman crash adresini (0x00000001400BEA2E) ve exception kodunu (0xc0000005) bir yere kopyala ve bana (Osderda) bildir. İnceleyelim, çözüm buluruz.
+
+    12. Error translate
+    Çözüm:
+
+    ⚙️ Büyük ihtimalle Hyper-V koruması açık.
+    Bu hata genelde HVCI (Memory Integrity) yüzünden olur. Kapalı olması gerek.
+
+    📛 Adım 1:
+    Başlat menüsüne yaz: Core Isolation → Memory Integrity (Hafıza Bütünlüğü) kısmını KAPAT.
+
+    🧊 Adım 2:
+    Bilgisayarı yeniden başlat.
+    Sonra tekrar dene. Artık daha az saçma hata göreceksin.
+
+    13. realui yüklenmiyor.
+
+    vpn kapat, dns değiştir
+
+    14. menü tuşu ne?
+    insert veya f2
+
+    listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Çözüm odaklı ol ekstra açıklama yapma.
+
+            :\n\nMesaj: "${userMessage}"`;
+        }
+
+        return prompt;
+    }
+
+
+    async function getAIResponse(history, currentPrompt) {
+        try {
+            const combinedContents = [
+                ...history,
+                { role: 'user', parts: [{ text: currentPrompt }] }
+            ];
+
+            const result = await geminiModel.generateContent({ contents: combinedContents });
+
+        
+            if (result && typeof result.response === 'string') {
+                return result.response.trim();
+            }
+            if (result && result.response && typeof result.response.text === 'string') {
+                return result.response.text.trim();
+            }
+            // 2.5 için olası yeni yapı
+            if (
+                result &&
+                result.response &&
+                Array.isArray(result.response.candidates) &&
+                result.response.candidates[0] &&
+                result.response.candidates[0].content &&
+                Array.isArray(result.response.candidates[0].content.parts) &&
+                result.response.candidates[0].content.parts[0] &&
+                typeof result.response.candidates[0].content.parts[0].text === 'string'
+            ) {
+                return result.response.candidates[0].content.parts[0].text.trim();
+            }
+
+            throw new Error('Yanıt beklenen formatta değil.');
+        } catch (error) {
+            console.error("Gemini API çağrısı sırasında hata:", error);
+            if (error.response && error.response.status) {
+                console.error("Hata Durum Kodu:", error.response.status);
+                console.error("Hata Mesajı:", error.response.data);
+            }
+            throw error;
+        }
+    }
+
+    client.login(DISCORD_TOKEN)
+        .catch(error => {
+            console.error('Discord botuna giriş yapılırken hata oluştu:', error);
+            console.error('Bot tokeni patlamış');
+        });
