@@ -464,6 +464,8 @@ Sonra tekrar dene. Artık daha az saçma hata göreceksin.
 
 vpn kapat, dns değiştir
 
+14. menü tuşu ne?
+insert veya f2
 
 listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Çözüm odaklı ol ekstra açıklama yapma.
 
