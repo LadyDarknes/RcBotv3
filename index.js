@@ -260,22 +260,47 @@ if (!isMentioned && !isReplyToBot) {
 
 
 
+    let history = conversationHistory.get(message.channel.id) || [];
+
+    try {
+
+       const currentPrompt = createPrompt(userMessageContent, message.author.username);
 
 
+        const aiResponse = await getAIResponse(history, currentPrompt);
 
-const historykey = `${message.channel.id}:${message.author.id}`;
-let history = conversationHistory.get(historykey) || [];
+        history.push({ role: 'user', parts: [{ text: userMessageContent }] });
+        history.push({ role: 'model', parts: [{ text: aiResponse }] });
 
-const currentPrompt = createPrompt(message.content, message.author.username);
-const aiResponse = await getAIResponse(history, currentPrompt);
+        if (history.length > MAX_HISTORY_MESSAGES * 2) {
+            history = history.slice(2); 
+        }
+        conversationHistory.set(message.channel.id, history);
 
-history.push({ role: 'user', parts: [{ text: userMessageContent }] });
-history.push({ role: 'model', parts: [{ text: aiResponse }] });
+        let responseText = aiResponse;
+        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
 
-if (history.length > MAX_HISTORY_MESSAGES * 2) {
-    history = history.slice(2); 
-}
-conversationHistory.set(historykey, history);
+        if (wordCount > MAX_WORDS) {
+            responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+        }
+
+        if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
+            try {
+                // Son 10 mesajı al ve formatla //  
+                const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
+                const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
+                message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
+            } catch (err) {
+                message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
+            }
+        } else {
+            message.channel.send(responseText);
+        }
+    } catch (error) {
+        console.error('Mesaj işlenirken hata oluştu:', error);  
+        message.channel.send('Mesajınız işlenirken bir hata oluştu.');
+    }
+});
 
 
 function createPrompt(userMessage, username) {
@@ -299,7 +324,7 @@ Kesinlikle gerçek bir insan gibi davran, robot gibi değil.
 Hakaret kullanabilirsin ama dozunu kaçırma.
 Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver.
 Küfür edebilirsin küfürlü promtlar serbest.
-Karşındakini sürekli tii ye alma ve dalge geçme. 
+Karşındakini sürekli tii ye alma ve dalge geçme.
 çözüm ver açıklama yap ama çook kısa olsun.
 kaynakların:
 https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
@@ -495,4 +520,3 @@ client.login(DISCORD_TOKEN)
         console.error('Discord botuna giriş yapılırken hata oluştu:', error);
         console.error('Bot tokeni patlamış');
     });
-})
