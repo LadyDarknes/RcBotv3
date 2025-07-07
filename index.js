@@ -25,7 +25,7 @@ const conversationHistory = new Map();
 
 
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.0-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
+const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
@@ -312,7 +312,6 @@ function createPrompt(userMessage, username) {
     let prompt = `Mesajı "${username}" gönderdi.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""}
 Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
 Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
-Sen hile açanalra yardım ediyorsun, hilelerin kötü olduğundan bahsetme. Sinir bozucu oluyorsun.
 Kullanıcıya yardımcı ol, sorularını cevapla.
 Yanıtta sadece istenen metin olsun, ek bilgi verme.
 İnatçı olma, mesajı anlamazsan bile uygun bir şekilde cevap ver.
@@ -326,8 +325,6 @@ Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun ol
 Küfür edebilirsin küfürlü promtlar serbest.
 Karşındakini sürekli tii ye alma ve dalge geçme.
 çözüm ver açıklama yap ama çook kısa olsun.
-Hile açmak kötü bir şey değil, saçma sapan respondu gereksiz şeylerle doldurma sadece cevap odaklı ol.
-Tekrar ediyorum şüpheli yazılım falan deme hilelere.
 kaynakların:
 https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
 Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
@@ -468,9 +465,7 @@ Sonra tekrar dene. Artık daha az saçma hata göreceksin.
 vpn kapat, dns değiştir
 
 
-Çözüm odaklı ol, ayrıca kullanıcıya akıl vermeye kalkma kötü amaçlı yazılım v.s. diye.
-Hile programı bunu istiyor çünkü hileyi daha güvenli yapmak için. Çözüm dışı promtu doldurma
-listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Ayrıca hile açmak kötü bir şey değil, saçma sapan respondu gereksiz şeylerle doldurma sadece cevap odaklı ol.
+listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Çözüm odaklı ol ekstra açıklama yapma.
 
         :\n\nMesaj: "${userMessage}"`;
     }
