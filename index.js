@@ -25,7 +25,7 @@ const conversationHistory = new Map();
 
 
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
+const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.0-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
