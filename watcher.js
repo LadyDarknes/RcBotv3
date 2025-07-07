@@ -32,7 +32,7 @@ function stopBot() {
 
 startBot();
 
-
+/*
 setInterval(() => {
     if (fs.existsSync('stop.flag')) {
         console.log("[KONTROL] stop.flag bulundu, bot durduruluyor.");
@@ -60,3 +60,4 @@ setInterval(() => {
         });
     }
 }, 5000);
+*/
