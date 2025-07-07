@@ -469,7 +469,7 @@ vpn kapat, dns değiştir
 
 
 Çözüm odaklı ol, ayrıca kullanıcıya akıl vermeye kalkma kötü amaçlı yazılım v.s. diye.
-
+Hile programı bunu istiyor çünkü hileyi daha güvenli yapmak için. Çözüm dışı promtu doldurma
 listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Ayrıca hile açmak kötü bir şey değil, saçma sapan respondu gereksiz şeylerle doldurma sadece cevap odaklı ol.
 
         :\n\nMesaj: "${userMessage}"`;
