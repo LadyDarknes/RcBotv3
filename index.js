@@ -164,7 +164,7 @@ client.on('messageCreate', async (message) => {
 
     if (message.author.bot) return;
     if (message.author.id === client.user.id) return;
-    if (message.channel.id !== TARGET_CHANNEL_ID) return;
+    // if (message.channel.id !== TARGET_CHANNEL_ID) return;
 
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
@@ -343,7 +343,7 @@ async function createPrompt(userMessage, username, messageRAW) {
         .join(', ') || 'Yok';
 
     const emojis = guild.emojis.cache.map(e => e.toString()).join(',') || 'Bilinmeyor';
-console.log(emojis)
+ 
     const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'Yok';
 
     const userId = user.id;
@@ -397,7 +397,9 @@ console.log(emojis)
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
     Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
-    Kişi Mesajı: "${userMessage}"`;
+    Kişi Mesajı: "${userMessage}"
+    
+    sana yazdıklarımı cevabında yanıtlama yapma.`;
 
     // özel durumlar if else döngüsü bozulursa while al
     if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
