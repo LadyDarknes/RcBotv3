@@ -339,7 +339,7 @@ async function createPrompt(userMessage, username,messageRAW) {
     .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
     .join(', ') || 'Rolü Yok';
     const lowered = userMessage.toLowerCase();
-    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
+    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'KuroHasu';
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
@@ -379,7 +379,7 @@ async function createPrompt(userMessage, username,messageRAW) {
     Mesaj'ı atan'ın avatar(pp) resminin linki(url'si): ${avatarURL},
     Eğer kişi avatarının ppsini isterse resminin linkini at.
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
-    'Yetkili' rolü yönetici sahibidir, ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişide vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır.
+    'Yetkili' rolü yönetici sahibidir, ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişide vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır. KuroHasu ise özeldir.
     Bu kullanıcı verilerinden şaşma, bu veriler gerçekte olanı yansıtır aksini söyleyene laf çak.
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
