@@ -61,7 +61,7 @@ client.on('messageCreate', async (message) => {
         } else {
             message.channel.sendTyping();
             const memory = conversationHistory.get(message.channel.id) || [];
-            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username,message)
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
         }
     }
@@ -99,7 +99,7 @@ client.on('messageCreate', async (message) => {
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = await createPrompt(ocrText, message.author.username,message);
+                const currentPrompt = await createPrompt(ocrText, message.author.username, message);
                 message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
@@ -129,7 +129,7 @@ client.on('messageCreate', async (message) => {
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = await createPrompt(ocrText, message.author.username,message);
+                const currentPrompt = await createPrompt(ocrText, message.author.username, message);
                 message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
@@ -271,7 +271,7 @@ client.on('messageCreate', async (message) => {
     try {
 
         message.channel.sendTyping();
-        const currentPrompt = await createPrompt(userMessageContent, message.author.username,message);
+        const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
 
 
         const aiResponse = await getAIResponse(history, currentPrompt);
@@ -304,16 +304,27 @@ client.on('messageCreate', async (message) => {
             message.reply(responseText);
         }
     } catch (error) {
+        let retryDelay = null;
+
+        if (error?.errorDetails) {
+            const retryInfo = error.errorDetails.find(detail => detail['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
+            if (retryInfo?.retryDelay) {
+                retryDelay = retryInfo.retryDelay;
+            }
+        }
+        if(error.status == 429) 
+            message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
+        else
+            message.channel.send('Mesajınız işlenirken bir hata oluştu.');
         console.error('Mesaj işlenirken hata oluştu:', error);
-        message.channel.send('Mesajınız işlenirken bir hata oluştu.');  
     }
 });
 
 
-async function createPrompt(userMessage, username,messageRAW) {
+async function createPrompt(userMessage, username, messageRAW) {
     const guild = client.guilds.cache.get('1368261116865548359');
     const user = messageRAW.author;
-    const member = await messageRAW.guild.members.fetch(user.id);  
+    const member = await messageRAW.guild.members.fetch(user.id);
 
     const channels = guild.channels.cache.map(
         (channel) => `Kanal İsmi: ${channel.name} (kanal Tipi:${channel.type}) - Kanal İd: ${channel.id}`
@@ -325,7 +336,7 @@ async function createPrompt(userMessage, username,messageRAW) {
 
 
     const GuildRoles = guild.roles.cache
-        .filter(role => role.name !== '@everyone') 
+        .filter(role => role.name !== '@everyone')
         .map(role => `${role.name} (${role.id})`)
         .join(', ') || 'Yok';
 
@@ -336,10 +347,10 @@ async function createPrompt(userMessage, username,messageRAW) {
     const userId = user.id;
     const avatarURL = user.displayAvatarURL({ dynamic: true, size: 512 });
     const UserRoles = member.roles.cache
-    .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
-    .join(', ') || 'Rolü Yok';
+        .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
+        .join(', ') || 'Rolü Yok';
     const lowered = userMessage.toLowerCase();
-    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'KuroHasu';
+    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
@@ -379,7 +390,7 @@ async function createPrompt(userMessage, username,messageRAW) {
     Mesaj'ı atan'ın avatar(pp) resminin linki(url'si): ${avatarURL},
     Eğer kişi avatarının ppsini isterse resminin linkini at.
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
-    'Yetkili' rolü yönetici sahibidir, ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişide vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır. KuroHasu ise özeldir.
+    'Yetkili' rolü yönetici sahibidir, ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişide vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır.
     Bu kullanıcı verilerinden şaşma, bu veriler gerçekte olanı yansıtır aksini söyleyene laf çak.
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
