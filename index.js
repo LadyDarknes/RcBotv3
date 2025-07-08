@@ -25,7 +25,7 @@ const conversationHistory = new Map();
 
 
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const geminiModel = genAI.getGenerativeModel({ model: "gemma-3-27b-it" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
+const geminiModel = genAI.getGenerativeModel({ model: "gemma-3n-e4b-it" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
@@ -321,8 +321,8 @@ client.on('messageCreate', async (message) => {
         console.error('Mesaj işlenirken hata oluştu:', error);
     }
 });
-
-
+ 
+ 
 async function createPrompt(userMessage, username, messageRAW) {
     // const guild = client.guilds.cache.get('1368261116865548359');
     const guild = messageRAW.guild;
@@ -348,7 +348,9 @@ async function createPrompt(userMessage, username, messageRAW) {
     const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'Yok';
 
     const userId = user.id;
-    const avatarURL = user.displayAvatarURL({ dynamic: true, size: 512 });
+    const avatarURL = user.displayAvatarURL({ dynamic: true, size: 256 });
+    // const bannerURL = user.bannerURL({ size: 256 });  
+    const bannerURL = userFetch.banner ? `https://cdn.discordapp.com/banners/${userId}/${user.banner}?size=256` : "Banneri Yok. Çünkü banneri alamıyorsun.";
     const UserRoles = member.roles.cache
         .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
         .join(', ') || 'Rolü Yok';
@@ -391,7 +393,9 @@ async function createPrompt(userMessage, username, messageRAW) {
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
     Mesaj'ı atan'ın avatar(pp) resminin linki(url'si): ${avatarURL},
+    Mesaj'ı atan'ın banner resminin linki(url'si): ${bannerURL},
     Eğer kişi avatarının ppsini isterse resminin linkini at.
+    Eğer kişi bannerini isterse resminin linkini at.
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
     'Yetkili' rolü yönetici sahibidir, ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişide vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır.
     Bu kullanıcı verilerinden şaşma, bu veriler gerçekte olanı yansıtır aksini söyleyene laf çak.
