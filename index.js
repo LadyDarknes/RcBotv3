@@ -306,12 +306,12 @@ client.on('messageCreate', async (message) => {
     } catch (error) {
         console.error('Mesaj işlenirken hata oluştu:', error);
         message.channel.send('Mesajınız işlenirken bir hata oluştu.');
-         const ben = await client.users.fetch('1024685018091622450');
+       /*  const ben = await client.users.fetch('1024685018091622450');
          if(ben)
          {
             ben.send(`log:\n\`\`\`js\n${error.stack || error.message || error.toString()}\n\`\`\``);// yarrak yarrak vds e girmeyek bende göreyim
          }
-
+*/
 
     }
 });
