@@ -71,6 +71,7 @@
         const fileName = attachment.name || "video.mp4";
         const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
 
+        message.channel.sendTyping();
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
@@ -95,6 +96,7 @@
                 const result = await Tesseract.recognize(outputImage, 'eng');
                 const ocrText = result.data.text.trim();
 
+                message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
                 const currentPrompt = createPrompt(ocrText, message.author.username);
                 const aiResponse = await getAIResponse(history, currentPrompt);
@@ -113,7 +115,7 @@
                     responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
 
-                message.channel.send(responseText);
+                message.reply(responseText);
 
                 fs.unlinkSync(videoPath);
                 fs.unlinkSync(outputImage);
@@ -123,6 +125,7 @@
                 const result = await Tesseract.recognize('temp_ocr.png', 'eng');
                 const ocrText = result.data.text.trim();
 
+                message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
                 const currentPrompt = createPrompt(ocrText, message.author.username);
                 const aiResponse = await getAIResponse(history, currentPrompt);
@@ -141,7 +144,7 @@
                     responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
 
-                message.channel.send(responseText);
+                message.reply(responseText);
 
                 fs.unlinkSync('temp_ocr.png');
             }
