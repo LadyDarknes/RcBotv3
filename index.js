@@ -32,6 +32,8 @@ client.on('ready', () => {
     console.log(`Hedef Kanal ID: ${TARGET_CHANNEL_ID}`);
     console.log(`Bot ID: ${client.user.id}`);
 });
+
+
 client.on('messageCreate', async (message) => {
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
