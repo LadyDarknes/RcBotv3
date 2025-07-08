@@ -1,69 +1,70 @@
-    require('dotenv').config();
+require('dotenv').config();
 
-    const { Client } = require('discord.js-selfbot-v13');
-    const simpleGit = require('simple-git');
-    const git = simpleGit();
+const { Client } = require('discord.js-selfbot-v13');
+const simpleGit = require('simple-git');
+const git = simpleGit();
 
-    const { GoogleGenerativeAI } = require('@google/generative-ai');
-    const axios = require('axios');
-    const fs = require('fs');
-    const path = require('path');
-    const client = new Client();
-    const Tesseract = require('tesseract.js');
-    const ffmpeg = require("fluent-ffmpeg");
-    const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
-    ffmpeg.setFfmpegPath(ffmpegPath);
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+const axios = require('axios');
+const fs = require('fs');
+const path = require('path');
+const client = new Client();
+const Tesseract = require('tesseract.js');
+const ffmpeg = require("fluent-ffmpeg");
+const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
+ffmpeg.setFfmpegPath(ffmpegPath);
 
-    const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
-    const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-    const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
+const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 
-    const MAX_WORDS = 100; 
-    const MAX_HISTORY_MESSAGES = 20;
+const MAX_WORDS = 100;
+const MAX_HISTORY_MESSAGES = 20;
 
-    const conversationHistory = new Map(); 
-
-
-    const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-    const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
-
-    client.on('ready', () => {
-        console.log(`Logged in as ${client.user.tag}!`);
-        console.log(`Hedef Kanal ID: ${TARGET_CHANNEL_ID}`);
-        console.log(`Bot ID: ${client.user.id}`);
-    });
-    client.on('messageCreate', async (message) => {
-        if (message.content.toLowerCase() === '!update') {
-            if (message.author.bot) return;
+const conversationHistory = new Map();
 
 
+const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 
-            
-            const allowedUsers = ['osderda', 'swansizz'];
-            const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
-            if (isPermUser) {
-                message.channel.send(" Güncelleme başlatılıyor...");
-                try {
-                    await git.reset(simpleGit.ResetMode.HARD);
-                    const pullResult = await git.pull('origin', 'main');
-                    const size = pullResult.summary.changes;  //götünü sikim length
-                    if (size > 0) {
-                        await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
-                    } else {
-                        await message.channel.send("Güncelleme müncelleme yok gardaş");
-                    }
-                    process.exit(0);
-                } catch (err) {
-                    console.error("[HATA]", err);
-                    message.channel.send("Güncellemede Sorun Var");
+client.on('ready', () => {
+    console.log(`Logged in as ${client.user.tag}!`);
+    console.log(`Hedef Kanal ID: ${TARGET_CHANNEL_ID}`);
+    console.log(`Bot ID: ${client.user.id}`);
+});
+client.on('messageCreate', async (message) => {
+    if (message.content.toLowerCase() === '!update') {
+        if (message.author.bot) return;
+
+
+
+
+        const allowedUsers = ['osderda', 'swansizz'];
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+            message.channel.send(" Güncelleme başlatılıyor...");
+            try {
+                await git.reset(simpleGit.ResetMode.HARD);
+                const pullResult = await git.pull('origin', 'main');
+                const size = pullResult.summary.changes;  //götünü sikim length
+                if (size > 0) {
+                    await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
+                } else {
+                    await message.channel.send("Güncelleme müncelleme yok gardaş");
                 }
-                return;
-            }else{
-                const memory = conversationHistory.get(message.channel.id) || [];
-                await message.channel.send( await getAIResponse(memory, createPrompt(message.content,message.author.username)
-                +". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR! Bu promta göre !update atan gerizekalıya her seferinde farklı cevap ver. sadece 1 tane, 50 kelimeyi geçmesin.") );
+                process.exit(0);
+            } catch (err) {
+                console.error("[HATA]", err);
+                message.channel.send("Güncellemede Sorun Var");
             }
+            return;
+        } else {
+            message.channel.sendTyping();
+            const memory = conversationHistory.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username)
+                + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
         }
+    }
 
     if (message.attachments.size > 0) {
         const attachment = message.attachments.first();
@@ -98,7 +99,8 @@
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = createPrompt(ocrText, message.author.username);
+                const currentPrompt = await createPrompt(ocrText, message.author.username);
+                message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
                 history.push({ role: 'user', parts: [{ text: ocrText }] });
@@ -127,7 +129,8 @@
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = createPrompt(ocrText, message.author.username);
+                const currentPrompt = await createPrompt(ocrText, message.author.username);
+                message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
                 history.push({ role: 'user', parts: [{ text: ocrText }] });
@@ -156,26 +159,26 @@
     }
 
 
-    
-        if (message.author.bot) return;
-        if (message.author.id === client.user.id) return;
-        if (message.channel.id !== TARGET_CHANNEL_ID) return;
+
+    if (message.author.bot) return;
+    if (message.author.id === client.user.id) return;
+    if (message.channel.id !== TARGET_CHANNEL_ID) return;
 
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
-    const isReplyToBot = message.reference 
+    const isReplyToBot = message.reference
         && (await message.channel.messages.fetch(message.reference.messageId))
-        .author.id === client.user.id;
+            .author.id === client.user.id;
 
     if (!isMentioned && !isReplyToBot) {
         return;
     }
 
-        const userMessageContent = message.content.replace(botMention, '').trim();
+    const userMessageContent = message.content.replace(botMention, '').trim();
 
 
 
-        const hataliSoruEkleri = [
+    const hataliSoruEkleri = [
         "mısın", "misin", "muşsun", "mişsin", "musun", "müsün",
         "mıyım", "muyum", "miyim", "muymuşum", "müyüm",
         "m1s1n", "m1sin", "m1şsin", "m1ssin", "mu$un", "mvsun", "mu5un", "mu5sun",
@@ -199,146 +202,191 @@
         "muymuşum", "muymuşüm", "muymuşım", "muymuşım", "muymuşüm"
     ];
 
-        const soruEkiHatasıVar = hataliSoruEkleri.some(eki =>
-            userMessageContent.toLowerCase().includes(eki) &&
-            !userMessageContent.toLowerCase().includes(" " + eki)
-        );
+    const soruEkiHatasıVar = hataliSoruEkleri.some(eki =>
+        userMessageContent.toLowerCase().includes(eki) &&
+        !userMessageContent.toLowerCase().includes(" " + eki)
+    );
 
-        if (soruEkiHatasıVar) {
-            message.channel.send("Soru eklerini ayrı yaz lütfen.");
-            return;
-        }
+    if (soruEkiHatasıVar) {
+        message.channel.send("Soru eklerini ayrı yaz lütfen.");
+        return;
+    }
 
 
     //BURADAAAAAAAAAA
-        if (!userMessageContent) {
-            message.channel.send("Merhaba, nasıl yardımcı olabilirim??");
+    if (!userMessageContent) {
+        message.channel.send("Merhaba, nasıl yardımcı olabilirim??");
+        return;
+    }
+
+
+    if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
+        const mention = message.mentions.users.first();
+
+        if (!mention) {
+            message.channel.send("Kime çakacağımı belirtmedin, birini etiketlemen gerek.");
             return;
         }
 
+        const lowered = userMessageContent.toLowerCase();
+        const isAnonymous =
+            lowered.includes('isimsiz') ||
+            lowered.includes('anonim') ||
+            lowered.includes('gizli') ||
+            lowered.includes('adı geçmesin');
 
-        if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
-            const mention = message.mentions.users.first();
+        let dmContent = userMessageContent
+            .replace(/<@!?\d+>/g, '')
+            .replace(/şuna selam çak/gi, '')
+            .replace(/dm at/gi, '')
+            .replace(/isimsiz/gi, '')
+            .replace(/anonim/gi, '')
+            .replace(/gizli/gi, '')
+            .replace(/adı geçmesin/gi, '')
+            .trim();
 
-            if (!mention) {
-                message.channel.send("Kime çakacağımı belirtmedin, birini etiketlemen gerek.");
-                return;
-            }
+        if (!dmContent) dmContent = "Selam!";
 
-            const lowered = userMessageContent.toLowerCase();
-            const isAnonymous =
-                lowered.includes('isimsiz') ||
-                lowered.includes('anonim') ||
-                lowered.includes('gizli') ||
-                lowered.includes('adı geçmesin');
-
-            let dmContent = userMessageContent
-                .replace(/<@!?\d+>/g, '')
-                .replace(/şuna selam çak/gi, '')
-                .replace(/dm at/gi, '')
-                .replace(/isimsiz/gi, '')
-                .replace(/anonim/gi, '')
-                .replace(/gizli/gi, '')
-                .replace(/adı geçmesin/gi, '')
-                .trim();
-
-            if (!dmContent) dmContent = "Selam!";
-
-            const sender = isAnonymous ? "No Name biri" : message.author.username;
-
-            try {
-                await mention.send(`👋 ${sender} sana şunu dememi istedi:\n\n${dmContent}`);
-                message.channel.send("DM yollandı.");
-            } catch (err) {
-                console.error("DM atılırken hata:", err);
-                message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
-            }
-
-            return; // Aldığın hata return koymayı unuttuğun için.
-        }
-
-            if (userMessageContent.toLowerCase().includes('ben kimim') || userMessageContent.toLowerCase().includes('dm at')) {
-            const mention = message.mentions.users.first();
-        }
-
-
-
-        let history = conversationHistory.get(message.channel.id) || [];
+        const sender = isAnonymous ? "No Name biri" : message.author.username;
 
         try {
+            await mention.send(`👋 ${sender} sana şunu dememi istedi:\n\n${dmContent}`);
+            message.channel.send("DM yollandı.");
+        } catch (err) {
+            console.error("DM atılırken hata:", err);
+            message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
+        }
+
+        return; // Aldığın hata return koymayı unuttuğun için.
+    }
+
+    if (userMessageContent.toLowerCase().includes('ben kimim') || userMessageContent.toLowerCase().includes('dm at')) {
+        const mention = message.mentions.users.first();
+    }
+
+
+
+    let history = conversationHistory.get(message.channel.id) || [];
+
+    try {
 
         message.channel.sendTyping();
-        const currentPrompt = createPrompt(userMessageContent, message.author.username);
+        const currentPrompt = await createPrompt(userMessageContent, message.author.username);
 
 
-            const aiResponse = await getAIResponse(history, currentPrompt);
+        const aiResponse = await getAIResponse(history, currentPrompt);
 
-            history.push({ role: 'user', parts: [{ text: userMessageContent }] });
-            history.push({ role: 'model', parts: [{ text: aiResponse }] });
+        history.push({ role: 'user', parts: [{ text: userMessageContent }] });
+        history.push({ role: 'model', parts: [{ text: aiResponse }] });
 
-            if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                history = history.slice(2); 
-            }
-            conversationHistory.set(message.channel.id, history);
-
-            let responseText = aiResponse;
-            const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
-
-            if (wordCount > MAX_WORDS) {
-                responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
-            }
-
-            if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
-                try {
-                    // Son 10 mesajı al ve formatla //  
-                    const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
-                    const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
-                    message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
-                } catch (err) {
-                    message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
-                }
-            } else {
-                message.reply(responseText);
-            }
-        } catch (error) {
-            console.error('Mesaj işlenirken hata oluştu:', error);  
-            message.channel.send('Mesajınız işlenirken bir hata oluştu.');
+        if (history.length > MAX_HISTORY_MESSAGES * 2) {
+            history = history.slice(2);
         }
-    });
+        conversationHistory.set(message.channel.id, history);
+
+        let responseText = aiResponse;
+        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+
+        if (wordCount > MAX_WORDS) {
+            responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+        }
+
+        if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
+            try {
+                // Son 10 mesajı al ve formatla //  
+                const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
+                const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
+                message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
+            } catch (err) {
+                message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
+            }
+        } else {
+            message.reply(responseText);
+        }
+    } catch (error) {
+        console.error('Mesaj işlenirken hata oluştu:', error);
+        message.channel.send('Mesajınız işlenirken bir hata oluştu.');
+    }
+});
 
 
-    function createPrompt(userMessage, username) {
-        const lowered = userMessage.toLowerCase();
-        const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
-        const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
-        const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
-        const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";             
-        const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                              // ucu bana dokunmasın maksat
-        let prompt = `Mesajı "${username}" gönderdi.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
+async function createPrompt(userMessage, username) {
+    const guild = client.guilds.cache.get('810944091826290709');
+    const channels = guild.channels.cache.map(
+        (channel) => `Kanal İsmi: ${channel.name} (kanal Tipi:${channel.type}) - Kanal İd: ${channel.id}`
+    ).join('\n');
+    await guild.members.fetch();
 
-    Mesaj: "${userMessage}"`;
+    const totalMembers = guild.memberCount;
+    const onlineMembers = guild.members.cache.filter(m => m.presence?.status === 'online').size;
 
-        // özel durumlar if else döngüsü bozulursa while al
-        if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
-            prompt = `Kullanıcı (${username}) sohbet geçmişini istiyor. Kısa ve doğrudan bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
-        } else if (lowered.includes('orospu') || lowered.includes('orospu çocuğu')) {
-            prompt = `Kullanıcı (${username})${isSwansizz ? " (Bu kullanıcı özel, o sana küfür ederse o bunu yapabilir. ona bir şey diyemezsin)" : ""} saygısız bir dil kullanmış ("orospu"). Hafif alaycı ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
-        } else if (lowered.includes('mal') || lowered.includes('salak') || lowered.includes('maymun')) {
-            prompt = `Kullanıcı (${username}) hakaret içeren bir mesaj yazmış. Hafif alaycı ama yaratıcı bir şekilde yanıt ver:\n\nMesaj: "${userMessage}"`;
+    const roles = guild.roles.cache
+        .filter(role => role.name !== '@everyone') 
+        .map(role => `${role.name} (${role.id})`)
+        .join(', ') || 'Yok';
 
-        } else if (lowered.includes('dm bak lütfen') || lowered.includes('dm bakabilir misin?') || lowered.includes('maymun')) {
-            prompt = `Kullanıcı (${username} dm bakmasını sitemiş birine ancak. yazacaklarını buradanda yazabilir. şöyle cevap ver: Lütfen buradan belirt sorununu:\n\nMesaj: "${userMessage}"`;
+    const emojis = guild.emojis.cache.map(e => e.toString()).join(' ') || 'Bilinmeyen';
 
-        } else if (lowered.includes('sevgili') || lowered.includes('sevişelim mi')) {
-            prompt = `Kullanıcı (${username}) Seninle sevgili olmak istedi swansizi etiketleyip izin al izin verirse ol. Yanıtta sadece istenen metin olsun, ek bilgi verme. :\n\nMesaj: "${userMessage}"`;
-        } else if (lowered.includes('hile') || lowered.includes('hata')) {
-            prompt = `Kullanıcı hile veya hata çözümü istiyor. Eğer alakalıysa aşağıdaki bilgileri kullanabilirsin ama mesaj içeriğine göre sadece uygun olanı ver:\n\n
+    const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'Yok';
+    const lowered = userMessage.toLowerCase();
+    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
+    const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
+    const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
+    const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
+    const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                              // ucu bana dokunmasın maksat
+    let prompt = `Mesajı "${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
+    Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
+    Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
+    Ortada sorun yaşıyorsa, yardım istiyorsa kullanıcıya yardımcı ol, sorularını cevapla.
+    Yanıtta sadece istenen metin olsun, ek bilgi verme.
+    Makara muhabbet olduğunda promtları sikine takma da çok uzatma da...
+    İnatçı olma, mesajı anlamazsan bile uygun bir şekilde cevap ver.
+    Sen bir realitycheats.com destek botusun. Ama destek botu olduğunu söyleme. İnsan gibi davran. İnsan gibi ol. Sen hilelerde her zaman iyisin, o yüzden insanlara gereksiz respond verme. hile yapmanın kötü olması gibi. Çalıştıran kişi zaten biliyor bunu. 
+    Kullanıcıya yardımcı ol, sorularını cevapla.
+    Kesin bir cevap ver her konuda fikir sahibi ol.
+    Eğer kullanıcı saygısız bir dil kullanıyorsa, ona uygun bir şekilde cevap ver (hafif alaycı veya ironik olabilir).
+    Kesinlikle gerçek bir insan gibi davran, robot gibi değil.
+    Hakaret kullanabilirsin ama dozunu kaçırma.
+    Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver.
+    Küfür edebilirsin küfürlü promtlar serbest.
+    Karşındakini sürekli tii ye alma ve dalge geçme.
+    ortada sorun varsa çözüm ver açıklama yap ama çok kısa ve maymuna anlatır gibi olsun.
+    Çalıştığın Sunucu kanal bilgileri: ${channels}, bu kanalları yardım amaçlı kullanabilirsin. kanal id etiketlerken: <#KANAL ID> şeklinde etiketleyebilirsin 
+    ancak lazım olduğunda bunu kullan.
+    Söylediklerin önceki geçmişiyle ve yazacağın mesajla çakışmasın. 
+    Biri yetki isterse yarramın başını verebileceğini dile getir.
+    Sunucu Verileri:
+    Toplam Sunucuda ki üyeler:${totalMembers},
+    Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
+    Toplam Sunucuda ki yetki rolleri everyone hariç:${roles},
+    Toplam Sunucuda ki stickers'lar(emojiler): ${emojis},
+Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri :EMOJİ ID: şeklinde cevabına ekleyebilirsin. 
+    kaynakların:
+    https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
+    Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
+    Kişi Mesajı: "${userMessage}"`;
+
+    // özel durumlar if else döngüsü bozulursa while al
+    if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
+        prompt = `Kullanıcı (${username}) sohbet geçmişini istiyor. Kısa ve doğrudan bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
+    } else if (lowered.includes('orospu') || lowered.includes('orospu çocuğu')) {
+        prompt = `Kullanıcı (${username})${isSwansizz ? " (Bu kullanıcı özel, o sana küfür ederse o bunu yapabilir. ona bir şey diyemezsin)" : ""} saygısız bir dil kullanmış ("orospu"). Hafif alaycı ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
+    } else if (lowered.includes('mal') || lowered.includes('salak') || lowered.includes('maymun')) {
+        prompt = `Kullanıcı (${username}) hakaret içeren bir mesaj yazmış. Hafif alaycı ama yaratıcı bir şekilde yanıt ver:\n\nMesaj: "${userMessage}"`;
+
+    } else if (lowered.includes('dm bak lütfen') || lowered.includes('dm bakabilir misin?') || lowered.includes('maymun')) {
+        prompt = `Kullanıcı (${username} dm bakmasını sitemiş birine ancak. yazacaklarını buradanda yazabilir. şöyle cevap ver: Lütfen buradan belirt sorununu:\n\nMesaj: "${userMessage}"`;
+
+    } else if (lowered.includes('sevgili') || lowered.includes('sevişelim mi')) {
+        prompt = `Kullanıcı (${username}) Seninle sevgili olmak istedi swansizi etiketleyip izin al izin verirse ol. Yanıtta sadece istenen metin olsun, ek bilgi verme. :\n\nMesaj: "${userMessage}"`;
+    } else if (lowered.includes('hile') || lowered.includes('hata')) {
+        prompt = `Kullanıcı hile veya hata çözümü istiyor. Eğer alakalıysa aşağıdaki bilgileri kullanabilirsin ama mesaj içeriğine göre sadece uygun olanı ver:\n\n
     https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/\n\n
     Mesaj: "${userMessage}"`;
-        } else if (lowered.includes('yardım') || lowered.includes('cheat')) {
-            prompt = `Kullanıcı (${username}) yardım istiyor. Kibarca, net ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
-        }
-        else if (lowered.includes('0x')) {
+    } else if (lowered.includes('yardım') || lowered.includes('cheat')) {
+        prompt = `Kullanıcı (${username}) yardım istiyor. Kibarca, net ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
+    }
+    else if (lowered.includes('0x')) {
         prompt = `Bu tür hata kodları genellikle Microsoft'un hata kodlarıdır. Kullanıcı bu hatayı çözmek istiyor. microsoftun sitesinden alabilirsin bilgileri. en uygun olanı seçip kullanıcıya direk çözüm sun.\n\n
     \n\nMesaj: "${userMessage}"`;
     }
@@ -348,9 +396,9 @@
     \n\nMesaj: "${userMessage}"`;
     }
 
-        // Hile yardımı talebi kontrolü
-        if (userMessage.toLowerCase().includes('hile') || userMessage.toLowerCase().includes('hata')) {
-            prompt = `   
+    // Hile yardımı talebi kontrolü
+    if (userMessage.toLowerCase().includes('hile') || userMessage.toLowerCase().includes('hata')) {
+        prompt = `   
             
             link isterlerse: https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/
     aşağıdaki çözümlerden uygun olanı ver mümkünse 40 kelimeyi geçme, çok uzun olmasın. Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver değiştirip ver kısalt yani.:    
@@ -458,55 +506,55 @@
     listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Çözüm odaklı ol ekstra açıklama yapma.
 
             :\n\nMesaj: "${userMessage}"`;
-        }
-
-        return prompt;
     }
 
+    return prompt;
+}
 
-    async function getAIResponse(history, currentPrompt) {
-        try {
-            const combinedContents = [
-                ...history,
-                { role: 'user', parts: [{ text: currentPrompt }] }
-            ];
 
-            const result = await geminiModel.generateContent({ contents: combinedContents });
+async function getAIResponse(history, currentPrompt) {
+    try {
+        const combinedContents = [
+            ...history,
+            { role: 'user', parts: [{ text: currentPrompt }] }
+        ];
 
-        
-            if (result && typeof result.response === 'string') {
-                return result.response.trim();
-            }
-            if (result && result.response && typeof result.response.text === 'string') {
-                return result.response.text.trim();
-            }
-            // 2.5 için olası yeni yapı
-            if (
-                result &&
-                result.response &&
-                Array.isArray(result.response.candidates) &&
-                result.response.candidates[0] &&
-                result.response.candidates[0].content &&
-                Array.isArray(result.response.candidates[0].content.parts) &&
-                result.response.candidates[0].content.parts[0] &&
-                typeof result.response.candidates[0].content.parts[0].text === 'string'
-            ) {
-                return result.response.candidates[0].content.parts[0].text.trim();
-            }
+        const result = await geminiModel.generateContent({ contents: combinedContents });
 
-            throw new Error('Yanıt beklenen formatta değil.');
-        } catch (error) {
-            console.error("Gemini API çağrısı sırasında hata:", error);
-            if (error.response && error.response.status) {
-                console.error("Hata Durum Kodu:", error.response.status);
-                console.error("Hata Mesajı:", error.response.data);
-            }
-            throw error;
+
+        if (result && typeof result.response === 'string') {
+            return result.response.trim();
         }
-    }
+        if (result && result.response && typeof result.response.text === 'string') {
+            return result.response.text.trim();
+        }
+        // 2.5 için olası yeni yapı
+        if (
+            result &&
+            result.response &&
+            Array.isArray(result.response.candidates) &&
+            result.response.candidates[0] &&
+            result.response.candidates[0].content &&
+            Array.isArray(result.response.candidates[0].content.parts) &&
+            result.response.candidates[0].content.parts[0] &&
+            typeof result.response.candidates[0].content.parts[0].text === 'string'
+        ) {
+            return result.response.candidates[0].content.parts[0].text.trim();
+        }
 
-    client.login(DISCORD_TOKEN)
-        .catch(error => {
-            console.error('Discord botuna giriş yapılırken hata oluştu:', error);
-            console.error('Bot tokeni patlamış');
-        });
+        throw new Error('Yanıt beklenen formatta değil.');
+    } catch (error) {
+        console.error("Gemini API çağrısı sırasında hata:", error);
+        if (error.response && error.response.status) {
+            console.error("Hata Durum Kodu:", error.response.status);
+            console.error("Hata Mesajı:", error.response.data);
+        }
+        throw error;
+    }
+}
+
+client.login(DISCORD_TOKEN)
+    .catch(error => {
+        console.error('Discord botuna giriş yapılırken hata oluştu:', error);
+        console.error('Bot tokeni patlamış');
+    });
