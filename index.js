@@ -61,7 +61,7 @@ client.on('messageCreate', async (message) => {
         } else {
             message.channel.sendTyping();
             const memory = conversationHistory.get(message.channel.id) || [];
-            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username)
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username,message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
         }
     }
@@ -99,7 +99,7 @@ client.on('messageCreate', async (message) => {
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = await createPrompt(ocrText, message.author.username);
+                const currentPrompt = await createPrompt(ocrText, message.author.username,message);
                 message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
@@ -129,7 +129,7 @@ client.on('messageCreate', async (message) => {
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = await createPrompt(ocrText, message.author.username);
+                const currentPrompt = await createPrompt(ocrText, message.author.username,message);
                 message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
@@ -271,7 +271,7 @@ client.on('messageCreate', async (message) => {
     try {
 
         message.channel.sendTyping();
-        const currentPrompt = await createPrompt(userMessageContent, message.author.username);
+        const currentPrompt = await createPrompt(userMessageContent, message.author.username,message);
 
 
         const aiResponse = await getAIResponse(history, currentPrompt);
@@ -310,10 +310,10 @@ client.on('messageCreate', async (message) => {
 });
 
 
-async function createPrompt(userMessage, username) {
+async function createPrompt(userMessage, username,messageRAW) {
     const guild = client.guilds.cache.get('1368261116865548359');
-    const user = userMessage.author;
-    const member = await userMessage.guild.members.fetch(user.id);  
+    const user = messageRAW.author;
+    const member = await messageRAW.guild.members.fetch(user.id);  
 
     const channels = guild.channels.cache.map(
         (channel) => `Kanal İsmi: ${channel.name} (kanal Tipi:${channel.type}) - Kanal İd: ${channel.id}`
