@@ -25,7 +25,7 @@ const conversationHistory = new Map();
 
 
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
+const geminiModel = genAI.getGenerativeModel({ model: "gemma-3-27b-it" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
@@ -342,8 +342,8 @@ async function createPrompt(userMessage, username, messageRAW) {
         .map(role => `${role.name} (${role.id})`)
         .join(', ') || 'Yok';
 
-    const emojis = guild.emojis.cache.map(e => e.toString()).join(' ') || 'Bilinmeyor';
-
+    const emojis = guild.emojis.cache.map(e => e.toString()).join(',') || 'Bilinmeyor';
+console.log(emojis)
     const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'Yok';
 
     const userId = user.id;
@@ -385,7 +385,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
     Toplam Sunucuda ki stickers'lar(emojiler): ${emojis},
-    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri :EMOJİ ID: şeklinde cevabına ekleyebilirsin. 
+    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri seçtiğin şeklinde cevabına ekleyebilirsin. 
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
