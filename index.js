@@ -339,7 +339,7 @@ async function createPrompt(userMessage, username,messageRAW) {
     .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
     .join(', ') || 'Rolü Yok';
     const lowered = userMessage.toLowerCase();
-    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
+    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'KuroHasu';
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
