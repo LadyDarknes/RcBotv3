@@ -264,6 +264,7 @@
 
         try {
 
+        message.channel.sendTyping();
         const currentPrompt = createPrompt(userMessageContent, message.author.username);
 
 
