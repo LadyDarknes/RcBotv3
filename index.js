@@ -345,6 +345,7 @@ async function createPrompt(userMessage, username,messageRAW) {
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
     const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                              // ucu bana dokunmasın maksat
     let prompt = `Mesajı "İsmi: ${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). allahın duruma göre)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
+    Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
     Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
     Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
     Ortada sorun yaşıyorsa, yardım istiyorsa kullanıcıya yardımcı ol, sorularını cevapla.
