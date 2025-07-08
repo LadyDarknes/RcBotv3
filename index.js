@@ -319,8 +319,8 @@ client.on('messageCreate', async (message) => {
 
 async function createPrompt(userMessage, username) {
     const guild = client.guilds.cache.get('1368261116865548359');
-    const user = message.author;
-    const member = await message.guild.members.fetch(user.id);  
+    const user = userMessage.author;
+    const member = await userMessage.guild.members.fetch(user.id);  
 
     const channels = guild.channels.cache.map(
         (channel) => `Kanal İsmi: ${channel.name} (kanal Tipi:${channel.type}) - Kanal İd: ${channel.id}`
