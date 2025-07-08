@@ -317,7 +317,7 @@ client.on('messageCreate', async (message) => {
 });
 
 
-async function createPrompt(userMessage, username) {
+async function createPrompt(userMessage, username, message) {
     const guild = client.guilds.cache.get('1368261116865548359');
     const user = userMessage.author;
     const member = await userMessage.guild.members.fetch(user.id);  
