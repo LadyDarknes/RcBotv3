@@ -339,12 +339,12 @@ async function createPrompt(userMessage, username,messageRAW) {
     .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
     .join(', ') || 'Rolü Yok';
     const lowered = userMessage.toLowerCase();
-    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'KuroHasu';
+    const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
     const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                              // ucu bana dokunmasın maksat
-    let prompt = `Mesajı "İsmi: ${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). allahın duruma göre)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Elimden aldı geliştiriyor seni. eğleniyorda geliştirirken. Yeni developer'ın :C)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
+    let prompt = `Mesajı "İsmi: ${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). allahın duruma göre)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
     Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
     Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
     Ortada sorun yaşıyorsa, yardım istiyorsa kullanıcıya yardımcı ol, sorularını cevapla.
@@ -377,7 +377,8 @@ async function createPrompt(userMessage, username,messageRAW) {
     Mesaj'ı atan'ın avatar(pp) resminin linki(url'si): ${avatarURL},
     Eğer kişi avatarının ppsini isterse resminin linkini at.
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
-    'Yetkili' rolü yönetici sahibidir. sadece @everyone rolü varsa kişide vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır.
+    'Yetkili' rolü yönetici sahibidir, ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişide vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır.
+    Bu kullanıcı verilerinden şaşma, bu veriler gerçekte olanı yansıtır aksini söyleyene laf çak.
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
     Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
