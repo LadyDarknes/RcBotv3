@@ -271,11 +271,7 @@ client.on('messageCreate', async (message) => {
     try {
 
         message.channel.sendTyping();
-<<<<<<< HEAD
         const currentPrompt = await createPrompt(userMessageContent, message.author.username,message);
-=======
-        const currentPrompt = await createPrompt(message.author.username);
->>>>>>> be26047 (otomatik commit)
 
 
         const aiResponse = await getAIResponse(history, currentPrompt);
@@ -314,15 +310,7 @@ client.on('messageCreate', async (message) => {
 });
 
 
-<<<<<<< HEAD
 async function createPrompt(userMessage, username,messageRAW) {
-=======
-<<<<<<< HEAD
-async function createPrompt(userMessage, username) {
-=======
-async function createPrompt(username, message) {
->>>>>>> 988a91e (otomatik commit)
->>>>>>> be26047 (otomatik commit)
     const guild = client.guilds.cache.get('1368261116865548359');
     const user = messageRAW.author;
     const member = await messageRAW.guild.members.fetch(user.id);  
