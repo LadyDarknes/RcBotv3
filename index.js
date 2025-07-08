@@ -39,7 +39,7 @@
 
 
             
-            const allowedUsers = ['osderda', 'swansizz', 'swansiizz'];
+            const allowedUsers = ['osderda', 'swansizz'];
             const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
             if (isPermUser) {
                 message.channel.send(" Güncelleme başlatılıyor...");
