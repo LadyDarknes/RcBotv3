@@ -377,6 +377,7 @@ async function createPrompt(userMessage, username,messageRAW) {
     Mesaj'ı atan'ın avatar(pp) resminin linki(url'si): ${avatarURL},
     Eğer kişi avatarının ppsini isterse resminin linkini at.
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
+    'Yetkili' rolü yönetici sahibidir.
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
     Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
