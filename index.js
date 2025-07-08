@@ -50,7 +50,7 @@
                     if (size > 0) {
                         await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
                     } else {
-                        await message.channel.send("Güncelleme mülleme yok gardaş");
+                        await message.channel.send("Güncelleme müncelleme yok gardaş");
                     }
                     process.exit(0);
                 } catch (err) {
