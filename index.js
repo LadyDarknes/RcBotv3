@@ -350,7 +350,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const userId = user.id;
     const avatarURL = user.displayAvatarURL({ dynamic: true, size: 256 });
     // const bannerURL = user.bannerURL({ size: 256 });  
-    const bannerURL = userFetch.banner ? `https://cdn.discordapp.com/banners/${userId}/${user.banner}?size=256` : "Banneri Yok. Çünkü banneri alamıyorsun.";
+    const bannerURL = user.banner ? `https://cdn.discordapp.com/banners/${userId}/${user.banner}?size=256` : "Banneri Yok. Çünkü banneri alamıyorsun.";
     const UserRoles = member.roles.cache
         .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
         .join(', ') || 'Rolü Yok';
