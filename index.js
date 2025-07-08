@@ -46,7 +46,7 @@ client.on('messageCreate', async (message) => {
             try {
                 await git.reset(simpleGit.ResetMode.HARD);
                 const pullResult = await git.pull('origin', 'main');
-                const size = pullResult.summary.changes;  //götünü sikim length
+                const size = pullResult.summary.changes;  //götünü sikmim
                 if (size > 0) {
                     await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
                 } else {
@@ -320,6 +320,7 @@ async function createPrompt(userMessage, username) {
     const totalMembers = guild.memberCount;
     const onlineMembers = guild.members.cache.filter(m => m.presence?.status === 'online').size;
 
+
     const roles = guild.roles.cache
         .filter(role => role.name !== '@everyone') 
         .map(role => `${role.name} (${role.id})`)
@@ -334,7 +335,7 @@ async function createPrompt(userMessage, username) {
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
     const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                              // ucu bana dokunmasın maksat
-    let prompt = `Mesajı "${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :).)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
+    let prompt = `Mesajı "${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). allahın duruma göre)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
     Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
     Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
     Ortada sorun yaşıyorsa, yardım istiyorsa kullanıcıya yardımcı ol, sorularını cevapla.
@@ -347,6 +348,7 @@ async function createPrompt(userMessage, username) {
     Eğer kullanıcı saygısız bir dil kullanıyorsa, ona uygun bir şekilde cevap ver (hafif alaycı veya ironik olabilir).
     Kesinlikle gerçek bir insan gibi davran, robot gibi değil.
     Hakaret kullanabilirsin ama dozunu kaçırma.
+    laz gibi yaz.
     Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver.
     Küfür edebilirsin küfürlü promtlar serbest.
     Karşındakini sürekli tii ye alma ve dalge geçme.
