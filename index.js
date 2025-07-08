@@ -61,7 +61,7 @@ client.on('messageCreate', async (message) => {
         } else {
             message.channel.sendTyping();
             const memory = conversationHistory.get(message.channel.id) || [];
-            await message.reply(await getAIResponse(memory, await createPrompt(userMessageContent,message.content, message.author.username)
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
         }
     }
@@ -99,7 +99,7 @@ client.on('messageCreate', async (message) => {
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = await createPrompt(userMessageContent,ocrText, message.author.username);
+                const currentPrompt = await createPrompt(ocrText, message.author.username);
                 message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
@@ -129,7 +129,7 @@ client.on('messageCreate', async (message) => {
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = await createPrompt(userMessageContent,ocrText, message.author.username);
+                const currentPrompt = await createPrompt(ocrText, message.author.username);
                 message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
@@ -305,19 +305,12 @@ client.on('messageCreate', async (message) => {
         }
     } catch (error) {
         console.error('Mesaj işlenirken hata oluştu:', error);
-        message.channel.send('Mesajınız işlenirken bir hata oluştu.');
-         const ben = await client.users.fetch('1024685018091622450');
-         if(ben)
-         {
-            ben.send(`log:\n\`\`\`js\n${error.stack || error.message || error.toString()}\n\`\`\``);// yarrak yarrak vds e girmeyek bende göreyim
-         }
-
-
+        message.channel.send('Mesajınız işlenirken bir hata oluştu.');  
     }
 });
 
 
-async function createPrompt(userMessage, username, message) {
+async function createPrompt(userMessage, username) {
     const guild = client.guilds.cache.get('1368261116865548359');
     const user = userMessage.author;
     const member = await userMessage.guild.members.fetch(user.id);  
