@@ -295,7 +295,7 @@
                     message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
                 }
             } else {
-                message.channel.send(responseText);
+                message.reply(responseText);
             }
         } catch (error) {
             console.error('Mesaj işlenirken hata oluştu:', error);  
