@@ -336,16 +336,16 @@ async function createPrompt(userMessage, username, messageRAW) {
 
     const totalMembers = guild.memberCount;
     const onlineMembers = guild.members.cache.filter(m => m.presence?.status === 'online').size;
-
-
     const GuildRoles = guild.roles.cache
         .filter(role => role.name !== '@everyone')
         .map(role => `${role.name} (${role.id})`)
         .join(', ') || 'Yok';
-
     const emojis = guild.emojis.cache.map(e => e.toString()).join(',') || 'Bilinmeyor';
- 
     const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'Yok';
+    const iconURL = guild.iconURL({size: 256}); 
+    const gts = Math.floor(guild.createdTimestamp / 1000); 
+    const guildCreatedAt = `<t:${gts}:F>`; 
+    const guildName = guild.name;
 
     const userId = user.id;
     const avatarURL = user.displayAvatarURL({ dynamic: true, size: 256 });
@@ -354,6 +354,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const UserRoles = member.roles.cache
         .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
         .join(', ') || 'Rolü Yok';
+
     const lowered = userMessage.toLowerCase();
     const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
@@ -388,6 +389,8 @@ async function createPrompt(userMessage, username, messageRAW) {
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
     Toplam Sunucuda ki stickers'lar(emojiler): ${emojis},
+    Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
+    Sunucu ismi: ${guildName},
     Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri seçtiğin şeklinde cevabına ekleyebilirsin. 
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
