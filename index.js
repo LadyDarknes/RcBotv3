@@ -342,7 +342,7 @@ async function createPrompt(userMessage, username, messageRAW) {
         .join(', ') || 'Yok';
     const emojis = guild.emojis.cache.map(e => e.toString()).join(',') || 'Bilinmeyor';
     const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'Yok';
-    const iconURL = guild.iconURL({size: 256}); 
+    const giconURL = guild.iconURL({size: 256}); 
     const gts = Math.floor(guild.createdTimestamp / 1000); 
     const guildCreatedAt = `<t:${gts}:F>`; 
     const guildName = guild.name;
@@ -391,6 +391,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Toplam Sunucuda ki stickers'lar(emojiler): ${emojis},
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
+    Sunucu ikonu(resmi): ${giconURL},
     Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri seçtiğin şeklinde cevabına ekleyebilirsin. 
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
