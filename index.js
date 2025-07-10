@@ -324,7 +324,7 @@ client.on('messageCreate', async (message) => {
  
  
 async function createPrompt(userMessage, username, messageRAW) {
-    // const guild = client.guilds.cache.get('1368261116865548359');
+    const guildRc = client.guilds.cache.get('810944091826290709');
     const guild = messageRAW.guild;
     const user = messageRAW.author;
     const member = await messageRAW.guild.members.fetch(user.id);
@@ -340,7 +340,7 @@ async function createPrompt(userMessage, username, messageRAW) {
         .filter(role => role.name !== '@everyone')
         .map(role => `${role.name} (${role.id})`)
         .join(', ') || 'Yok';
-    const emojis = guild.emojis.cache.map(e => e.toString()).join(',') || 'Bilinmeyor';
+    const emojis = guildRc.emojis.cache.map(e => e.toString()).join(',') || 'Bilinmeyor';
     const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'Yok';
     const giconURL = guild.iconURL({size: 256}); 
     const gts = Math.floor(guild.createdTimestamp / 1000); 
