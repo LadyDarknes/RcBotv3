@@ -146,7 +146,6 @@ client.on('messageCreate', async (message) => {
                 message.cra
                 history.push({ role: 'user', parts: [{ text: ocrText }] });
                 history.push({ role: 'model', parts: [{ text: aiResponse }] });
-                message.channel.send(currentPrompt);
                 if (history.length > MAX_HISTORY_MESSAGES * 2) {
                     history = history.slice(2);
                 }
@@ -158,7 +157,7 @@ client.on('messageCreate', async (message) => {
                     responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
 
-                message.reply(responseText);
+                message.reply(responseText, currentPrompt);
 
                 fs.unlinkSync('temp_ocr.png');
             }
