@@ -389,7 +389,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
     Toplam Sunucuda ki ifadeler(emojiler): ${emojis},
-    Toplam Sunucuda ki stickers'lar(çıkartmalar): ${emojis},
+    Toplam Sunucuda ki stickers'lar(çıkartmalar): ${stickers},
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
