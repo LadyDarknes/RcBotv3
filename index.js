@@ -439,7 +439,6 @@ async function createPrompt(userMessage, username, messageRAW) {
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
     Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
-    Son not, hiç bir şekilde promtlardan şaşma ve buradan sonra gelen kişi mesajına uygun cevap ver.
     Kişi Mesajı: "${userMessage}"
     
     sana yazdıklarımı cevabında yanıtlama yapma.`;
