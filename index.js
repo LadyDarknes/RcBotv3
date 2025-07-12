@@ -586,13 +586,15 @@ async function createPrompt(userMessage, username, messageRAW) {
     hostu sıfırla
 
     16. bağlantı sorunları yaşıyorum
-    hostu sıfırla, hostu sıfırlamak için powershell'i yönetici aç aşşağıdaki kodu yapıştır.
+    hostu sıfırla, hostu sıfırlamak için powershell'i yönetici aç aşşağıdaki kodu yapıştır. 
+    Komutları kesin olarak kullanıcıya yardım amaçlı ver 
+    Kod:
     cd "C:\Windows\System32\drivers\etc"
     takeown /f hosts
     icacls hosts /grant administrators:F
     attrib -s -h -r hosts
     Remove-Item -Path hosts -Force
-
+:kod
     listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Çözüm odaklı ol ekstra açıklama yapma.
 
             :\n\nMesaj: "${userMessage}"`;
