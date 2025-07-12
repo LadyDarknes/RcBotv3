@@ -41,6 +41,12 @@ client.on('ready', () => {
         return metin.toLowerCase().replace(/[^\wğüşıöç ]/gi, "").trim();
     }
 
+    if (!fs.existsSync(altyapi)) fs.mkdirSync(altyapi);
+    if (!fs.existsSync(GECMIS_DOSYA)) fs.writeFileSync(GECMIS_DOSYA, '{}');
+    if (!fs.existsSync(KULLANICI_DOSYA)) fs.writeFileSync(KULLANICI_DOSYA, '{}');
+    let gecmisler = JSON.parse(fs.readFileSync(GECMIS_DOSYA));
+    let kullanicilar = JSON.parse(fs.readFileSync(KULLANICI_DOSYA));
+
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonkksiyonu       ║
