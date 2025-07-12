@@ -24,8 +24,60 @@ const MAX_HISTORY_MESSAGES = 20;
 const MAX_HISTORY_LINES = 200;
 const conversationHistory = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
-const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
+const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+
+//---------------------------Dosya Kontrolleri---------------------------
+if (!fs.existsSync(altyapi)) fs.mkdirSync(altyapi);
+if (!fs.existsSync(GECMIS_DOSYA)) fs.writeFileSync(GECMIS_DOSYA, '{}');
+if (!fs.existsSync(KULLANICI_DOSYA)) fs.writeFileSync(KULLANICI_DOSYA, '{}');
+if (!fs.existsSync(CNV_HIS)) fs.writeFileSync(CNV_HIS, '{}');
+
+let gecmisler = JSON.parse(fs.readFileSync(GECMIS_DOSYA));
+let kullanicilar = JSON.parse(fs.readFileSync(KULLANICI_DOSYA));
+let conversationHistoryData = JSON.parse(fs.readFileSync(CNV_HIS));
+
+function kaydet() {
+    fs.writeFileSync(GECMIS_DOSYA, JSON.stringify(gecmisler, null, 2));
+    fs.writeFileSync(KULLANICI_DOSYA, JSON.stringify(kullanicilar, null, 2));
+    fs.writeFileSync(CNV_HIS, JSON.stringify(conversationHistoryData, null, 2));
+}
+
+//---------------------------Sohbet Geçmişi Fonksiyonları---------------------------
+function sohbeteEkle(kullaniciId, kullaniciAdi, mesaj, cevap) {
+    if (!conversationHistoryData[kullaniciId]) {
+        conversationHistoryData[kullaniciId] = {
+            username: kullaniciAdi,
+            history: []
+        };
+    }
+    conversationHistoryData[kullaniciId].history.push({
+        timestamp: new Date().toISOString(),
+        message: mesaj,
+        response: cevap
+    });
+    
+    if (conversationHistoryData[kullaniciId].history.length > MAX_HISTORY_LINES) {
+        conversationHistoryData[kullaniciId].history = conversationHistoryData[kullaniciId].history.slice(-MAX_HISTORY_LINES);
+    }
+    kaydet();
+}
+
+function formatliGecmis(kullaniciId) {
+    if (!conversationHistoryData[kullaniciId] || conversationHistoryData[kullaniciId].history.length === 0) {
+        return "Bu kullanıcıyla daha önce konuşma geçmişiniz yok.";
+    }
+
+    const history = conversationHistoryData[kullaniciId].history;
+    return history.map((entry, index) => 
+        `[${index + 1}] ${entry.timestamp}\nKullanıcı: ${entry.message}\nSen: ${entry.response}`
+    ).join('\n\n');
+}
+
+function fixMetin(metin) {
+    return metin.toLowerCase().replace(/[^\wğüşıöç ]/gi, "").trim();
+}
 
 //---------------------------start---------------------------
 client.on('ready', () => {
@@ -35,72 +87,30 @@ client.on('ready', () => {
 });
 
 // ╔═════════════════════════════════════════════╗
-// ║           Genel main fonksiyonlar           ║
-// ╚═════════════════════════════════════════════╝
-    // fonksiyon kısmı yeni gelecek herşeyi şuraya sıkıştırak
-
-    if (!fs.existsSync(altyapi)) fs.mkdirSync(altyapi);
-    if (!fs.existsSync(GECMIS_DOSYA)) fs.writeFileSync(GECMIS_DOSYA, '{}');
-    if (!fs.existsSync(KULLANICI_DOSYA)) fs.writeFileSync(KULLANICI_DOSYA, '{}');
-    if (!fs.existsSync(CNV_HIS)) fs.writeFileSync(CNV_HIS, '{}');
-    let gecmisler = JSON.parse(fs.readFileSync(GECMIS_DOSYA));
-    let kullanicilar = JSON.parse(fs.readFileSync(KULLANICI_DOSYA));
-    let conversationHistoryData = JSON.parse(fs.readFileSync(CNV_HIS));
-    function kaydet() {
-    fs.writeFileSync(GECMIS_DOSYA, JSON.stringify(gecmisler, null, 2));
-    fs.writeFileSync(KULLANICI_DOSYA, JSON.stringify(kullanicilar, null, 2));
-    fs.writeFileSync(CNV_HIS, JSON.stringify(conversationHistoryData, null, 2));
-}
-//---------------------------start---------------------------
-    function sohbetegec(kullaniciId, kullaniciAdi, mesaj, cevap) {
-    if (!conversationHistoryData[kullaniciId]) {
-        conversationHistoryData[kullaniciId] = {
-            username: kullaniciAdi,history: []
-        };
-    }
-    conversationHistoryData[kullaniciId].history.push({
-        timestamp: new Date().toISOString(), message: mesaj, response: cevap
-    });
-    if (conversationHistoryData[kullaniciId].history.length > MAX_HISTORY_LINES) {
-        conversationHistoryData[kullaniciId].history = conversationHistoryData[kullaniciId].history.slice(-MAX_HISTORY_LINES);}kaydet();}
-    function formatoldhis(kullaniciId) {
-    const history = conversationHistoryData[kullaniciId].history;
-        return history.map((entry, index) => //shitcode oldu biraz ama düzeltcem merak etme
-            `[${index + 1}] ${entry.timestamp}\nKullanıcı: ${entry.message}\nSen: ${entry.response}`
-        ).join('\n\n');
-    }
-
-    function fixshit(metin) {
-    return metin.toLowerCase().replace(/[^\wğüşıöç ]/gi, "").trim();
-}
-
-// ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
-
     // ──────────── !test ────────────
-
-      if (message.content.toLowerCase() === '!test') {
+    if (message.content.toLowerCase() === '!test') {
         if (message.author.bot) return;
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
-        if (isPermUser) {
-          //  message.channel.send("done");
-        } else {
+        if (!isPermUser) {
             message.channel.sendTyping();
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
         }
+        return;
     }
+
     // ──────────── !update ────────────
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
-            message.channel.send(" Güncelleme başlatılıyor...");
+            message.channel.send("Güncelleme başlatılıyor...");
             try {
                 await git.reset(simpleGit.ResetMode.HARD);
                 const pullResult = await git.pull('origin', 'main');
@@ -122,8 +132,10 @@ client.on('messageCreate', async (message) => {
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
         }
+        return;
     }
-    // ──────────── Attachments okuması için  ────────────
+
+    // ──────────── Attachments okuması için ────────────
     if (message.attachments.size > 0) {
         const attachment = message.attachments.first();
         const fileUrl = attachment.url;
@@ -134,10 +146,12 @@ client.on('messageCreate', async (message) => {
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
+            
             if (isVideo) {
-                const videoPath = 'siksok31_video.mp4';
-                const outputImage = 'weloxugottens2eyim.png';
+                const videoPath = 'temp_video.mp4';
+                const outputImage = 'temp_screenshot.png';
                 fs.writeFileSync(videoPath, buffer);
+                
                 await new Promise((resolve, reject) => {
                     ffmpeg(videoPath)
                         .on("end", resolve)
@@ -148,12 +162,13 @@ client.on('messageCreate', async (message) => {
                             folder: "."
                         });
                 });
+                
                 const result = await Tesseract.recognize(outputImage, 'eng');
                 const ocrText = result.data.text.trim();
+                
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
                 const currentPrompt = await createPrompt(ocrText, message.author.username, message);
-                message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
                 history.push({ role: 'user', parts: [{ text: ocrText }] });
@@ -170,8 +185,8 @@ client.on('messageCreate', async (message) => {
                     responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
 
-                message.reply(responseText);
-
+                await message.reply(responseText);
+                
                 fs.unlinkSync(videoPath);
                 fs.unlinkSync(outputImage);
             } else {
@@ -182,7 +197,6 @@ client.on('messageCreate', async (message) => {
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
                 const currentPrompt = await createPrompt(ocrText, message.author.username, message);
-                message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
 
                 history.push({ role: 'user', parts: [{ text: ocrText }] });
@@ -199,8 +213,7 @@ client.on('messageCreate', async (message) => {
                     responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
 
-                message.reply(responseText);
-
+                await message.reply(responseText);
                 fs.unlinkSync('temp_ocr.png');
             }
         } catch (err) {
@@ -210,26 +223,22 @@ client.on('messageCreate', async (message) => {
         return;
     }
 
-
-
-    // ──────────── Osderda ────────────
-
+    // ──────────── Bot Kontrolleri ────────────
     if (message.author.bot) return;
     if (message.author.id === client.user.id) return;
-    // if (message.channel.id !== TARGET_CHANNEL_ID) return;
+
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
-    const isReplyToBot = message.reference
-        && (await message.channel.messages.fetch(message.reference.messageId))
-            .author.id === client.user.id;
+    const isReplyToBot = message.reference && 
+        (await message.channel.messages.fetch(message.reference.messageId)).author.id === client.user.id;
 
     if (!isMentioned && !isReplyToBot) {
         return;
     }
+
     const userMessageContent = message.content.replace(botMention, '').trim();
 
-
-    // ──────────── Türkçe bilmeyen orospu çocukları için ────────────
+    // ──────────── Türkçe kontrolü ────────────
     const hataliSoruEkleri = [
         "mısın", "misin", "muşsun", "mişsin", "musun", "müsün",
         "mıyım", "muyum", "miyim", "muymuşum", "müyüm",
@@ -254,17 +263,17 @@ client.on('messageCreate', async (message) => {
         "muymuşum", "muymuşüm", "muymuşım", "muymuşım", "muymuşüm"
     ];
 
-    const soruEkiHatasıVar = hataliSoruEkleri.some(eki =>
+    const soruEkiHatasiVar = hataliSoruEkleri.some(eki =>
         userMessageContent.toLowerCase().includes(eki) &&
         !userMessageContent.toLowerCase().includes(" " + eki)
     );
 
-    if (soruEkiHatasıVar) {
+    if (soruEkiHatasiVar) {
         message.channel.send("Soru eklerini ayrı yaz lütfen!");
         return;
     }
 
-    // ──────────── Test ederken lazım oluyor güncellenip güncellenmediğine bakmam için ────────────
+    // ──────────── Boş mesaj kontrolü ────────────
     if (!userMessageContent) {
         message.channel.send("Merhaba, nasıl yardımcı olabilirim?");
         return;
@@ -307,28 +316,20 @@ client.on('messageCreate', async (message) => {
             console.error("DM atılırken hata:", err);
             message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
         }
-
         return;
     }
 
-    if (userMessageContent.toLowerCase().includes('ben kimim') || userMessageContent.toLowerCase().includes('dm at')) {
-        const mention = message.mentions.users.first();
-    }
-
-
-// ╔═════════════════════════════════════════════╗
-// ║                 Mesaj geçmişi               ║
-// ╚═════════════════════════════════════════════╝
-
+    // ──────────── Mesaj işleme ────────────
     let history = conversationHistory.get(message.channel.id) || [];
 
     try {
         message.channel.sendTyping();
         const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
 
+        // Kullanıcı geçmişini ekle
         if (conversationHistoryData[message.author.id] && conversationHistoryData[message.author.id].history.length > 0) {
             const userHistory = conversationHistoryData[message.author.id].history
-                .slice(-30) 
+                .slice(-30)
                 .map(entry => `Geçmiş Mesaj: ${entry.message}\nGeçmiş Cevap: ${entry.response}`)
                 .join('\n\n');
             
@@ -336,7 +337,7 @@ client.on('messageCreate', async (message) => {
         }
 
         const aiResponse = await getAIResponse(history, currentPrompt);
-        addToConversationHistory(message.author.id, message.author.username, userMessageContent, aiResponse);
+        sohbeteEkle(message.author.id, message.author.username, userMessageContent, aiResponse);
 
         history.push({ role: 'user', parts: [{ text: userMessageContent }] });
         history.push({ role: 'model', parts: [{ text: aiResponse }] });
@@ -345,6 +346,7 @@ client.on('messageCreate', async (message) => {
             history = history.slice(2);
         }
         conversationHistory.set(message.channel.id, history);
+
         let responseText = aiResponse;
         const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
         if (wordCount > MAX_WORDS) {
@@ -353,15 +355,14 @@ client.on('messageCreate', async (message) => {
 
         if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
             try {
-                // Son 10 mesajı al ve formatla //  
-                const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
+                const messages = await message.channel.messages.fetch({ limit: 10 });
                 const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
-                message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
+                await message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
             } catch (err) {
-                message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
+                await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
         } else {
-            message.reply(responseText);
+            await message.reply(responseText);
         }
     } catch (error) {
         let retryDelay = null;
@@ -372,15 +373,15 @@ client.on('messageCreate', async (message) => {
                 retryDelay = retryInfo.retryDelay;
             }
         }
-        if(error.status == 429) 
-            message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
-        else
+        
+        if (error.status == 429) {
+            message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`);
+        } else {
             message.channel.send('Mesajınız işlenirken bir hata oluştu.');
+        }
         console.error('Mesaj işlenirken hata oluştu:', error);
     }
 });
- 
-
 
 // ╔═════════════════════════════════════════════╗
 // ║                    PROMPT                   ║
