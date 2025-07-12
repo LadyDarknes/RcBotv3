@@ -143,10 +143,10 @@ client.on('messageCreate', async (message) => {
                 const currentPrompt = await createPrompt(ocrText, message.author.username, message);
                 message.channel.sendTyping();
                 const aiResponse = await getAIResponse(history, currentPrompt);
-
+                message.cra
                 history.push({ role: 'user', parts: [{ text: ocrText }] });
                 history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
+                message.channel.send(currentPrompt);
                 if (history.length > MAX_HISTORY_MESSAGES * 2) {
                     history = history.slice(2);
                 }
