@@ -347,12 +347,12 @@ async function createPrompt(userMessage, username, messageRAW) {
 
     const userId = user.id;
     const avatarURL = user.displayAvatarURL({ dynamic: true, size: 256 });
-    async function bannerURL(id) {
+ /*   async function bannerURL(id) {
     const u = await client.users.fetch(id, { force: false });
     if (!u.banner) return null;
     const ext = u.banner.startsWith('a_') ? 'gif' : 'png';
     return `https://cdn.discordapp.com/banners/${id}/${u.banner}.${ext}?size=256`;
-    }
+    }*/
     const UserRoles = member.roles.cache
         .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
         .join(', ') || 'Rolü Yok';
@@ -399,8 +399,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
-    Mesaj'ı atan'ın avatar(pp) resminin linki(url'si): ${avatarURL},
-    Mesaj'ı atan'ın banner resminin linki(url'si): ${bannerURL},
+    Mesaj'ı atan'ın avatar(pp) resminin linki(url'si): ${avatarURL}
     Eğer kişi avatarının ppsini isterse resminin linkini at.
     Eğer kişi bannerini isterse resminin linkini at.
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
@@ -414,7 +413,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     sana yazdıklarımı cevabında yanıtlama yapma.`;
 
 
-
+  // Mesaj'ı atan'ın banner resminin linki(url'si): ${bannerURL} 
 
     if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
         prompt = `Kullanıcı (${username}) sohbet geçmişini istiyor. Kısa ve doğrudan bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
