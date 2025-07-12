@@ -348,7 +348,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const userId = user.id;
     const avatarURL = user.displayAvatarURL({ dynamic: true, size: 256 });
     async function bannerURL(id) {
-    const u = await client.users.fetch(id, { force: true });
+    const u = await client.users.fetch(id, { force: false });
     if (!u.banner) return null;
     const ext = u.banner.startsWith('a_') ? 'gif' : 'png';
     return `https://cdn.discordapp.com/banners/${id}/${u.banner}.${ext}?size=256`;
