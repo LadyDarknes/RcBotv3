@@ -12,11 +12,10 @@ const Tesseract = require('tesseract.js');
 const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
-// ----------------------Tokenlar v.s.-----------------------
+
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
-// ---------------------------Önlemler---------------------------------
 const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 20;
 const conversationHistory = new Map();
@@ -348,8 +347,12 @@ async function createPrompt(userMessage, username, messageRAW) {
 
     const userId = user.id;
     const avatarURL = user.displayAvatarURL({ dynamic: true, size: 256 });
-    // const bannerURL = user.bannerURL({ size: 256 });  
-    const bannerURL = user.banner ? `https://cdn.discordapp.com/banners/${userId}/${user.banner}?size=256` : "Banneri Yok. Çünkü banneri alamıyorsun.";
+    async function bannerURL(id) {
+    const u = await client.users.fetch(id, { force: true });
+    if (!u.banner) return null;
+    const ext = u.banner.startsWith('a_') ? 'gif' : 'png';
+    return `https://cdn.discordapp.com/banners/${id}/${u.banner}.${ext}?size=256`;
+    }
     const UserRoles = member.roles.cache
         .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
         .join(', ') || 'Rolü Yok';
