@@ -356,7 +356,7 @@ client.on('messageCreate', async (message) => {
                 // Son 10 mesajı al ve formatla //  
                 const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
                 const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
-                message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
+              //  message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
             } catch (err) {
                 message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
