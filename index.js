@@ -336,8 +336,8 @@ client.on('messageCreate', async (message) => {
         }
 
         const aiResponse = await getAIResponse(history, currentPrompt);
-        addToConversationHistory(message.author.id, message.author.username, userMessageContent, aiResponse);
-
+        sohbetegec(message.author.id, message.author.username, userMessageContent, aiResponse);
+// gemin ai ı gotten sikeyim
         history.push({ role: 'user', parts: [{ text: userMessageContent }] });
         history.push({ role: 'model', parts: [{ text: aiResponse }] });
 
