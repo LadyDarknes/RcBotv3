@@ -353,7 +353,13 @@ async function createPrompt(userMessage, username, messageRAW) {
     await guild.members.fetch();
 
     const totalMembers = guild.memberCount;
-    const onlineMembers = guild.members.cache.filter(m => m.presence?.status === 'online').size;
+    //const onlineMembers = guild.members.cache.filter(m => m.presence?.status === 'online').size;
+    const onlineMembers = guild.members.cache.filter(
+        memeeee =>
+          !memeeee.user.bot &&
+          memeeee.presence &&
+          ['online', 'idle', 'dnd'].includes(memeeee.presence.status)
+      ).size;
     const GuildRoles = guild.roles.cache
         .filter(role => role.name !== '@everyone')
         .map(role => `${role.name} (${role.id})`)
