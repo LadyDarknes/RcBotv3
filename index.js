@@ -476,7 +476,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     }
 
 
-    if (userMessage.toLowerCase().includes('hile') || userMessage.toLowerCase().includes('hata')) {
+    if (userMessage.toLowerCase().includes('hile') || userMessage.toLowerCase().includes('hata') || userMessage.toLowerCase().includes('sorun') || userMessage.toLowerCase().includes('hata')) {
         prompt = `   
             
             link isterlerse: https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/
@@ -595,6 +595,9 @@ async function createPrompt(userMessage, username, messageRAW) {
     attrib -s -h -r hosts
     Remove-Item -Path hosts -Force
 :kod
+    16. realui.app erişemiyorum
+    Siteyi kapatalı çok oldu, https://realitycheats.com/cheats/ buradan erişecekler artık bunu niazami dille açıkla.
+
     listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Çözüm odaklı ol ekstra açıklama yapma.
 
             :\n\nMesaj: "${userMessage}"`;
