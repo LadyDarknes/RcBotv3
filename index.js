@@ -46,18 +46,7 @@ client.on('ready', () => {
 // ║         MESAJ Create Main Fonkksiyonu       ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
-    // ──────────── !kral ────────────
-    if (message.content.toLowerCase() === '!kral') {
-        if (message.author.bot) return;
 
-     message.channel.sendTyping();
-            const memory = conversationHistory.get(message.channel.id) || [];
-            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
-                + ". Kişi sana kral dedi."));
-    }
-
-
-    
     // ──────────── !test ────────────
 
       if (message.content.toLowerCase() === '!test') {
@@ -65,7 +54,7 @@ client.on('messageCreate', async (message) => {
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
-            message.channel.send("done");
+          //  message.channel.send("done");
         } else {
             message.channel.sendTyping();
             const memory = conversationHistory.get(message.channel.id) || [];
