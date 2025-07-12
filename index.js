@@ -12,9 +12,6 @@ const Tesseract = require('tesseract.js');
 const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
-const altyapi = path.join(__dirname, 'altyapi');
-const GECMIS_DOSYA = path.join(altyapi, 'history.json');
-const KULLANICI_DOSYA = path.join(altyapi, 'kullanicilar.json');
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
@@ -35,18 +32,6 @@ client.on('ready', () => {
 // ╔═════════════════════════════════════════════╗
 // ║           Genel main fonksiyonlar           ║
 // ╚═════════════════════════════════════════════╝
-
-    // fonksiyon kısmı yeni gelecek herşeyi şuraya sıkıştırak
-    function fixshit(metin) {
-        return metin.toLowerCase().replace(/[^\wğüşıöç ]/gi, "").trim();
-    }
-
-    if (!fs.existsSync(altyapi)) fs.mkdirSync(altyapi);
-    if (!fs.existsSync(GECMIS_DOSYA)) fs.writeFileSync(GECMIS_DOSYA, '{}');
-    if (!fs.existsSync(KULLANICI_DOSYA)) fs.writeFileSync(KULLANICI_DOSYA, '{}');
-    let gecmisler = JSON.parse(fs.readFileSync(GECMIS_DOSYA));
-    let kullanicilar = JSON.parse(fs.readFileSync(KULLANICI_DOSYA));
-
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
