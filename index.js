@@ -1,9 +1,8 @@
+// ---------------------------Kütüphaneler---------------------------
 require('dotenv').config();
-
 const { Client } = require('discord.js-selfbot-v13');
 const simpleGit = require('simple-git');
 const git = simpleGit();
-
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const axios = require('axios');
 const fs = require('fs');
@@ -13,34 +12,33 @@ const Tesseract = require('tesseract.js');
 const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
-
+// ----------------------Tokenlar v.s.-----------------------
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
-
+// ---------------------------Önlemler---------------------------------
 const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 20;
-
 const conversationHistory = new Map();
-
-
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+//---------------------------GEMİNAİ SÜRÜMÜ---------------------------
 const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 
+//---------------------------start---------------------------
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
     console.log(`Hedef Kanal ID: ${TARGET_CHANNEL_ID}`);
     console.log(`Bot ID: ${client.user.id}`);
 });
 
-
+// ╔═════════════════════════════════════════════╗
+// ║         MESAJ Create Main Fonkksiyonu       ║
+// ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
+
+    // ──────────── !update ────────────
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
-
-
-
-
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
@@ -48,7 +46,7 @@ client.on('messageCreate', async (message) => {
             try {
                 await git.reset(simpleGit.ResetMode.HARD);
                 const pullResult = await git.pull('origin', 'main');
-                const size = pullResult.summary.changes;  //götünü sikmim
+                const size = pullResult.summary.changes;
                 if (size > 0) {
                     await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
                 } else {
@@ -67,7 +65,7 @@ client.on('messageCreate', async (message) => {
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
         }
     }
-
+    // ──────────── Attachments okuması için  ────────────
     if (message.attachments.size > 0) {
         const attachment = message.attachments.first();
         const fileUrl = attachment.url;
@@ -78,13 +76,10 @@ client.on('messageCreate', async (message) => {
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
-
             if (isVideo) {
                 const videoPath = 'siksok31_video.mp4';
                 const outputImage = 'weloxugottens2eyim.png';
-
                 fs.writeFileSync(videoPath, buffer);
-
                 await new Promise((resolve, reject) => {
                     ffmpeg(videoPath)
                         .on("end", resolve)
@@ -95,10 +90,8 @@ client.on('messageCreate', async (message) => {
                             folder: "."
                         });
                 });
-
                 const result = await Tesseract.recognize(outputImage, 'eng');
                 const ocrText = result.data.text.trim();
-
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
                 const currentPrompt = await createPrompt(ocrText, message.author.username, message);
@@ -124,7 +117,6 @@ client.on('messageCreate', async (message) => {
                 fs.unlinkSync(videoPath);
                 fs.unlinkSync(outputImage);
             } else {
-                // nonmp4 image handling 31 purna weloxu gottensikeyim.mp4
                 fs.writeFileSync('temp_ocr.png', buffer);
                 const result = await Tesseract.recognize('temp_ocr.png', 'eng');
                 const ocrText = result.data.text.trim();
@@ -160,7 +152,7 @@ client.on('messageCreate', async (message) => {
         return;
     }
 
-
+    // ──────────── Osderda ────────────
 
     if (message.author.bot) return;
     if (message.author.id === client.user.id) return;
@@ -179,7 +171,7 @@ client.on('messageCreate', async (message) => {
     const userMessageContent = message.content.replace(botMention, '').trim();
 
 
-
+    // ──────────── Türkçe bilmeyen orospu çocukları için ────────────
     const hataliSoruEkleri = [
         "mısın", "misin", "muşsun", "mişsin", "musun", "müsün",
         "mıyım", "muyum", "miyim", "muymuşum", "müyüm",
@@ -210,18 +202,17 @@ client.on('messageCreate', async (message) => {
     );
 
     if (soruEkiHatasıVar) {
-        message.channel.send("Soru eklerini ayrı yaz lütfen.");
+        message.channel.send("Soru eklerini ayrı yaz lütfen!");
         return;
     }
 
-
-    //BURADAAAAAAAAAA
+    // ──────────── Test ederken lazım oluyor güncellenip güncellenmediğine bakmam için ────────────
     if (!userMessageContent) {
-        message.channel.send("Merhaba, nasıl yardımcı olabilirim??");
+        message.channel.send("Merhaba, nasıl yardımcı olabilirim?");
         return;
     }
 
-
+    // ──────────── DM fonksiyonu ────────────
     if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
         const mention = message.mentions.users.first();
 
@@ -259,7 +250,7 @@ client.on('messageCreate', async (message) => {
             message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
         }
 
-        return; // Aldığın hata return koymayı unuttuğun için.
+        return;
     }
 
     if (userMessageContent.toLowerCase().includes('ben kimim') || userMessageContent.toLowerCase().includes('dm at')) {
@@ -267,7 +258,9 @@ client.on('messageCreate', async (message) => {
     }
 
 
-
+// ╔═════════════════════════════════════════════╗
+// ║                 Mesaj geçmişi               ║
+// ╚═════════════════════════════════════════════╝
     let history = conversationHistory.get(message.channel.id) || [];
 
     try {
@@ -322,6 +315,12 @@ client.on('messageCreate', async (message) => {
     }
 });
  
+
+
+// ╔═════════════════════════════════════════════╗
+// ║                    PROMPT                   ║
+// ╚═════════════════════════════════════════════╝
+
  
 async function createPrompt(userMessage, username, messageRAW) {
     //const guildRc = client.guilds.cache.get('810944091826290709');
@@ -354,7 +353,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const UserRoles = member.roles.cache
         .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
         .join(', ') || 'Rolü Yok';
-
+// Kişiye özel promt
     const lowered = userMessage.toLowerCase();
     const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
@@ -411,7 +410,9 @@ async function createPrompt(userMessage, username, messageRAW) {
     
     sana yazdıklarımı cevabında yanıtlama yapma.`;
 
-    // özel durumlar if else döngüsü bozulursa while al
+
+
+
     if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
         prompt = `Kullanıcı (${username}) sohbet geçmişini istiyor. Kısa ve doğrudan bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
     } else if (lowered.includes('orospu') || lowered.includes('orospu çocuğu')) {
@@ -441,7 +442,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     \n\nMesaj: "${userMessage}"`;
     }
 
-    // Hile yardımı talebi kontrolü
+
     if (userMessage.toLowerCase().includes('hile') || userMessage.toLowerCase().includes('hata')) {
         prompt = `   
             
@@ -556,6 +557,9 @@ async function createPrompt(userMessage, username, messageRAW) {
     return prompt;
 }
 
+// ╔═════════════════════════════════════════════╗
+// ║        GeminAi'a istek atan fonksiyon       ║
+// ╚═════════════════════════════════════════════╝
 
 async function getAIResponse(history, currentPrompt) {
     try {
@@ -597,6 +601,11 @@ async function getAIResponse(history, currentPrompt) {
         throw error;
     }
 }
+
+
+// ╔═════════════════════════════════════════════╗
+// ║              Token + login func             ║
+// ╚═════════════════════════════════════════════╝
 
 client.login(DISCORD_TOKEN)
     .catch(error => {
