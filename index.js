@@ -16,7 +16,7 @@ const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 const MAX_WORDS = 100;
-const MAX_HISTORY_MESSAGES = 20;
+const MAX_HISTORY_MESSAGES = 320;
 const conversationHistory = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
