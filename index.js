@@ -583,6 +583,8 @@ async function createPrompt(userMessage, username, messageRAW) {
     14. menü tuşu ne?
     insert veya f2
 
+    15. siteye erişemiyorum
+    hostu sıfırla
     listede uygun bir şey yoksa microsoftun sitesinden alabilirsin bilgileri. hata kodunu micrsoft dokumentden arat. Çözüm odaklı ol ekstra açıklama yapma.
 
             :\n\nMesaj: "${userMessage}"`;
