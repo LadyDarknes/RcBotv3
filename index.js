@@ -12,11 +12,16 @@ const Tesseract = require('tesseract.js');
 const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
+const altyapi = path.join(__dirname, 'altyapi');
+const GECMIS_DOSYA = path.join(altyapi, 'history.json');
+const KULLANICI_DOSYA = path.join(altyapi, 'kullanicilar.json');
+const CNV_HIS = path.join(altyapi, 'history2.json');
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 20;
+const MAX_HISTORY_LINES = 200;
 const conversationHistory = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
@@ -32,6 +37,42 @@ client.on('ready', () => {
 // ╔═════════════════════════════════════════════╗
 // ║           Genel main fonksiyonlar           ║
 // ╚═════════════════════════════════════════════╝
+    // fonksiyon kısmı yeni gelecek herşeyi şuraya sıkıştırak
+
+    if (!fs.existsSync(altyapi)) fs.mkdirSync(altyapi);
+    if (!fs.existsSync(GECMIS_DOSYA)) fs.writeFileSync(GECMIS_DOSYA, '{}');
+    if (!fs.existsSync(KULLANICI_DOSYA)) fs.writeFileSync(KULLANICI_DOSYA, '{}');
+    if (!fs.existsSync(CNV_HIS)) fs.writeFileSync(CNV_HIS, '{}');
+    let gecmisler = JSON.parse(fs.readFileSync(GECMIS_DOSYA));
+    let kullanicilar = JSON.parse(fs.readFileSync(KULLANICI_DOSYA));
+    let conversationHistoryData = JSON.parse(fs.readFileSync(CNV_HIS));
+    function kaydet() {
+    fs.writeFileSync(GECMIS_DOSYA, JSON.stringify(gecmisler, null, 2));
+    fs.writeFileSync(KULLANICI_DOSYA, JSON.stringify(kullanicilar, null, 2));
+    fs.writeFileSync(CNV_HIS, JSON.stringify(conversationHistoryData, null, 2));
+}
+//---------------------------start---------------------------
+    function sohbetegec(kullaniciId, kullaniciAdi, mesaj, cevap) {
+    if (!conversationHistoryData[kullaniciId]) {
+        conversationHistoryData[kullaniciId] = {
+            username: kullaniciAdi,history: []
+        };
+    }
+    conversationHistoryData[kullaniciId].history.push({
+        timestamp: new Date().toISOString(), message: mesaj, response: cevap
+    });
+    if (conversationHistoryData[kullaniciId].history.length > MAX_HISTORY_LINES) {
+        conversationHistoryData[kullaniciId].history = conversationHistoryData[kullaniciId].history.slice(-MAX_HISTORY_LINES);}kaydet();}
+    function formatoldhis(kullaniciId) {
+    const history = conversationHistoryData[kullaniciId].history;
+        return history.map((entry, index) => //shitcode oldu biraz ama düzeltcem merak etme
+            `[${index + 1}] ${entry.timestamp}\nKullanıcı: ${entry.message}\nSen: ${entry.response}`
+        ).join('\n\n');
+    }
+
+    function fixshit(metin) {
+    return metin.toLowerCase().replace(/[^\wğüşıöç ]/gi, "").trim();
+}
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
@@ -176,7 +217,6 @@ client.on('messageCreate', async (message) => {
     if (message.author.bot) return;
     if (message.author.id === client.user.id) return;
     // if (message.channel.id !== TARGET_CHANNEL_ID) return;
-
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
     const isReplyToBot = message.reference
@@ -186,7 +226,6 @@ client.on('messageCreate', async (message) => {
     if (!isMentioned && !isReplyToBot) {
         return;
     }
-
     const userMessageContent = message.content.replace(botMention, '').trim();
 
 
@@ -280,15 +319,24 @@ client.on('messageCreate', async (message) => {
 // ╔═════════════════════════════════════════════╗
 // ║                 Mesaj geçmişi               ║
 // ╚═════════════════════════════════════════════╝
+
     let history = conversationHistory.get(message.channel.id) || [];
 
     try {
-
         message.channel.sendTyping();
         const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
 
+        if (conversationHistoryData[message.author.id] && conversationHistoryData[message.author.id].history.length > 0) {
+            const userHistory = conversationHistoryData[message.author.id].history
+                .slice(-30) 
+                .map(entry => `Geçmiş Mesaj: ${entry.message}\nGeçmiş Cevap: ${entry.response}`)
+                .join('\n\n');
+            
+            currentPrompt += `\n\nBu kullanıcıyla geçmiş konuşmalarımız:\n${userHistory}`;
+        }
 
         const aiResponse = await getAIResponse(history, currentPrompt);
+        addToConversationHistory(message.author.id, message.author.username, userMessageContent, aiResponse);
 
         history.push({ role: 'user', parts: [{ text: userMessageContent }] });
         history.push({ role: 'model', parts: [{ text: aiResponse }] });
@@ -297,10 +345,8 @@ client.on('messageCreate', async (message) => {
             history = history.slice(2);
         }
         conversationHistory.set(message.channel.id, history);
-
         let responseText = aiResponse;
         const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
-
         if (wordCount > MAX_WORDS) {
             responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
         }
