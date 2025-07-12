@@ -19,6 +19,7 @@ const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 20;
 const conversationHistory = new Map();
+const konusanlarlistesi = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
 const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
@@ -31,10 +32,34 @@ client.on('ready', () => {
 });
 
 // ╔═════════════════════════════════════════════╗
+// ║           Genel main fonksiyonlar           ║
+// ╚═════════════════════════════════════════════╝
+
+    // fonksiyon kısmı yeni gelecek herşeyi şuraya sıkıştırak
+    function duzelt(metin) {
+        return metin.toLowerCase().replace(/[^\wğüşıöç ]/gi, "").trim();
+    }
+
+
+// ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonkksiyonu       ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
+    // ──────────── !test ────────────
 
+      if (message.content.toLowerCase() === '!test') {
+        if (message.author.bot) return;
+        const allowedUsers = ['osderda', 'swansizz'];
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+            essage.channel.send("done");
+        } else {
+            message.channel.sendTyping();
+            const memory = conversationHistory.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+        }
+    }
     // ──────────── !update ────────────
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
@@ -150,6 +175,8 @@ client.on('messageCreate', async (message) => {
         }
         return;
     }
+
+
 
     // ──────────── Osderda ────────────
 
