@@ -49,7 +49,7 @@ client.on('ready', () => {
 
 
 // ╔═════════════════════════════════════════════╗
-// ║         MESAJ Create Main Fonkksiyonu       ║
+// ║         MESAJ Create Main Fonksiyonu        ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
 
