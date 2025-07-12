@@ -37,7 +37,7 @@ client.on('ready', () => {
 // ╚═════════════════════════════════════════════╝
 
     // fonksiyon kısmı yeni gelecek herşeyi şuraya sıkıştırak
-    function duzelt(metin) {
+    function fixshit(metin) {
         return metin.toLowerCase().replace(/[^\wğüşıöç ]/gi, "").trim();
     }
 
