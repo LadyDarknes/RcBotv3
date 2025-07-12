@@ -450,9 +450,6 @@ async function createPrompt(userMessage, username, messageRAW) {
     if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
         prompt = `Kullanıcı (${username}) sohbet geçmişini istiyor. Kısa ve doğrudan bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
 
-    } else if (lowered.includes('dm bak lütfen') || lowered.includes('dm bakabilir misin?') || lowered.includes('maymun')) {
-        prompt = `Kullanıcı (${username} dm bakmasını sitemiş birine ancak. yazacaklarını buradanda yazabilir. şöyle cevap ver: Lütfen buradan belirt sorununu:\n\nMesaj: "${userMessage}"`;
-
     } else if (lowered.includes('sevgili') || lowered.includes('sevişelim mi')) {
         prompt = `Kullanıcı (${username}) Seninle sevgili olmak istedi swansizi etiketleyip izin al izin verirse ol. Yanıtta sadece istenen metin olsun, ek bilgi verme. :\n\nMesaj: "${userMessage}"`;
     } else if (lowered.includes('hile') || lowered.includes('hata')) {
