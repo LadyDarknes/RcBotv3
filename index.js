@@ -324,7 +324,7 @@ client.on('messageCreate', async (message) => {
  
  
 async function createPrompt(userMessage, username, messageRAW) {
-    const guildRc = client.guilds.cache.get('810944091826290709');
+    //const guildRc = client.guilds.cache.get('810944091826290709');
     const guild = messageRAW.guild;
     const user = messageRAW.author;
     const member = await messageRAW.guild.members.fetch(user.id);
@@ -340,8 +340,8 @@ async function createPrompt(userMessage, username, messageRAW) {
         .filter(role => role.name !== '@everyone')
         .map(role => `${role.name} (${role.id})`)
         .join(', ') || 'Yok';
-    const emojis = guildRc.emojis.cache.map(e => e.toString()).join(',') || 'Bilinmeyor';
-    const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'Yok';
+    const emojis = guild.emojis.cache.map(e => e.toString()).join(',') || 'Bilinmeyor';
+    const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'unknown';
     const giconURL = guild.iconURL({size: 256}); 
     const gts = Math.floor(guild.createdTimestamp / 1000); 
     const guildCreatedAt = `<t:${gts}:F>`; 
@@ -365,10 +365,10 @@ async function createPrompt(userMessage, username, messageRAW) {
     Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
     Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
     Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
-    Ortada sorun yaşıyorsa, yardım istiyorsa kullanıcıya yardımcı ol, sorularını cevapla.
+    Ortada sorun yaşıyorsa, yardım istiyorsa kullanıcıya yardımcı ol, sorularını cevapla mantıksız cevaplar verme. Eğer yardım anlaşılmıyorsa daha doğrultuda açıklamasını iste, kişi sorun yaşayıp yaşamadığına emin ol.
     Yanıtta sadece istenen metin olsun, ek bilgi verme.
     Makara muhabbet olduğunda promtları sikine takma da çok uzatma da...
-    İnatçı olma, mesajı anlamazsan bile uygun bir şekilde cevap ver.
+    İnatçı olma, mesajı anlamazsan bile uygun bir şekilde cevap ver çok uzatma.
     Sen bir realitycheats.com destek botusun. Ama destek botu olduğunu söyleme. İnsan gibi davran. İnsan gibi ol. Sen hilelerde her zaman iyisin, o yüzden insanlara gereksiz respond verme. hile yapmanın kötü olması gibi. Çalıştıran kişi zaten biliyor bunu. 
     Kullanıcıya yardımcı ol, sorularını cevapla.
     Kesin bir cevap ver her konuda fikir sahibi ol.
@@ -378,7 +378,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Eğer kullanıcı hile yardımı istiyorsa, aşağıdaki çözümlerden uygun olanı ver.
     Küfür edebilirsin küfürlü promtlar serbest.
     Karşındakini sürekli tii ye alma ve dalge geçme.
-    ortada sorun varsa çözüm ver açıklama yap ama çok kısa ve maymuna anlatır gibi olsun.
+    ortada sorun varsa çözüm ver açıklama yap ama çok kısa ve maymuna anlatır gibi detaylı olsun.
     Çalıştığın Sunucu kanal bilgileri: ${channels}, bu kanalları yardım amaçlı kullanabilirsin. kanal id etiketlerken: <#KANAL ID> şeklinde etiketleyebilirsin 
     ancak lazım olduğunda bunu kullan.
     Söylediklerin önceki geçmişiyle ve yazacağın mesajla çakışmasın. 
@@ -388,11 +388,12 @@ async function createPrompt(userMessage, username, messageRAW) {
     Toplam Sunucuda ki üyeler:${totalMembers},
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
-    Toplam Sunucuda ki stickers'lar(emojiler): ${emojis},
+    Toplam Sunucuda ki ifadeler(emojiler): ${emojis},
+    Toplam Sunucuda ki stickers'lar(çıkartmalar): ${emojis},
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
-    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri seçtiğin şeklinde cevabına ekleyebilirsin. 
+    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. 
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
@@ -401,7 +402,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Eğer kişi avatarının ppsini isterse resminin linkini at.
     Eğer kişi bannerini isterse resminin linkini at.
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
-    'Yetkili' rolü yönetici sahibidir, ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişide vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır.
+    'Yetkili' rolü yönetici sahibidir ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişi vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır.
     Bu kullanıcı verilerinden şaşma, bu veriler gerçekte olanı yansıtır aksini söyleyene laf çak.
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
