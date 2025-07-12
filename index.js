@@ -157,7 +157,7 @@ client.on('messageCreate', async (message) => {
                     responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
 
-                message.reply(responseText, currentPrompt);
+                message.reply(responseText, message);
 
                 fs.unlinkSync('temp_ocr.png');
             }
