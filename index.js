@@ -156,7 +156,7 @@ client.on('messageCreate', async (message) => {
                 if (wordCount > MAX_WORDS) {
                     responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
-                console.log(response, responseText);
+              //  console.log(response, responseText);
                 message.reply(responseText);
 
                 fs.unlinkSync('temp_ocr.png');
