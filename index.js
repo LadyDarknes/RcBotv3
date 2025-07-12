@@ -47,15 +47,13 @@ client.on('ready', () => {
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
     // ──────────── !kral ────────────
-    if (message.content.toLowerCase() === '!test') {
-
+    if (message.content.toLowerCase() === '!kral') {
+        if (message.author.bot) return;
 
      message.channel.sendTyping();
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Kişi sana kral dedi."));
-
-
     }
 
 
