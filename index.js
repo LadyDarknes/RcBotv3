@@ -12,14 +12,15 @@ const Tesseract = require('tesseract.js');
 const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
-
+const altyapi = path.join(__dirname, 'altyapi');
+const GECMIS_DOSYA = path.join(altyapi, 'history.json');
+const KULLANICI_DOSYA = path.join(altyapi, 'kullanicilar.json');
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 20;
 const conversationHistory = new Map();
-const konusanlarlistesi = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
 const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
@@ -45,6 +46,20 @@ client.on('ready', () => {
 // ║         MESAJ Create Main Fonkksiyonu       ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
+    // ──────────── !kral ────────────
+    if (message.content.toLowerCase() === '!test') {
+
+
+     message.channel.sendTyping();
+            const memory = conversationHistory.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ". Kişi sana kral dedi."));
+
+
+    }
+
+
+    
     // ──────────── !test ────────────
 
       if (message.content.toLowerCase() === '!test') {
