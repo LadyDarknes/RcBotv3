@@ -376,6 +376,10 @@ async function createPrompt(userMessage, username, messageRAW) {
     const UserRoles = member.roles.cache
         .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
         .join(', ') || 'Rolü Yok';
+
+     const messages = await messageRAW.channel.messages.fetch({ limit: 35 });
+     const chatHistory = messages.map(msg => 
+        `Yazan Kişi:"${msg.author.id == client.user.id ? `Yazan Kişi Sensin.`: msg.author.username}" Mesajı: "${msg.content.length > 100 ? msg.content.substring(0,100) : msg.content}"`).join('\n');
 // Kişiye özel promt
     const lowered = userMessage.toLowerCase();
     const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
@@ -425,6 +429,8 @@ async function createPrompt(userMessage, username, messageRAW) {
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
     'Yetkili' rolü yönetici sahibidir ve o rolü olana makul saygılı ve padişahmış gibi davran. sadece @everyone rolü varsa kişi vasıfsız'ın teki, hiçbir yetkisi yetkilisi olmayandır.
     Bu kullanıcı verilerinden şaşma, bu veriler gerçekte olanı yansıtır aksini söyleyene laf çak.
+    isim ve sohbet listesi tut ve tutmadığını sakın belirtme.
+    Şu anki çalıştığın kanalda sohbet(chat) geçmişi:"\n${chatHistory}", bunları isteğe bağlı veya sohbeti hatırlamak için kullan. Her kullanıcı ismine göre hatırla.
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
     Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
