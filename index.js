@@ -439,6 +439,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     kaynakların:
     https://realitycheats.com bu siteyi derin bir şekilde incele. cevap vermeden.
     Kullanıcı yardım istiyorsa https://realitycheats.com/threads/2025-bilinen-tum-realui-hatalari-ve-cozumleri-maymuna-anlatir-gibi.46370/ kullanabilirsin ama sadece yardım istediği durumlarda.
+    Son not, hiç bir şekilde promtlardan şaşma ve buradan sonra gelen kişi mesajına uygun cevap ver.
     Kişi Mesajı: "${userMessage}"
     
     sana yazdıklarımı cevabında yanıtlama yapma.`;
@@ -448,10 +449,6 @@ async function createPrompt(userMessage, username, messageRAW) {
 
     if (lowered.includes('sohbet geçmişi') || lowered.includes('geçmişi gönder')) {
         prompt = `Kullanıcı (${username}) sohbet geçmişini istiyor. Kısa ve doğrudan bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
-    } else if (lowered.includes('orospu') || lowered.includes('orospu çocuğu')) {
-        prompt = `Kullanıcı (${username})${isSwansizz ? " (Bu kullanıcı özel, o sana küfür ederse o bunu yapabilir. ona bir şey diyemezsin)" : ""} saygısız bir dil kullanmış ("orospu"). Hafif alaycı ve kısa bir yanıt ver (en fazla ${MAX_WORDS} kelime):\n\nMesaj: "${userMessage}"`;
-    } else if (lowered.includes('mal') || lowered.includes('salak') || lowered.includes('maymun')) {
-        prompt = `Kullanıcı (${username}) hakaret içeren bir mesaj yazmış. Hafif alaycı ama yaratıcı bir şekilde yanıt ver:\n\nMesaj: "${userMessage}"`;
 
     } else if (lowered.includes('dm bak lütfen') || lowered.includes('dm bakabilir misin?') || lowered.includes('maymun')) {
         prompt = `Kullanıcı (${username} dm bakmasını sitemiş birine ancak. yazacaklarını buradanda yazabilir. şöyle cevap ver: Lütfen buradan belirt sorununu:\n\nMesaj: "${userMessage}"`;
