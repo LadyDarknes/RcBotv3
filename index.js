@@ -471,7 +471,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Toplam Sunucuda ki üyeler:${totalMembers},
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
-    Toplam Sunucuda ki ifadeler(emojiler): [Sunucu emojileri mevcut],
+    Toplam Sunucuda ki ifadeler(emojiler): ${emojis},
     Toplam Sunucuda ki stickers'lar(çıkartmalar): ${stickers},
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
@@ -726,10 +726,10 @@ async function getAIResponse(history, currentPrompt) {
 
 
         if (result && typeof result.response === 'string') {
-            return processEmojis(result.response.trim());
+            return emojiyapyap(result.response.trim());
         }
         if (result && result.response && typeof result.response.text === 'string') {
-            return processEmojis(result.response.text.trim());
+            return emojiyapyap(result.response.text.trim());
         }
         // 2.5 için olası yeni yapı
         if (
@@ -743,7 +743,7 @@ async function getAIResponse(history, currentPrompt) {
             typeof result.response.candidates[0].content.parts[0].text === 'string'
         ) {
             const rawResponse = result.response.candidates[0].content.parts[0].text.trim();
-            return processEmojis(rawResponse);
+            return emojiyapyap(rawResponse);
         }
         console.log(result);
         if (result.response.promptFeedback.blockReason) {
