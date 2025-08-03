@@ -156,7 +156,7 @@ client.on('messageCreate', async (message) => {
                     responseText = visionResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
 
-                message.reply(responseText);
+                message.reply("s");
 
                 fs.unlinkSync(videoPath);
                 fs.unlinkSync(outputImage);
@@ -196,7 +196,6 @@ client.on('messageCreate', async (message) => {
                 if (wordCount > MAX_WORDS) {
                     responseText = visionResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
-
                 message.reply(responseText);
             }
         } catch (err) {
