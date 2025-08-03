@@ -18,6 +18,19 @@ const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 320;
 const conversationHistory = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+
+// ---------------------------Emoji Veritabanı Cache---------------------------
+let emoDepo = null;
+function alEmoji() {
+    if (!emoDepo) {
+        try {
+            emoDepo = require('./emoji.js');
+        } catch (err) {
+            emoDepo = [];
+        }
+    }
+    return emoDepo;
+}
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
 const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 const visionModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
@@ -457,12 +470,16 @@ async function createPrompt(userMessage, username, messageRAW) {
     Toplam Sunucuda ki üyeler:${totalMembers},
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
-    Toplam Sunucuda ki ifadeler(emojiler): ${emojis},
+    Toplam Sunucuda ki ifadeler(emojiler): [Sunucu emojileri mevcut],
     Toplam Sunucuda ki stickers'lar(çıkartmalar): ${stickers},
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
+<<<<<<< HEAD
     Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ancak emojileri kullanırken link şekilde gönder.
+=======
+    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Emoji kullanmak istersen sadece :emoji_name: formatında yaz (örn: :rc_pet:, :gun:, :alkis:).
+>>>>>>> 566ab1c (emojiler güncellendi)
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
@@ -646,6 +663,58 @@ async function createPrompt(userMessage, username, messageRAW) {
 }
 
 // ╔═════════════════════════════════════════════╗
+// ║                       Emoji                 ║
+// ╚═════════════════════════════════════════════╝
+function emojiyapyap(metin) {
+    try {
+        const emolar = alEmoji();
+        if (!emolar || emolar.length === 0) {
+            return metin;
+        }
+
+        let yeni = metin;
+
+        const bozuk = /a\[([^\]]+)\]\(([^)]+)\)\d+/g;
+        yeni = yeni.replace(bozuk, (_, ad, url) => {
+            return `[${ad}](${url})`;
+        });
+
+        if (yeni.includes(':')) {
+            const desen = /:([a-zA-Z0-9_]+):/g;
+
+            yeni = yeni.replace(desen, (es, ad) => {
+                if (!ad || ad.trim() === '') {
+                    return es;
+                }
+
+                const temiz = ad.trim().toLowerCase();
+
+                let bul = emolar.find(e =>
+                    e.name && e.name.toLowerCase() === temiz
+                );
+
+                if (!bul) {
+                    bul = emolar.find(e =>
+                        e.name && e.name.toLowerCase().startsWith(temiz)
+                    );
+                }
+
+                if (bul && bul.name && bul.url) {
+                    return `[${bul.name}](${bul.url})`;
+                }
+
+                return es;
+            });
+        }
+
+        return yeni;
+
+    } catch (_) {
+        return metin;
+    }
+}
+
+// ╔═════════════════════════════════════════════╗
 // ║        GeminAi'a istek atan fonksiyon       ║
 // ╚═════════════════════════════════════════════╝
 
@@ -660,10 +729,10 @@ async function getAIResponse(history, currentPrompt) {
 
 
         if (result && typeof result.response === 'string') {
-            return result.response.trim();
+            return processEmojis(result.response.trim());
         }
         if (result && result.response && typeof result.response.text === 'string') {
-            return result.response.text.trim();
+            return processEmojis(result.response.text.trim());
         }
         // 2.5 için olası yeni yapı
         if (
@@ -676,7 +745,8 @@ async function getAIResponse(history, currentPrompt) {
             result.response.candidates[0].content.parts[0] &&
             typeof result.response.candidates[0].content.parts[0].text === 'string'
         ) {
-            return result.response.candidates[0].content.parts[0].text.trim();
+            const rawResponse = result.response.candidates[0].content.parts[0].text.trim();
+            return processEmojis(rawResponse);
         }
         console.log(result);
         if (result.response.promptFeedback.blockReason) {
