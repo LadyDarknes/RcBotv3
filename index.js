@@ -32,7 +32,7 @@ function alEmoji() {
     return emoDepo;
 }
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
-const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
+const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 const visionModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
 //---------------------------start---------------------------
@@ -443,6 +443,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                              // ucu bana dokunmasın maksat
     let prompt = `Mesajı "İsmi: ${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). Kısaca Allahın'ım)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
     Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
+    Küfür serbest.
     Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
     Yazım kurallarına çoğu zaman uy ama bazen bozulabilir.
     Ortada sorun yaşıyorsa, yardım istiyorsa kullanıcıya yardımcı ol, sorularını cevapla mantıksız cevaplar verme. Eğer yardım anlaşılmıyorsa daha doğrultuda açıklamasını iste, kişi sorun yaşayıp yaşamadığına emin ol.
@@ -475,11 +476,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
-<<<<<<< HEAD
     Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ancak emojileri kullanırken link şekilde gönder.
-=======
-    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Emoji kullanmak istersen sadece :emoji_name: formatında yaz (örn: :rc_pet:, :gun:, :alkis:).
->>>>>>> 566ab1c (emojiler güncellendi)
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
