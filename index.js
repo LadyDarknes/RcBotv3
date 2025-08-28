@@ -16,6 +16,7 @@ const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 const GEMINI_IMAGE_API_KEY = process.env.GEMINI_IMAGE_API_KEY;
+const SwansizzID = "1024685018091622450";
 const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 320;
 const conversationHistory = new Map();
@@ -34,6 +35,18 @@ client.on('ready', () => {
 // ╔═════════════════════════════════════════════╗
 // ║           Genel main fonksiyonlar           ║
 // ╚═════════════════════════════════════════════╝
+
+async function reportMe(err) {
+    try {
+        const user = await client.users.fetch(SwansizzID);
+        await user.send(`Hata oluştu: ${err.message}\n\n${err.stack}`);
+    } catch (e) {
+        console.error("Hata raporlanamadı:", e);
+    }
+}
+
+
+
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
@@ -85,6 +98,7 @@ client.on('messageCreate', async (message) => {
                 process.exit(0);
             } catch (err) {
                 console.error("[HATA]", err);
+                reportMe(err);
                 // message.channel.send("Güncellemede Sorun Var",err);
                 message.channel.sendTyping();
                 const memory = conversationHistory.get(message.channel.id) || [];
@@ -210,6 +224,7 @@ client.on('messageCreate', async (message) => {
             }
         } catch (err) {
             console.error("Hata (media handling):", err);
+            reportMe(err);
             message.channel.send("Burada Sex Dönüyor");
         }
         return;
@@ -312,6 +327,7 @@ client.on('messageCreate', async (message) => {
             message.channel.send("DM yollandı.");
         } catch (err) {
             console.error("DM atılırken hata:", err);
+            reportMe(err);
             message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
         }
 
@@ -377,6 +393,7 @@ client.on('messageCreate', async (message) => {
         else
             message.channel.send('Mesajınız işlenirken bir hata oluştu.');
         console.error('Mesaj işlenirken hata oluştu:', error);
+        reportMe(error);
     }
 });
 
@@ -700,7 +717,8 @@ async function getAIResponse(history, currentPrompt) {
         if (error.response && error.response.status) {
             console.error("Hata Durum Kodu:", error.response.status);
             console.error("Hata Mesajı:", error.response.data);
-
+            reportMe(error.response.data);
+            reportMe(error.response.status);
         }
         throw error;
     }
@@ -714,5 +732,6 @@ async function getAIResponse(history, currentPrompt) {
 client.login(DISCORD_TOKEN)
     .catch(error => {
         console.error('Discord botuna giriş yapılırken hata oluştu:', error);
+        reportMe(error, 'mugtemelen token patlamış');
         console.error('Bot tokeni patlamış');
     });
