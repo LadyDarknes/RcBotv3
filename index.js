@@ -15,6 +15,7 @@ ffmpeg.setFfmpegPath(ffmpegPath);
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
+const GEMINI_IMAGE_API_KEY = process.env.GEMINI_IMAGE_API_KEY;
 const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 320;
 const conversationHistory = new Map();
@@ -39,9 +40,9 @@ client.on('ready', () => {
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
 
-    // ──────────── !test ────────────
+    // ──────────── !version ────────────
 
-    if (message.content.toLowerCase() === '!test') {
+    if (message.content.toLowerCase() === '!version' | '!ver') {
         if (message.author.bot) return;
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
