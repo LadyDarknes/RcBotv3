@@ -72,7 +72,7 @@ client.on('messageCreate', async (message) => {
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
-            console.log("yeniden başlatılıyor...");
+            await message.channel.send("yeniden başlatılıyorum...");
             setTimeout(() => {
             process.exit(1);
         }, 5000);
