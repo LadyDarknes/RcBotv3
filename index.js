@@ -19,9 +19,10 @@ const MAX_WORDS = 100;
 const MAX_HISTORY_MESSAGES = 320;
 const conversationHistory = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+const imageAI = new GoogleGenerativeAI(GEMINI_IMAGE_API_KEY);
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
 const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
-const visionModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+const visionModel = imageAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 //---------------------------start---------------------------
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
