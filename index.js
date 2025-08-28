@@ -43,11 +43,6 @@ async function reportMe(err) {
     } catch (e) {
         console.error("Hata raporlanamadı:", e);
     }
-    finally {
-        setTimeout(() => {
-            process.exit(1);
-        }, 5000);
-    }
 }
 
 
@@ -64,6 +59,22 @@ client.on('messageCreate', async (message) => {
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
             message.channel.send("work.exe");
+        } else {
+            message.channel.sendTyping();
+            const memory = conversationHistory.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+        }
+    }
+     // ──────────── !reset ────────────
+        if (message.content.toLowerCase() === '!res' || '!reset') {
+        if (message.author.bot) return;
+        const allowedUsers = ['osderda', 'swansizz'];
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+            setTimeout(() => {
+            process.exit(1);
+        }, 5000);
         } else {
             message.channel.sendTyping();
             const memory = conversationHistory.get(message.channel.id) || [];
