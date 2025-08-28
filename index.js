@@ -8,7 +8,7 @@ const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
 const client = new Client();
-const Tesseract = require('tesseract.js');
+// const Tesseract = require('tesseract.js');
 const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
@@ -446,7 +446,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
-    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ama sakın unutma bir sürü emojin var doğru formatta doğru yerlerde nitrosuzların hepsini kullan.. Emoji kullanırken <a:name:id> şeklinde discord uyarlı kullan ancak nitrolu emojiler kullanma, sadece nitrosuz.
+    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim nitrosuz emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ama sakın unutma bir sürü emojin var doğru formatta doğru yerlerde nitrosuz olanların hepsini kullan.. Emoji kullanırken <a:name:id> şeklinde discord uyarlı kullan ancak nitrolu emojileri sakın kullanma, sadece nitrosuz.
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
