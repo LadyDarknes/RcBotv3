@@ -53,7 +53,7 @@ client.on('messageCreate', async (message) => {
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
         }
     }
-    // ──────────── !update ────────────
+    // ──────────── !update ────────────----
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
         const allowedUsers = ['osderda', 'swansizz'];
