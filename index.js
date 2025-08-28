@@ -99,7 +99,7 @@ client.on('messageCreate', async (message) => {
         }
     }
     // ──────────── Attachments okuması için  ────────────
-    if (message.attachments.size > 0) {
+     if (message.attachments.size > 0) {
         const attachment = message.attachments.first();
         const fileUrl = attachment.url;
         const fileName = attachment.name || "video.mp4";
@@ -170,8 +170,8 @@ client.on('messageCreate', async (message) => {
 
                 const userMessage = message.content || "";
                 const visionPrompt = userMessage.length > 0
-                    ? `Kullanıcı bir resim gönderdi ve şunu sordu: "${userMessage}". Resmi detaylı analiz et ve soruya uygun cevap ver. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`
-                    : `Kullanıcı bir resim gönderdi. Resmi detaylı analiz et ve ne gördüğünü açıkla. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`;
+                    ? `Kullanıcı bir resim gönderdi ve şunu yazdı: "${userMessage}" dediğini yap, ve mesajını başına yaz ve virgül koyup kendi cevaplarını yaz. Resmi detaylı analiz et ve mesajının en altına resim içeriğinde ki tüm yazıları düzgün şekilde yaz. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`
+                    : `Kullanıcı bir resim gönderdi. Resmi detaylı analiz et ve ne gördüğünü açıkla. Açıklamanın en sonunuda Resimde ki tüm yazıları düzgün şekilde şekilde yaz. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`;
 
                 const result = await visionModel.generateContent([
                     visionPrompt,
@@ -208,7 +208,7 @@ client.on('messageCreate', async (message) => {
             }
         } catch (err) {
             console.error("Hata (media handling):", err);
-            message.channel.send("Video ya da görsel işlenirken hata oluştu.");
+            message.channel.send("Burada Sex Dönüyor");
         }
         return;
     }
