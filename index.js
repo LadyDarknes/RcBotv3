@@ -45,7 +45,7 @@ client.on('messageCreate', async (message) => {
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
-            //  message.channel.send("done");
+            message.channel.send("work.exe");
         } else {
             message.channel.sendTyping();
             const memory = conversationHistory.get(message.channel.id) || [];
