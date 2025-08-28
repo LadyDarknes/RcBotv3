@@ -72,7 +72,10 @@ client.on('messageCreate', async (message) => {
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
-            await message.channel.send("yeniden başlatılıyorum...");
+            message.channel.sendTyping();
+            const memory = conversationHistory.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+            + ". Geçmişi ve çoğu söylediklerimi unut. Yeniden başlatma sistemin devreye girdi ve kullanıcı istediği için kendini yeniden başlatıyorsun. Espiri yap TDK uyma."));
             setTimeout(() => {
             process.exit(1);
         }, 5000);
