@@ -53,7 +53,7 @@ client.on('messageCreate', async (message) => {
 
     // ──────────── !version ────────────
 
-    if (message.content.toLowerCase() === '!version' | '!ver') {
+    if (message.content.toLowerCase() === '!version') {
         if (message.author.bot) return;
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
