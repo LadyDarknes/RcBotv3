@@ -123,7 +123,6 @@ client.on('messageCreate', async (message) => {
                             folder: "."
                         });
                 });
-                const result = await Tesseract.recognize(outputImage, 'eng');
                 const ocrText = result.data.text.trim();
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
@@ -151,7 +150,6 @@ client.on('messageCreate', async (message) => {
                 fs.unlinkSync(outputImage);
             } else {
                 fs.writeFileSync('temp_ocr.png', buffer);
-                const result = await Tesseract.recognize('temp_ocr.png', 'eng');
                 const ocrText = result.data.text.trim();
 
                 message.channel.sendTyping();
@@ -669,6 +667,7 @@ async function getAIResponse(history, currentPrompt) {
         if (error.response && error.response.status) {
             console.error("Hata Durum Kodu:", error.response.status);
             console.error("Hata Mesajı:", error.response.data);
+
         }
         throw error;
     }
