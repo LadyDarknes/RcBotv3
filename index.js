@@ -123,61 +123,92 @@ client.on('messageCreate', async (message) => {
                             folder: "."
                         });
                 });
-                const ocrText = result.data.text.trim();
+                const frameBuffer = fs.readFileSync(outputImage);
+                const base64Image = frameBuffer.toString('base64');
+                const userMessage = message.content || "";
+                const visionPrompt = userMessage.length > 0
+                    ? `Kullanıcı bir video gönderdi ve şunu sordu: "${userMessage}". Video frame'ini detaylı analiz et ve soruya uygun cevap ver. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`
+                    : `Kullanıcı bir video gönderdi. Video frame'ini detaylı analiz et ve ne gördüğünü açıkla. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`;
+
+                const result = await visionModel.generateContent([
+                    visionPrompt,
+                    {
+                        inlineData: {
+                            data: base64Image,
+                            mimeType: 'image/png'
+                        }
+                    }
+                ]);
+
+                const visionResponse = result.response.candidates[0].content.parts[0].text.trim();
+
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = await createPrompt(ocrText, message.author.username, message);
-                message.channel.sendTyping();
-                const aiResponse = await getAIResponse(history, currentPrompt);
 
-                history.push({ role: 'user', parts: [{ text: ocrText }] });
-                history.push({ role: 'model', parts: [{ text: aiResponse }] });
+                history.push({ role: 'user', parts: [{ text: userMessage || "Video gönderildi" }] });
+                history.push({ role: 'model', parts: [{ text: visionResponse }] });
 
                 if (history.length > MAX_HISTORY_MESSAGES * 2) {
                     history = history.slice(2);
                 }
                 conversationHistory.set(message.channel.id, history);
 
-                let responseText = aiResponse;
-                const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+                let responseText = visionResponse;
+                const wordCount = visionResponse.split(/\s+/).filter(word => word.length > 0).length;
                 if (wordCount > MAX_WORDS) {
-                    responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+                    responseText = visionResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
 
-                message.reply(responseText);
+                message.reply(await getAIResponse(conversationHistory.get(message.channel.id),
+                    await createPrompt("Kullanıcı Bir Video Gönderdi ve ilk karede ki açıklama:" + responseText,
+                        message.author.username, message)));
 
                 fs.unlinkSync(videoPath);
                 fs.unlinkSync(outputImage);
             } else {
-                fs.writeFileSync('temp_ocr.png', buffer);
-                const ocrText = result.data.text.trim();
+                const base64Image = buffer.toString('base64');
+
+                const userMessage = message.content || "";
+                const visionPrompt = userMessage.length > 0
+                    ? `Kullanıcı bir resim gönderdi ve şunu sordu: "${userMessage}". Resmi detaylı analiz et ve soruya uygun cevap ver. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`
+                    : `Kullanıcı bir resim gönderdi. Resmi detaylı analiz et ve ne gördüğünü açıkla. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`;
+
+                const result = await visionModel.generateContent([
+                    visionPrompt,
+                    {
+                        inlineData: {
+                            data: base64Image,
+                            mimeType: attachment.contentType
+                        }
+                    }
+                ]);
+
+                const visionResponse = result.response.candidates[0].content.parts[0].text.trim();
 
                 message.channel.sendTyping();
                 let history = conversationHistory.get(message.channel.id) || [];
-                const currentPrompt = await createPrompt(ocrText, message.author.username, message);
-                message.channel.sendTyping();
-                const aiResponse = await getAIResponse(history, currentPrompt);
-                message.cra
-                history.push({ role: 'user', parts: [{ text: ocrText }] });
-                history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+                history.push({ role: 'user', parts: [{ text: userMessage || "Resim gönderildi" }] });
+                history.push({ role: 'model', parts: [{ text: visionResponse }] });
+
                 if (history.length > MAX_HISTORY_MESSAGES * 2) {
                     history = history.slice(2);
                 }
                 conversationHistory.set(message.channel.id, history);
 
-                let responseText = aiResponse;
-                const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+                let responseText = visionResponse;
+                const wordCount = visionResponse.split(/\s+/).filter(word => word.length > 0).length;
                 if (wordCount > MAX_WORDS) {
-                    responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
+                    responseText = visionResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
                 }
-                //  console.log(response, responseText);
-                message.reply(responseText);
 
-                fs.unlinkSync('temp_ocr.png');
+                message.reply(await getAIResponse(history,
+                    await createPrompt("Kullanıcı Bir Resim Gönderdi ve resmin detaylı açıklaması:" + responseText,
+                        message.author.username, message)));
             }
         } catch (err) {
             console.error("Hata (media handling):", err);
-            message.channel.send("...");
+            message.channel.send("Video ya da görsel işlenirken hata oluştu.");
         }
         return;
     }
