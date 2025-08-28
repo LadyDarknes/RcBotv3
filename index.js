@@ -43,9 +43,12 @@ async function reportMe(err) {
     } catch (e) {
         console.error("Hata raporlanamadı:", e);
     }
+    finally {
+        setTimeout(() => {
+            process.exit(1);
+        }, 5000);
+    }
 }
-
-
 
 
 // ╔═════════════════════════════════════════════╗
