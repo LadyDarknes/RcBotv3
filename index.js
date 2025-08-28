@@ -65,7 +65,13 @@ client.on('messageCreate', async (message) => {
                 const pullResult = await git.pull('origin', 'main');
                 const size = pullResult.summary.changes;
                 if (size > 0) {
-                    await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
+                    // await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
+                      await message.channel.send("Güncelleme müncelleme yok gardaş");
+                    message.channel.sendTyping();
+                    const memory = conversationHistory.get(message.channel.id) || [];
+                    await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                        + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve güncellemek için kendini yeniden başlatıyorsun. Espiri yap TDK uyma."));
+
                 } else {
                     await message.channel.send("Güncelleme müncelleme yok gardaş");
                     message.channel.sendTyping();
