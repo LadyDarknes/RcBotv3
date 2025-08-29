@@ -457,7 +457,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
-    const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                              // ucu bana dokunmasın maksat
+    const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                        
     let prompt = `Mesajı "İsmi: ${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). Kısaca Allahın'ım)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
     Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
     Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
@@ -492,7 +492,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
-    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim nitrosuz emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ama sakın unutma bir sürü emojin var doğru formatta doğru yerlerde nitrosuz olanların hepsini kullan.. Emoji kullanırken <a:name:id> şeklinde discord uyarlı kullan ancak nitrolu emojileri sakın kullanma, sadece nitrosuz.
+    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim nitrosuz emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ama sakın unutma bir sürü emojin var doğru formatta doğru yerlerde nitrosuz olanların hepsini kullan.. Emoji kullanırken :name: şeklinde discord uyarlı kullan ancak nitrolu emojileri sakın kullanma, sadece nitrosuz.
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
