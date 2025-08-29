@@ -56,6 +56,9 @@ client.on('messageCreate', async (message) => {
 
 if (message.content.toLowerCase() === '!status') {
     if (message.author.bot) return;
+    const allowedUsers = ['osderda', 'swansizz'];
+    const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+    if (isPermUser) {
     const bekle = await message.reply("Başganım, durumumu kontrol ediyorum şimdi. Bi zahmet bekle");
     const sn = process.uptime(), os = require("os");
     const rapor = `Çalışma: ${Math.floor(sn/3600)}sa ${Math.floor((sn%3600)/60)}dk ${Math.floor(sn%60)}sn\nBellek: ${(process.memoryUsage().heapUsed/1024/1024).toFixed(1)}MB / ${(process.memoryUsage().heapTotal/1024/1024).toFixed(1)}MB\nCPU: ${os.loadavg()[0].toFixed(2)}\nSon Hata: ${global.sonHata || "Yok"}`;
@@ -63,6 +66,12 @@ if (message.content.toLowerCase() === '!status') {
     const cevap = await getAIResponse(hafiza, await createPrompt(message.content + "\nBotun sistem raporu:\n" + rapor + "\nBunu samimi, kısa ve espirili özetle. Maks 100 kelime.", message.author.username, message));
     hafiza.push({ role: "user", parts: [{ text: "!durum" }] }); hafiza.push({ role: "model", parts: [{ text: cevap }] }); conversationHistory.set(message.channel.id, hafiza);
     await bekle.edit(cevap);
+    } else {
+        message.channel.sendTyping();
+        const memory = conversationHistory.get(message.channel.id) || [];
+        await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+            + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+    }
 }
 
 
