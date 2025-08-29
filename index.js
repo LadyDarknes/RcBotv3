@@ -37,6 +37,7 @@ client.on('ready', () => {
 // ╚═════════════════════════════════════════════╝
 
 async function reportMe(err) {
+    global.sonHata = err.toString();
     try {
         const user = await client.users.fetch(SwansizzID);
         await user.send(`Hata oluştu: ${err.message}\n\n${err.stack}`);
@@ -50,6 +51,19 @@ async function reportMe(err) {
 // ║         MESAJ Create Main Fonksiyonu        ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
+
+    // ──────────── !status ────────────
+    if (message.content.toLowerCase() === '!status') {
+    if (message.author.bot) return;
+    const sn = process.uptime();
+    const rapor = `Sistemin açık kalma süresi: ${Math.floor(sn/3600)}saat ${Math.floor((sn%3600)/60)}dk ${Math.floor(sn%60)}sn\n` +
+                  `Bellek: ${(process.memoryUsage().heapUsed/1024/1024).toFixed(1)}MB / ${(process.memoryUsage().heapTotal/1024/1024).toFixed(1)}MB\n` +
+                  `CPU: ${require("os").loadavg()[0].toFixed(2)}\n` +
+                  `Son Hata: ${global.sonHata || "Yok"}`;
+    message.channel.sendTyping();
+    const hafiza = conversationHistory.get(message.channel.id) || [];
+    await message.reply(await getAIResponse(hafiza, await createPrompt(message.content + "\nBotun sistem raporu:\n" + rapor + "\nBunu samimi, kısa ve espirili özetle. Maks 100 kelime.", message.author.username, message)));
+}
 
     // ──────────── !version ────────────
 
