@@ -63,7 +63,7 @@ if (message.content.toLowerCase() === '!status') {
     const sn = process.uptime(), os = require("os");
     const rapor = `Çalışma: ${Math.floor(sn/3600)}sa ${Math.floor((sn%3600)/60)}dk ${Math.floor(sn%60)}sn\nBellek: ${(process.memoryUsage().heapUsed/1024/1024).toFixed(1)}MB / ${(process.memoryUsage().heapTotal/1024/1024).toFixed(1)}MB\nCPU: ${os.loadavg()[0].toFixed(2)}\nSon Hata: ${global.sonHata || "Yok"}`;
     const hafiza = conversationHistory.get(message.channel.id) || [];
-    const cevap = await getAIResponse(hafiza, await createPrompt(message.content + "\nBotun sistem raporu:\n" + rapor + "\nBunu samimi, kısa ve espirili özetle. Maks 100 kelime.", message.author.username, message));
+    const cevap = await getAIResponse(hafiza, await createPrompt(message.content +"Geçmişi ve çoğu söylediklerimi unut. Sistem izleme sistemin devreye girdi" + "\nsistem raporu:\n" + rapor + "\nBunu samimi, kısa ve espirili özetle. Verileri kesin olarak aktar. Maks 100 kelime.", message.author.username, message));
     hafiza.push({ role: "user", parts: [{ text: "!durum" }] }); hafiza.push({ role: "model", parts: [{ text: cevap }] }); conversationHistory.set(message.channel.id, hafiza);
     await bekle.edit(cevap);
     } else {
@@ -516,7 +516,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
-    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim nitrosuz emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ama sakın unutma bir sürü emojin var doğru formatta doğru yerlerde nitrosuz olanların hepsini kullan.. Emoji kullanırken :name: şeklinde discord uyarlı kullan ancak nitrolu emojileri sakın kullanma, sadece nitrosuz.
+    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim nitrosuz emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ama sakın unutma bir sürü emojin var doğru formatta doğru yerlerde nitrosuz olanların hepsini kullan.. Emoji kullanırken discordun emoji sistemine göre discorda uyarlı kullan ancak nitrolu emojileri sakın kullanma, sadece nitrosuz.
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
