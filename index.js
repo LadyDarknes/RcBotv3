@@ -399,7 +399,18 @@ if (message.content.toLowerCase() === '!status') {
                 message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
         } else {
-            message.reply(responseText);
+             const sendedMsg = await message.reply(responseText);
+            if (/ping|gecikme|latency|süre|delay/i.test(message.content)) {
+                const ltncy = Date.now() - message.createdTimestamp;
+                const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi${Math.round(client.ws.ping)}ms`;
+                const nwPrompt = await createPrompt(userMessageContent
+                    + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin.`, message.author.username, message);
+
+
+                const endCommandAi = await getAIResponse(history, nwPrompt);
+
+                await sendedMsg.edit(endCommandAi);
+            }
         }
     } catch (error) {
         let retryDelay = null;
