@@ -389,24 +389,28 @@ if (message.content.toLowerCase() === '!status') {
             responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
         }
 
-
-        if (/ping|gecikme|latency|süre|delay/i.test(userMessageContent)) {
-            const ltncy = Date.now() - message.createdTimestamp;
-            const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi: ${Math.round(client.ws.ping)}ms`;
-            const nwPrompt = await createPrompt(userMessageContent
-                + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin.`, message.author.username, message);
-            const endCommandAi = await getAIResponse(history, nwPrompt);
-            await message.reply(endCommandAi);
-        } else if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
+        if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
             try {
-                const messages = await message.channel.messages.fetch({ limit: 10 });
+                // Son 10 mesajı al ve formatla //  
+                const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
                 const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
                 message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
             } catch (err) {
                 message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
         } else {
-            await message.reply(responseText);
+             const sendedMsg = await message.reply(responseText);
+            if (/ping|gecikme|latency|süre|delay/i.test(message.content)) {
+                const ltncy = Date.now() - message.createdTimestamp;
+                const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi${Math.round(client.ws.ping)}ms`;
+                const nwPrompt = await createPrompt(userMessageContent
+                    + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin.`, message.author.username, message);
+
+
+                const endCommandAi = await getAIResponse(history, nwPrompt);
+
+                sendedMsg.edit(endCommandAi);
+            }
         }
     } catch (error) {
         let retryDelay = null;
