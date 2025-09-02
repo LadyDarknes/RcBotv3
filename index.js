@@ -723,14 +723,12 @@ async function getAIResponse(history, currentPrompt) {
 
         const result = await geminiModel.generateContent({ contents: combinedContents });
 
-
         if (result && typeof result.response === 'string') {
-            return result.response.trim();
+            return result.response;
         }
         if (result && result.response && typeof result.response.text === 'string') {
-            return result.response.text.trim();
+            return result.response.text;
         }
-        // 2.5 için olası yeni yapı
         if (
             result &&
             result.response &&
@@ -741,7 +739,7 @@ async function getAIResponse(history, currentPrompt) {
             result.response.candidates[0].content.parts[0] &&
             typeof result.response.candidates[0].content.parts[0].text === 'string'
         ) {
-            return result.response.candidates[0].content.parts[0].text.trim();
+            return result.response.candidates[0].content.parts[0].text;
         }
 
         throw new Error('Yanıt beklenen formatta değil.');
@@ -756,6 +754,7 @@ async function getAIResponse(history, currentPrompt) {
         throw error;
     }
 }
+
 
 
 // ╔═════════════════════════════════════════════╗
