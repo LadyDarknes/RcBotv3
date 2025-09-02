@@ -527,7 +527,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
-    Kullanıcı isteğe bazlı veya gerektiği zaman bu verileri kullan. Ayrıca mesajlarında verdiğim nitrosuz emojileri veya olmadı discord varsayılan emojilerinden seçtiğin şeklinde cevabına ekleyebilirsin. Ama sakın unutma bir sürü emojin var doğru formatta doğru yerlerde nitrosuz olanların hepsini kullan.. Emoji kullanırken discordun emoji sistemine göre discorda uyarlı kullan ancak nitrolu emojileri sakın kullanma, sadece nitrosuz.
+    Mesajlarında sunucuda bulunan nitrosuz emojileri ve Discord’un varsayılan Unicode emojilerini kullanabilirsin. Emoji kullanırken her zaman **doğru Discord formatını** kullan: <:isim:id>.  Asla ID’siz veya hatalı (<:isim:>) emoji yazma. Nitro isteyen emojileri kullanma. Sadece sunucuda nitrosuz olan emojiler ve normal Unicode emojiler serbesttir. Emojileri uygun ve doğal yerlerde kullan, mesajları boğma.
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
