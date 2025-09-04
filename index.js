@@ -142,6 +142,11 @@ if (message.content.toLowerCase() === '!status') {
         const fileUrl = attachment.url;
         const fileName = attachment.name || "video.mp4";
         const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
+        const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
+
+        if (!isVideo && !isImage) {
+            return;
+        }
 
         message.channel.sendTyping();
         try {
