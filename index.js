@@ -47,7 +47,7 @@ isThinking=false;
 setInterval(()=>{
     if(isThinking){
         typingChannel.sendTyping(); }
-},2000)
+},4000)
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
