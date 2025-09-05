@@ -144,16 +144,23 @@ pausetyping();
 }
     }
     // ──────────── Attachments okuması için  ────────────
-     if (message.attachments.size > 0) {
+    if (message.attachments.size > 0) {
         const attachment = message.attachments.first();
         const fileUrl = attachment.url;
-        const fileName = attachment.name || "video.mp4";
+        const fileName = attachment.name || "media";
         const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
+        const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
+
+        if (!isVideo && !isImage) return;
 
         message.channel.sendTyping();
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
+
+            let base64Image = null;
+            let mimeType = attachment.contentType || "image/png";
+
             if (isVideo) {
                 const videoPath = 'siksok31_video.mp4';
                 const outputImage = 'weloxugottens2eyim.png';
@@ -169,88 +176,53 @@ pausetyping();
                         });
                 });
                 const frameBuffer = fs.readFileSync(outputImage);
-                const base64Image = frameBuffer.toString('base64');
-                const userMessage = message.content || "";
-                const visionPrompt = userMessage.length > 0
-                    ? `Kullanıcı bir video gönderdi ve şunu sordu: "${userMessage}". Video frame'ini detaylı analiz et ve soruya uygun cevap ver. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`
-                    : `Kullanıcı bir video gönderdi. Video frame'ini detaylı analiz et ve ne gördüğünü açıkla. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`;
-
-                const result = await geminiModel.generateContent([
-                    visionPrompt,
-                    {
-                        inlineData: {
-                            data: base64Image,
-                            mimeType: 'image/png'
-                        }
-                    }
-                ]);
-
-                const visionResponse = result.response.candidates[0].content.parts[0].text.trim();
-
-                message.channel.sendTyping();
-                let history = conversationHistory.get(message.channel.id) || [];
-
-                history.push({ role: 'user', parts: [{ text: userMessage || "Video gönderildi" }] });
-                history.push({ role: 'model', parts: [{ text: visionResponse }] });
-
-                if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                    history = history.slice(2);
-                }
-                conversationHistory.set(message.channel.id, history);
-
-                let responseText = visionResponse;
-                const wordCount = visionResponse.split(/\s+/).filter(word => word.length > 0).length;
-                if (wordCount > MAX_WORDS) {
-                    responseText = visionResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
-                }
-
-                message.reply(await getAIResponse(conversationHistory.get(message.channel.id),
-                    await createPrompt("Kullanıcı Bir Video Gönderdi ve ilk karede ki açıklama:" + responseText,
-                        message.author.username, message)));
+                base64Image = frameBuffer.toString('base64');
+                mimeType = "image/png";
 
                 fs.unlinkSync(videoPath);
                 fs.unlinkSync(outputImage);
             } else {
-                const base64Image = buffer.toString('base64');
-
-                const userMessage = message.content || "";
-                const visionPrompt = userMessage.length > 0
-                    ? `Kullanıcı bir resim gönderdi ve şunu yazdı: "${userMessage}" dediğini yap, ve mesajını başına yaz ve virgül koyup kendi cevaplarını yaz. Resmi detaylı analiz et ve mesajının en altına resim içeriğinde ki tüm yazıları düzgün şekilde yaz. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`
-                    : `Kullanıcı bir resim gönderdi. Resmi detaylı analiz et ve ne gördüğünü açıkla. Açıklamanın en sonunuda Resimde ki tüm yazıları düzgün şekilde şekilde yaz. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`;
-
-                const result = await geminiModel.generateContent([
-                    visionPrompt,
-                    {
-                        inlineData: {
-                            data: base64Image,
-                            mimeType: attachment.contentType
-                        }
-                    }
-                ]);
-
-                const visionResponse = result.response.candidates[0].content.parts[0].text.trim();
-
-                message.channel.sendTyping();
-                let history = conversationHistory.get(message.channel.id) || [];
-
-                history.push({ role: 'user', parts: [{ text: userMessage || "Resim gönderildi" }] });
-                history.push({ role: 'model', parts: [{ text: visionResponse }] });
-
-                if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                    history = history.slice(2);
-                }
-                conversationHistory.set(message.channel.id, history);
-
-                let responseText = visionResponse;
-                const wordCount = visionResponse.split(/\s+/).filter(word => word.length > 0).length;
-                if (wordCount > MAX_WORDS) {
-                    responseText = visionResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
-                }
-
-                message.reply(await getAIResponse(history,
-                    await createPrompt("Kullanıcı Bir Resim Gönderdi ve resmin detaylı açıklaması:" + responseText,
-                        message.author.username, message)));
+                base64Image = buffer.toString('base64');
             }
+
+            const userMessage = message.content || "";
+            const prompt = await createPrompt(
+                userMessage.length > 0
+                    ? (isVideo
+                        ? `Kullanıcı bir video gönderdi ve şunu yazdı: "${userMessage}". Videonun ilk karesini analiz et ve soruya uygun cevap ver.`
+                        : `Kullanıcı bir resim gönderdi ve şunu yazdı: "${userMessage}". Resmi analiz et ve soruya uygun cevap ver.`)
+                    : (isVideo
+                        ? `Kullanıcı bir video gönderdi. Videonun ilk karesini analiz et ve açıklamasını yap.`
+                        : `Kullanıcı bir resim gönderdi. Resmi analiz et ve açıklamasını yap.`),
+                message.author.username,
+                message
+            );
+
+            const result = await geminiModel.generateContent({
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { data: base64Image, mimeType: mimeType } }
+                        ]
+                    }
+                ]
+            });
+
+            const aiResponse = result.response.candidates[0].content.parts[0].text;
+
+            let history = conversationHistory.get(message.channel.id) || [];
+            history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
+            history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+            if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                history = history.slice(2);
+            }
+            conversationHistory.set(message.channel.id, history);
+
+            message.reply(aiResponse);
+
         } catch (err) {
             console.error("Hata (media handling):", err);
             reportMe(err);
