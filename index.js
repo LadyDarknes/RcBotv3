@@ -33,17 +33,21 @@ client.on('ready', () => {
 // ╔═════════════════════════════════════════════╗
 // ║           Genel main fonksiyonlar           ║
 // ╚═════════════════════════════════════════════╝
-
-async function reportMe(err) {
-    global.sonHata = err.toString();
-    try {
-        const user = await client.users.fetch(SwansizzID);
-        await user.send(`Hata oluştu: ${err.message}\n\n${err.stack}`);
-    } catch (e) {
-        console.error("Hata raporlanamadı:", e);
-    }
+let typingChannel;
+let isThinking=false;
+function settyping(messageRaw){
+isThinking=true;
+            typingChannel=message.channel;
 }
 
+function pausetyping(){
+            typingChannel=nullptr;
+isThinking=false;
+}
+setInterval(()=>{
+    if(isThinking)
+        messageChannel.sendTyping() 
+},4000)
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
