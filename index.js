@@ -46,7 +46,7 @@ isThinking=false;
 }
 setInterval(()=>{
     if(isThinking){
-        messageChannel.sendTyping(); }
+        typingChannel.sendTyping(); }
 },2000)
 
 // ╔═════════════════════════════════════════════╗
