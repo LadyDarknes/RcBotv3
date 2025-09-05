@@ -45,7 +45,7 @@ function pausetyping(){
 isThinking=false;
 }
 setInterval(()=>{
-    if(isThinking){
+    if(isThinking && typingChannel){
         typingChannel.sendTyping(); }
 },5000)
 
@@ -375,7 +375,7 @@ pausetyping();
 
     try {
 
-        message.channel.sendTyping();
+starttyping(message); 
         const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
 
 
@@ -417,7 +417,7 @@ pausetyping();
 
                 await sendedMsg.edit(endCommandAi);
             }
-        }
+        }pausetyping();  
     } catch (error) {
         let retryDelay = null;
 
