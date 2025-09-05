@@ -37,7 +37,7 @@ let typingChannel;
 let isThinking=false;
 function starttyping(messageRaw){
 isThinking=true;
-            typingChannel=message.channel;
+            typingChannel=messageRaw.channel;
 }
 
 function pausetyping(){
