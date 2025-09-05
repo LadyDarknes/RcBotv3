@@ -17,14 +17,12 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 const GEMINI_IMAGE_API_KEY = process.env.GEMINI_IMAGE_API_KEY;
 const SwansizzID = "1024685018091622450";
-const MAX_WORDS = 100;
+const MAX_WORDS = 200;
 const MAX_HISTORY_MESSAGES = 320;
 const conversationHistory = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const imageAI = new GoogleGenerativeAI(GEMINI_IMAGE_API_KEY);
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
 const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
-const visionModel = imageAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 //---------------------------start---------------------------
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
@@ -142,11 +140,6 @@ if (message.content.toLowerCase() === '!status') {
         const fileUrl = attachment.url;
         const fileName = attachment.name || "video.mp4";
         const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
-        const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
-
-        if (!isVideo && !isImage) {
-            return;
-        }
 
         message.channel.sendTyping();
         try {
@@ -173,7 +166,7 @@ if (message.content.toLowerCase() === '!status') {
                     ? `Kullanıcı bir video gönderdi ve şunu sordu: "${userMessage}". Video frame'ini detaylı analiz et ve soruya uygun cevap ver. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`
                     : `Kullanıcı bir video gönderdi. Video frame'ini detaylı analiz et ve ne gördüğünü açıkla. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`;
 
-                const result = await visionModel.generateContent([
+                const result = await geminiModel.generateContent([
                     visionPrompt,
                     {
                         inlineData: {
@@ -216,7 +209,7 @@ if (message.content.toLowerCase() === '!status') {
                     ? `Kullanıcı bir resim gönderdi ve şunu yazdı: "${userMessage}" dediğini yap, ve mesajını başına yaz ve virgül koyup kendi cevaplarını yaz. Resmi detaylı analiz et ve mesajının en altına resim içeriğinde ki tüm yazıları düzgün şekilde yaz. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`
                     : `Kullanıcı bir resim gönderdi. Resmi detaylı analiz et ve ne gördüğünü açıkla. Açıklamanın en sonunuda Resimde ki tüm yazıları düzgün şekilde şekilde yaz. Türkçe cevap ver, maksimum ${MAX_WORDS} kelime kullan.`;
 
-                const result = await visionModel.generateContent([
+                const result = await geminiModel.generateContent([
                     visionPrompt,
                     {
                         inlineData: {
@@ -405,16 +398,15 @@ if (message.content.toLowerCase() === '!status') {
             }
         } else {
              const sendedMsg = await message.reply(responseText);
-            if (/ping|gecikme|latency|süre|delay/i.test(message.content)) {
+            if (/ping|gecikme|ölç|latency|süre|delay/i.test(message.content)) {
                 const ltncy = Date.now() - message.createdTimestamp;
                 const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi${Math.round(client.ws.ping)}ms`;
                 const nwPrompt = await createPrompt(userMessageContent
                     + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin.`, message.author.username, message);
 
-
                 const endCommandAi = await getAIResponse(history, nwPrompt);
 
-                sendedMsg.edit(endCommandAi);
+                await sendedMsg.edit(endCommandAi);
             }
         }
     } catch (error) {
