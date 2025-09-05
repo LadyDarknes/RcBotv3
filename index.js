@@ -15,9 +15,7 @@ ffmpeg.setFfmpegPath(ffmpegPath);
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
-const GH_TOKEN = process.env.GITHUB_TOKEN;
-const GH_OWNER = process.env.GITHUB_OWNER || 'LadyDarknes';
-const GH_REPO = process.env.GITHUB_REPO || 'RcBotv3';
+const GEMINI_IMAGE_API_KEY = process.env.GEMINI_IMAGE_API_KEY;
 const SwansizzID = "1024685018091622450";
 const MAX_WORDS = 200;
 const MAX_HISTORY_MESSAGES = 320;
@@ -26,26 +24,10 @@ const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
 const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-pro" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 //---------------------------start---------------------------
-client.on('ready', async () => {
+client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
     console.log(`Hedef Kanal ID: ${TARGET_CHANNEL_ID}`);
     console.log(`Bot ID: ${client.user.id}`);
-    const upd = async () => {
-        try {
-            const res = await axios.get(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/commits?per_page=1`, {
-                headers: GH_TOKEN ? { 'Authorization': `token ${GH_TOKEN}` } : {}
-            });
-            if (res.data?.[0]) {
-                await client.user.setPresence({
-                    activities: [{ name: `Commit: ${res.data[0].sha.substring(0,7)}`, type: 'WATCHING' }],
-                    status: 'online'
-                });
-            }
-        } catch (e) { console.log('kodusiktim.com/swansizz'); }
-    };
-    
-    await upd();
-    setInterval(upd, 5 * 60 * 1000);
 });
 
 // ╔═════════════════════════════════════════════╗
@@ -123,17 +105,6 @@ pausetyping();
                 await git.reset(simpleGit.ResetMode.HARD);
                 const pullResult = await git.pull('origin', 'main');
                 const size = pullResult.summary.changes;
-                try {
-                    const res = await axios.get(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/commits?per_page=1`, {
-                        headers: GH_TOKEN ? { 'Authorization': `token ${GH_TOKEN}` } : {}
-                    });
-                    if (res.data?.[0]) {
-                        await client.user.setPresence({
-                            activities: [{ name: `${res.data[0].sha.substring(0,7)}`, type: 'WATCHING' }],
-                            status: 'online'
-                        });
-                    }
-                } catch (e) {}
                    starttyping(message);
                 if (size > 0) {
                     // await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
