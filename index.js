@@ -41,7 +41,7 @@ isThinking=true;
 }
 
 function pausetyping(){
-            typingChannel=nullptr;
+            typingChannel=null;
 isThinking=false;
 }
 setInterval(()=>{
