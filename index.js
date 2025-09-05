@@ -35,7 +35,7 @@ client.on('ready', () => {
 // ╚═════════════════════════════════════════════╝
 let typingChannel;
 let isThinking=false;
-function settyping(messageRaw){
+function starttyping(messageRaw){
 isThinking=true;
             typingChannel=message.channel;
 }
@@ -69,11 +69,12 @@ if (message.content.toLowerCase() === '!status') {
     hafiza.push({ role: "user", parts: [{ text: "!durum" }] }); hafiza.push({ role: "model", parts: [{ text: cevap }] }); conversationHistory.set(message.channel.id, hafiza);
     await bekle.edit(cevap);
     } else {
-        message.channel.sendTyping();
+starttyping(message);  
         const memory = conversationHistory.get(message.channel.id) || [];
         await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
             + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
-    }
+pausetyping();  
+}
 }
 
 
@@ -86,11 +87,12 @@ if (message.content.toLowerCase() === '!status') {
         if (isPermUser) {
             message.channel.send("work.exe");
         } else {
-            message.channel.sendTyping();
+starttyping(message);
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
-        }
+pausetyping();          
+}
     }
     // ──────────── !update ────────────
     if (message.content.toLowerCase() === '!update') {
@@ -103,40 +105,43 @@ if (message.content.toLowerCase() === '!status') {
                 await git.reset(simpleGit.ResetMode.HARD);
                 const pullResult = await git.pull('origin', 'main');
                 const size = pullResult.summary.changes;
+                   starttyping(message);
                 if (size > 0) {
                     // await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
                     //   await message.channel.send("Güncelleme müncelleme yok gardaş");
-                    message.channel.sendTyping();
                     const memory = conversationHistory.get(message.channel.id) || [];
                     await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                         + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve güncellemek için kendini yeniden başlatıyorsun. Espiri yap TDK uyma."));
 
                 } else {
                     // await message.channel.send("Güncelleme müncelleme yok gardaş");
-                    message.channel.sendTyping();
+                     
                     const memory = conversationHistory.get(message.channel.id) || [];
                     await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                         + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve her hangi bir güncellenecek konu bulunamadı. Espiri yap TDK uyma."));
 
                 }
+pausetyping();  
                 process.exit(0);
             } catch (err) {
                 console.error("[HATA]", err);
                 reportMe(err);
                 // message.channel.send("Güncellemede Sorun Var",err);
-                message.channel.sendTyping();
+               
+                   starttyping(message);
                 const memory = conversationHistory.get(message.channel.id) || [];
                 await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                     + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve güncellemede (" + err + ") sorunu oluştu. Bu hatayı herkesin içerisinde mesaj yazdığından dikkatli şekilde bildir ve hata oluştuğunu yaz. Espiri yap TDK uyma."));
-
+pausetyping();  
             }
             return;
         } else {
-            message.channel.sendTyping();
+                   starttyping(message);
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
-        }
+pausetyping();
+}
     }
     // ──────────── Attachments okuması için  ────────────
      if (message.attachments.size > 0) {
