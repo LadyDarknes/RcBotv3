@@ -45,9 +45,9 @@ function pausetyping(){
 isThinking=false;
 }
 setInterval(()=>{
-    if(isThinking)
-        messageChannel.sendTyping() 
-},4000)
+    if(isThinking){
+        messageChannel.sendTyping(); }
+},2000)
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
