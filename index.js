@@ -179,46 +179,61 @@ client.on('messageCreate', async (message) => {
             } else {
                 base64Image = buffer.toString('base64');
             }
+            try {
 
-            const userMessage = message.content || "";
-            const prompt = await createPrompt(
-                userMessage.length > 0
-                    ? (isVideo
-                        ? `Kullanıcı bir video gönderdi ve şunu yazdı: "${userMessage}". Videonun ilk karesini analiz et ve soruya uygun cevap ver.`
-                        : `Kullanıcı bir resim gönderdi ve şunu yazdı: "${userMessage}". Resmi analiz et ve soruya uygun cevap ver.`)
-                    : (isVideo
-                        ? `Kullanıcı bir video gönderdi. Videonun ilk karesini analiz et ve açıklamasını yap.`
-                        : `Kullanıcı bir resim gönderdi. Resmi analiz et ve açıklamasını yap.`),
-                message.author.username,
-                message
-            );
+                const userMessage = message.content || "";
+                const prompt = await createPrompt(
+                    userMessage.length > 0
+                        ? (isVideo
+                            ? `Kullanıcı bir video gönderdi ve şunu yazdı: "${userMessage}". Videonun ilk karesini analiz et ve soruya uygun cevap ver.`
+                            : `Kullanıcı bir resim gönderdi ve şunu yazdı: "${userMessage}". Resmi analiz et ve soruya uygun cevap ver.`)
+                        : (isVideo
+                            ? `Kullanıcı bir video gönderdi. Videonun ilk karesini analiz et ve açıklamasını yap.`
+                            : `Kullanıcı bir resim gönderdi. Resmi analiz et ve açıklamasını yap.`),
+                    message.author.username,
+                    message
+                );
 
-            const result = await geminiModel.generateContent({
-                contents: [
-                    {
-                        role: "user",
-                        parts: [
-                            { text: prompt },
-                            { inlineData: { data: base64Image, mimeType: mimeType } }
-                        ]
+                const result = await geminiModel.generateContent({
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [
+                                { text: prompt },
+                                { inlineData: { data: base64Image, mimeType: mimeType } }
+                            ]
+                        }
+                    ]
+                });
+
+                const aiResponse = result.response.candidates[0].content.parts[0].text;
+
+                let history = conversationHistory.get(message.channel.id) || [];
+                history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
+                history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+                if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                    history = history.slice(2);
+                }
+                conversationHistory.set(message.channel.id, history);
+
+                pausetyping();
+                message.reply(aiResponse);
+
+            } catch (ex) {
+                let dly = null;
+
+                if (ex?.errorDetails) {
+                    const retryInfo = ex.errorDetails.find(detail => detail['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
+                    if (retryInfo?.retryDelay) {
+                        dly = retryInfo.retryDelay;
                     }
-                ]
-            });
-
-            const aiResponse = result.response.candidates[0].content.parts[0].text;
-
-            let history = conversationHistory.get(message.channel.id) || [];
-            history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
-            history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
-            if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                history = history.slice(2);
+                }
+                if (ex.status == 429)
+                    message.reply(`Hey dostum sakin, gözlerimde yorulma var, bi ${dly} sonra gelsene.`)
+                else
+                    message.channel.send('31 ci resim tespit edildi.');
             }
-            conversationHistory.set(message.channel.id, history);
-
-            pausetyping();
-            message.reply(aiResponse);
-
         } catch (err) {
             console.error("Hata (media handling):", err);
             pausetyping();
