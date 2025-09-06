@@ -39,7 +39,7 @@ let typingInterval;
 let typingStartTime;
 
 function starttyping(messageRaw) {
-    if (isThinking) return; // sanırım üst üste typing başlatıyor denicem
+    if (isThinking || messageRaw.author.id === client.user.id) return; // sanırım üst üste typing başlatıyor denicem
     isThinking = true;
     typingChannel = messageRaw.channel;
     typingStartTime = Date.now();
@@ -73,7 +73,10 @@ function pausetyping() {
 // ║         MESAJ Create Main Fonksiyonu        ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
+    if (message.author.id === client.user.id) return;
+    if (message.author.bot) return;
 
+    
     // ──────────── !status ────────────
     if (message.content.toLowerCase() === '!status') {
         if (message.author.bot) return;
@@ -266,9 +269,7 @@ client.on('messageCreate', async (message) => {
 
     // ──────────── Osderda ────────────
 
-    if (message.author.bot) return;
-    if (message.author.id === client.user.id) return;
-    // if (message.channel.id !== TARGET_CHANNEL_ID) return;
+    // if (message.channel.id !== TARGET_CHANNEL_ID) return; // bunu sakın eklemeyek
 
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
