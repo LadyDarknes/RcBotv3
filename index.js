@@ -34,48 +34,49 @@ client.on('ready', () => {
 // ║           Genel main fonksiyonlar           ║
 // ╚═════════════════════════════════════════════╝
 let typingChannel;
-let isThinking=false;
-function starttyping(messageRaw){
-isThinking=true;
-            typingChannel=messageRaw.channel;
+let isThinking = false;
+function starttyping(messageRaw) {
+    isThinking = true;
+    typingChannel = messageRaw.channel;
 }
 
-function pausetyping(){
-            typingChannel=null;
-isThinking=false;
+function pausetyping() {
+    typingChannel = null;
+    isThinking = false;
 }
-setInterval(()=>{
-    if(isThinking && typingChannel){
-        typingChannel.sendTyping(); }
-},5000)
+setInterval(() => {
+    if (isThinking && typingChannel) {
+        typingChannel.sendTyping();
+    }
+}, 5000)
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
 
+    starttyping(message);
     // ──────────── !status ────────────
 
-if (message.content.toLowerCase() === '!status') {
-    if (message.author.bot) return;
-    const allowedUsers = ['osderda', 'swansizz'];
-    const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
-    if (isPermUser) {
-    const bekle = await message.reply("Başganım, durumumu kontrol ediyorum şimdi. Bi zahmet bekle");
-    const sn = process.uptime(), os = require("os");
-    const rapor = `Çalışma: ${Math.floor(sn/3600)}sa ${Math.floor((sn%3600)/60)}dk ${Math.floor(sn%60)}sn\nBellek: ${(process.memoryUsage().heapUsed/1024/1024).toFixed(1)}MB / ${(process.memoryUsage().heapTotal/1024/1024).toFixed(1)}MB\nCPU: ${os.loadavg()[0].toFixed(2)}\nSon Hata: ${global.sonHata || "Yok"}`;
-    const hafiza = conversationHistory.get(message.channel.id) || [];
-    const cevap = await getAIResponse(hafiza, await createPrompt("Geçmişi ve çoğu söylediklerimi unut. Sistem izleme sistemin devreye girdi" + "\nsistem raporu:\n" + rapor + "\nBunu samimi, kısa ve espirili özetle. Verileri kesin olarak aktar. Maks 100 kelime.", message.author.username, message));
-    hafiza.push({ role: "user", parts: [{ text: "!durum" }] }); hafiza.push({ role: "model", parts: [{ text: cevap }] }); conversationHistory.set(message.channel.id, hafiza);
-    await bekle.edit(cevap);
-    } else {
-starttyping(message);  
-        const memory = conversationHistory.get(message.channel.id) || [];
-        await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
-            + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
-pausetyping();  
-}
-}
+    if (message.content.toLowerCase() === '!status') {
+        if (message.author.bot) return;
+        const allowedUsers = ['osderda', 'swansizz'];
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+            const bekle = await message.reply("Başganım, durumumu kontrol ediyorum şimdi. Bi zahmet bekle");
+            const sn = process.uptime(), os = require("os");
+            const rapor = `Çalışma: ${Math.floor(sn / 3600)}sa ${Math.floor((sn % 3600) / 60)}dk ${Math.floor(sn % 60)}sn\nBellek: ${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1)}MB / ${(process.memoryUsage().heapTotal / 1024 / 1024).toFixed(1)}MB\nCPU: ${os.loadavg()[0].toFixed(2)}\nSon Hata: ${global.sonHata || "Yok"}`;
+            const hafiza = conversationHistory.get(message.channel.id) || [];
+            const cevap = await getAIResponse(hafiza, await createPrompt("Geçmişi ve çoğu söylediklerimi unut. Sistem izleme sistemin devreye girdi" + "\nsistem raporu:\n" + rapor + "\nBunu samimi, kısa ve espirili özetle. Verileri kesin olarak aktar. Maks 100 kelime.", message.author.username, message));
+            hafiza.push({ role: "user", parts: [{ text: "!durum" }] }); hafiza.push({ role: "model", parts: [{ text: cevap }] }); conversationHistory.set(message.channel.id, hafiza);
+            await bekle.edit(cevap);
+        } else {
+            const memory = conversationHistory.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+            pausetyping();
+        }
+    }
 
 
     // ──────────── !version ────────────
@@ -87,12 +88,11 @@ pausetyping();
         if (isPermUser) {
             message.channel.send("work.exe");
         } else {
-starttyping(message);
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
-pausetyping();          
-}
+            pausetyping();
+        }
     }
     // ──────────── !update ────────────
     if (message.content.toLowerCase() === '!update') {
@@ -105,7 +105,6 @@ pausetyping();
                 await git.reset(simpleGit.ResetMode.HARD);
                 const pullResult = await git.pull('origin', 'main');
                 const size = pullResult.summary.changes;
-                   starttyping(message);
                 if (size > 0) {
                     // await message.channel.send("Güncelleme tamamlandı, yeniden başlatılıyorum...");
                     //   await message.channel.send("Güncelleme müncelleme yok gardaş");
@@ -115,33 +114,30 @@ pausetyping();
 
                 } else {
                     // await message.channel.send("Güncelleme müncelleme yok gardaş");
-                     
+
                     const memory = conversationHistory.get(message.channel.id) || [];
                     await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                         + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve her hangi bir güncellenecek konu bulunamadı. Espiri yap TDK uyma."));
 
                 }
-pausetyping();  
                 process.exit(0);
             } catch (err) {
                 console.error("[HATA]", err);
-                reportMe(err);
-                // message.channel.send("Güncellemede Sorun Var",err);
-               
-                   starttyping(message);
+                starttyping(message);
                 const memory = conversationHistory.get(message.channel.id) || [];
                 await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                     + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve güncellemede (" + err + ") sorunu oluştu. Bu hatayı herkesin içerisinde mesaj yazdığından dikkatli şekilde bildir ve hata oluştuğunu yaz. Espiri yap TDK uyma."));
-pausetyping();  
+
             }
+            pausetyping();
             return;
         } else {
-                   starttyping(message);
+            starttyping(message);
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
-pausetyping();
-}
+            pausetyping();
+        }
     }
     // ──────────── Attachments okuması için  ────────────
     if (message.attachments.size > 0) {
@@ -153,7 +149,6 @@ pausetyping();
 
         if (!isVideo && !isImage) return;
 
-        message.channel.sendTyping();
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
@@ -221,11 +216,12 @@ pausetyping();
             }
             conversationHistory.set(message.channel.id, history);
 
+            pausetyping();
             message.reply(aiResponse);
 
         } catch (err) {
             console.error("Hata (media handling):", err);
-            reportMe(err);
+            pausetyping();
             message.channel.send("Burada Sex Dönüyor");
         }
         return;
@@ -246,6 +242,7 @@ pausetyping();
             .author.id === client.user.id;
 
     if (!isMentioned && !isReplyToBot) {
+        pausetyping();
         return;
     }
 
@@ -284,12 +281,14 @@ pausetyping();
 
     if (soruEkiHatasıVar) {
         message.channel.send("Soru eklerini ayrı yaz lütfen!");
+        pausetyping();
         return;
     }
 
     // ──────────── Test ederken lazım oluyor güncellenip güncellenmediğine bakmam için ────────────
     if (!userMessageContent) {
         message.channel.send("Merhaba, nasıl yardımcı olabilirim?");
+        pausetyping();
         return;
     }
 
@@ -299,6 +298,7 @@ pausetyping();
 
         if (!mention) {
             message.channel.send("Kime çakacağımı belirtmedin, birini etiketlemen gerek.");
+            pausetyping();
             return;
         }
 
@@ -328,10 +328,10 @@ pausetyping();
             message.channel.send("DM yollandı.");
         } catch (err) {
             console.error("DM atılırken hata:", err);
-            reportMe(err);
             message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
         }
 
+        pausetyping();
         return;
     }
 
@@ -347,7 +347,6 @@ pausetyping();
 
     try {
 
-starttyping(message); 
         const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
 
 
@@ -378,7 +377,7 @@ starttyping(message);
                 message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
         } else {
-             const sendedMsg = await message.reply(responseText);
+            const sendedMsg = await message.reply(responseText);
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(message.content)) {
                 const ltncy = Date.now() - message.createdTimestamp;
                 const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi${Math.round(client.ws.ping)}ms`;
@@ -389,7 +388,8 @@ starttyping(message);
 
                 await sendedMsg.edit(endCommandAi);
             }
-        }pausetyping();  
+        }
+        pausetyping();
     } catch (error) {
         let retryDelay = null;
 
@@ -404,8 +404,8 @@ starttyping(message);
         else
             message.channel.send('Mesajınız işlenirken bir hata oluştu.');
         console.error('Mesaj işlenirken hata oluştu:', error);
-        reportMe(error);
     }
+    pausetyping();
 });
 
 
@@ -437,7 +437,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const GuildRoles = guild.roles.cache
         .filter(role => role.name !== '@everyone')
         .map(role => `${role.name} (${role.id})`)
-        .join(', ') || 'Yok'; 
+        .join(', ') || 'Yok';
     const emojis = guild.emojis.cache.map(am => {
         const typ = am.animated ? "Nitro gerekiyor." : "Nitro Gerektirmiyor.";
         return `,${am.toString()} (${typ})`;
@@ -470,7 +470,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
-    const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";                                                                        
+    const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";
     let prompt = `Mesajı "İsmi: ${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). Kısaca Allahın'ım)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
     Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
     Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
@@ -568,8 +568,6 @@ async function getAIResponse(history, currentPrompt) {
         if (error.response && error.response.status) {
             console.error("Hata Durum Kodu:", error.response.status);
             console.error("Hata Mesajı:", error.response.data);
-            reportMe(error.response.data);
-            reportMe(error.response.status);
         }
         throw error;
     }
@@ -584,6 +582,5 @@ async function getAIResponse(history, currentPrompt) {
 client.login(DISCORD_TOKEN)
     .catch(error => {
         console.error('Discord botuna giriş yapılırken hata oluştu:', error);
-        reportMe(error, 'mugtemelen token patlamış');
         console.error('Bot tokeni patlamış');
     });
