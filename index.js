@@ -74,11 +74,10 @@ function pausetyping() {
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
 
-    starttyping(message);
     // ──────────── !status ────────────
-
     if (message.content.toLowerCase() === '!status') {
         if (message.author.bot) return;
+        starttyping(message);
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
@@ -99,9 +98,9 @@ client.on('messageCreate', async (message) => {
 
 
     // ──────────── !version ────────────
-
     if (message.content.toLowerCase() === '!version') {
         if (message.author.bot) return;
+        starttyping(message);
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
@@ -116,6 +115,7 @@ client.on('messageCreate', async (message) => {
     // ──────────── !update ────────────
     if (message.content.toLowerCase() === '!update') {
         if (message.author.bot) return;
+        starttyping(message);
         const allowedUsers = ['osderda', 'swansizz'];
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
@@ -133,7 +133,6 @@ client.on('messageCreate', async (message) => {
 
                 } else {
                     // await message.channel.send("Güncelleme müncelleme yok gardaş");
-
                     const memory = conversationHistory.get(message.channel.id) || [];
                     await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                         + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve her hangi bir güncellenecek konu bulunamadı. Espiri yap TDK uyma."));
@@ -166,10 +165,9 @@ client.on('messageCreate', async (message) => {
         const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
 
         if (!isVideo && !isImage) {
-            pausetyping(); //gher hata için  ayrı bir stop typing atmamız lazım 10 dk düşünüyor gibi duruyor
             return;
         }
-
+        starttyping(message);
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
@@ -279,10 +277,9 @@ client.on('messageCreate', async (message) => {
             .author.id === client.user.id;
 
     if (!isMentioned && !isReplyToBot) {
-        pausetyping();
         return;
     }
-
+    starttyping(message);
     const userMessageContent = message.content.replace(botMention, '').trim();
 
 
@@ -324,7 +321,7 @@ client.on('messageCreate', async (message) => {
 
     // ──────────── Test ederken lazım oluyor güncellenip güncellenmediğine bakmam için ────────────
     if (!userMessageContent) {
-        message.channel.send("Merhaba, nasıl yardımcı olabilirim?");
+        message.channel.send("Merhaba, nasıl yardımcı olabilirim??");
         pausetyping();
         return;
     }
