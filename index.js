@@ -35,20 +35,37 @@ client.on('ready', () => {
 // ╚═════════════════════════════════════════════╝
 let typingChannel;
 let isThinking = false;
+let typingInterval;
+let typingStartTime;
+
 function starttyping(messageRaw) {
     isThinking = true;
     typingChannel = messageRaw.channel;
+    typingStartTime = Date.now();
+    
+    if (typingInterval) {
+        clearInterval(typingInterval);
+    }
+    typingChannel.sendTyping();
+    typingInterval = setInterval(() => {
+        if (isThinking && typingChannel) {
+            const elapsed = Date.now() - typingStartTime;
+            const interval = elapsed < 10000 ? 3000 : 5000;
+            typingChannel.sendTyping();
+        }
+    }, 3000);
 }
 
 function pausetyping() {
-    typingChannel = null;
     isThinking = false;
-}
-setInterval(() => {
-    if (isThinking && typingChannel) {
-        typingChannel.sendTyping();
+    typingChannel = null;
+    typingStartTime = null;
+    
+    if (typingInterval) {
+        clearInterval(typingInterval);
+        typingInterval = null;
     }
-}, 5000)
+}
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
@@ -146,7 +163,10 @@ client.on('messageCreate', async (message) => {
         const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
         const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
 
-        if (!isVideo && !isImage) return;
+        if (!isVideo && !isImage) {
+            pausetyping(); //gher hata için  ayrı bir stop typing atmamız lazım 10 dk düşünüyor gibi duruyor
+            return;
+        }
 
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
@@ -178,8 +198,8 @@ client.on('messageCreate', async (message) => {
             } else {
                 base64Image = buffer.toString('base64');
             }
+            
             try {
-
                 const userMessage = message.content || "";
                 const prompt = await createPrompt(
                     userMessage.length > 0
@@ -216,7 +236,8 @@ client.on('messageCreate', async (message) => {
                 }
                 conversationHistory.set(message.channel.id, history);
 
-                message.reply(aiResponse);
+                await message.reply(aiResponse);
+                pausetyping();
 
             } catch (ex) {
                 let dly = null;
@@ -228,16 +249,16 @@ client.on('messageCreate', async (message) => {
                     }
                 }
                 if (ex.status == 429)
-                    message.reply(`Hey dostum sakin, gözlerimde yorulma var, bi ${dly} sonra gelsene.`)
+                    await message.reply(`Hey dostum sakin, gözlerimde yorulma var, bi ${dly} sonra gelsene.`)
                 else
-                    message.channel.send('31 ci resim tespit edildi.');
+                    await message.channel.send('31 ci resim tespit edildi.');
+                pausetyping();
             }
-            pausetyping();
         } catch (err) {
             console.error("Hata (media handling):", err);
-            message.channel.send("Burada Sex Dönüyor");
-        }
+            await message.channel.send("Bu nasıl bir dosya kardeşim?");
             pausetyping();
+        }
         return;
     }
 
