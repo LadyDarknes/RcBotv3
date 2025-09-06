@@ -39,10 +39,11 @@ let typingInterval;
 let typingStartTime;
 
 function starttyping(messageRaw) {
+    if (isThinking) return; // sanırım üst üste typing başlatıyor denicem
     isThinking = true;
     typingChannel = messageRaw.channel;
     typingStartTime = Date.now();
-    
+
     if (typingInterval) {
         clearInterval(typingInterval);
     }
@@ -55,6 +56,7 @@ function starttyping(messageRaw) {
         }
     }, 3000);
 }
+
 
 function pausetyping() {
     isThinking = false;
