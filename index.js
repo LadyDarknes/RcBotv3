@@ -250,6 +250,9 @@ client.on('messageCreate', async (message) => {
             await message.channel.send("Bu nasıl bir dosya kardeşim?");
             pausetyping();
         }
+        finally {
+            pausetyping();
+        }
         return;
     }
 
