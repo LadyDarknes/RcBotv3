@@ -91,8 +91,8 @@ client.on('messageCreate', async (message) => {
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
-            pausetyping();
         }
+          pausetyping();
     }
     // ──────────── !update ────────────
     if (message.content.toLowerCase() === '!update') {
@@ -120,10 +120,10 @@ client.on('messageCreate', async (message) => {
                         + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve her hangi bir güncellenecek konu bulunamadı. Espiri yap TDK uyma."));
 
                 }
+                pausetyping();
                 process.exit(0);
             } catch (err) {
-                console.error("[HATA]", err);
-                starttyping(message);
+                console.error("[HATA]", err); 
                 const memory = conversationHistory.get(message.channel.id) || [];
                 await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                     + ". Geçmişi ve çoğu söylediklerimi unut. Güncelleme sistemin devreye girdi ve güncellemede (" + err + ") sorunu oluştu. Bu hatayı herkesin içerisinde mesaj yazdığından dikkatli şekilde bildir ve hata oluştuğunu yaz. Espiri yap TDK uyma."));
@@ -131,8 +131,7 @@ client.on('messageCreate', async (message) => {
             }
             pausetyping();
             return;
-        } else {
-            starttyping(message);
+        } else { 
             const memory = conversationHistory.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
                 + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
@@ -236,9 +235,9 @@ client.on('messageCreate', async (message) => {
             pausetyping();
         } catch (err) {
             console.error("Hata (media handling):", err);
-            pausetyping();
             message.channel.send("Burada Sex Dönüyor");
         }
+            pausetyping();
         return;
     }
 
@@ -559,9 +558,11 @@ async function getAIResponse(history, currentPrompt) {
         const result = await geminiModel.generateContent({ contents: combinedContents });
 
         if (result && typeof result.response === 'string') {
+            pausetyping();
             return result.response;
         }
         if (result && result.response && typeof result.response.text === 'string') {
+            pausetyping();
             return result.response.text;
         }
         if (
@@ -574,6 +575,7 @@ async function getAIResponse(history, currentPrompt) {
             result.response.candidates[0].content.parts[0] &&
             typeof result.response.candidates[0].content.parts[0].text === 'string'
         ) {
+            pausetyping();
             return result.response.candidates[0].content.parts[0].text;
         }
 
@@ -584,6 +586,7 @@ async function getAIResponse(history, currentPrompt) {
             console.error("Hata Durum Kodu:", error.response.status);
             console.error("Hata Mesajı:", error.response.data);
         }
+        pausetyping();
         throw error;
     }
 }
