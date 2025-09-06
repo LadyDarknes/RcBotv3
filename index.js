@@ -35,7 +35,6 @@ client.on('ready', () => {
 // ╚═════════════════════════════════════════════╝
 let typingChannel;
 let isThinking = false;
-let typingInterval;
 let typingStartTime;
 
 function starttyping(messageRaw) {
@@ -43,15 +42,9 @@ function starttyping(messageRaw) {
     isThinking = true;
     typingChannel = messageRaw.channel;
     typingStartTime = Date.now();
-
-    if (typingInterval) {
-        clearInterval(typingInterval);
-    }
     typingChannel.sendTyping();
     typingInterval = setInterval(() => {
         if (isThinking && typingChannel) {
-            const elapsed = Date.now() - typingStartTime;
-            const interval = elapsed < 10000 ? 3000 : 5000;
             typingChannel.sendTyping();
         }
     }, 3000);
@@ -63,20 +56,15 @@ function pausetyping() {
     typingChannel = null;
     typingStartTime = null;
     
-    if (typingInterval) {
         clearInterval(typingInterval);
         typingInterval = null;
-    }
 }
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
 // ╚═════════════════════════════════════════════╝
 client.on('messageCreate', async (message) => {
-    if (message.author.id === client.user.id) return;
-    if (message.author.bot) return;
-
-    
+    if (message.author.id === client.user.id || message.author.bot) return;
     // ──────────── !status ────────────
     if (message.content.toLowerCase() === '!status') {
         if (message.author.bot) return;
