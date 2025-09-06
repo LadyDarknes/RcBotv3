@@ -407,10 +407,11 @@ client.on('messageCreate', async (message) => {
                 // Son 10 mesajı al ve formatla //  
                 const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
                 const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
-                message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
+                await message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
             } catch (err) {
-                message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
+                await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
+            pausetyping();
         } else {
             const sendedMsg = await message.reply(responseText);
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(message.content)) {
@@ -423,8 +424,8 @@ client.on('messageCreate', async (message) => {
 
                 await sendedMsg.edit(endCommandAi);
             }
+            pausetyping();
         }
-        pausetyping();
     } catch (error) {
         let retryDelay = null;
 
@@ -435,12 +436,12 @@ client.on('messageCreate', async (message) => {
             }
         }
         if (error.status == 429)
-            message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
+            await message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
         else
-            message.channel.send('Mesajınız işlenirken bir hata oluştu.');
+            await message.channel.send('Mesajınız işlenirken bir hata oluştu.');
         console.error('Mesaj işlenirken hata oluştu:', error);
+        pausetyping();
     }
-    pausetyping();
 });
 
 
@@ -579,11 +580,9 @@ async function getAIResponse(history, currentPrompt) {
         const result = await geminiModel.generateContent({ contents: combinedContents });
 
         if (result && typeof result.response === 'string') {
-            pausetyping();
             return result.response;
         }
         if (result && result.response && typeof result.response.text === 'string') {
-            pausetyping();
             return result.response.text;
         }
         if (
@@ -596,7 +595,6 @@ async function getAIResponse(history, currentPrompt) {
             result.response.candidates[0].content.parts[0] &&
             typeof result.response.candidates[0].content.parts[0].text === 'string'
         ) {
-            pausetyping();
             return result.response.candidates[0].content.parts[0].text;
         }
 
@@ -607,7 +605,6 @@ async function getAIResponse(history, currentPrompt) {
             console.error("Hata Durum Kodu:", error.response.status);
             console.error("Hata Mesajı:", error.response.data);
         }
-        pausetyping();
         throw error;
     }
 }
