@@ -217,7 +217,6 @@ client.on('messageCreate', async (message) => {
                 }
                 conversationHistory.set(message.channel.id, history);
 
-                pausetyping();
                 message.reply(aiResponse);
 
             } catch (ex) {
@@ -234,6 +233,7 @@ client.on('messageCreate', async (message) => {
                 else
                     message.channel.send('31 ci resim tespit edildi.');
             }
+            pausetyping();
         } catch (err) {
             console.error("Hata (media handling):", err);
             pausetyping();
