@@ -148,16 +148,13 @@ client.on('messageCreate', async (message) => {
         }
     }
     // ──────────── Attachments okuması için  ────────────
-    if (message.attachments.size > 0) {
+    if (message.channel.id === TARGET_CHANNEL_ID && message.attachments.size > 0) {
         const attachment = message.attachments.first();
         const fileUrl = attachment.url;
         const fileName = attachment.name || "media";
         const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
         const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
-
-        if (!isVideo && !isImage) {
-            return;
-        }
+        if (!isVideo && !isImage) return;
         starttyping(message);
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
