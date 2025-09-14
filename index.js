@@ -13,17 +13,12 @@ const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const API_KEYS = [ process.env.GEMINI_API_KEY_1, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3];
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
-const GEMINI_IMAGE_API_KEY = process.env.GEMINI_IMAGE_API_KEY;
-const SwansizzID = "1024685018091622450";
 const MAX_WORDS = 120;
 const MAX_HISTORY_MESSAGES = 220;
 const conversationHistory = new Map();
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
-//---------------------------GEMİNAİ SÜRÜMÜ---------------------------
-const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-pro" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 //---------------------------start---------------------------
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
@@ -591,42 +586,43 @@ async function createPrompt(userMessage, username, messageRAW) {
 // ╚═════════════════════════════════════════════╝
 
 async function getAIResponse(history, currentPrompt) {
-    try {
-        const combinedContents = [
-            ...history,
-            { role: 'user', parts: [{ text: currentPrompt }] }
-        ];
+    const GeminiAi = "gemini-2.5-pro";
+    const CMBconts = [...history, { role: 'user', parts: [{ text: currentPrompt }] }];
+    let lastError = null;
 
-        const result = await geminiModel.generateContent({ contents: combinedContents });
+    const ApiErrTekrar = (error) => {
+        if (error.status === 429 || (error.response?.status === 429)) return "Too Many Requests";
+        if (error.response?.status === 400 && error.message.includes("API key not valid")) return "API Key Invalid";
+        return null;
+    };
+    for (const [index, key] of API_KEYS.entries()) {
+        const genAI = new GoogleGenerativeAI(key);
+        const model = genAI.getGenerativeModel({ model: GeminiAi });
 
-        if (result && typeof result.response === 'string') {
-            return result.response;
-        }
-        if (result && result.response && typeof result.response.text === 'string') {
-            return result.response.text;
-        }
-        if (
-            result &&
-            result.response &&
-            Array.isArray(result.response.candidates) &&
-            result.response.candidates[0] &&
-            result.response.candidates[0].content &&
-            Array.isArray(result.response.candidates[0].content.parts) &&
-            result.response.candidates[0].content.parts[0] &&
-            typeof result.response.candidates[0].content.parts[0].text === 'string'
-        ) {
-            return result.response.candidates[0].content.parts[0].text;
-        }
+        try {
+            const result = await model.generateContent({ contents: CMBconts });
+            const text = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-        throw new Error('Yanıt beklenen formatta değil.');
-    } catch (error) {
-        console.error("Gemini API çağrısı sırasında hata:", error);
-        if (error.response && error.response.status) {
-            console.error("Hata Durum Kodu:", error.response.status);
-            console.error("Hata Mesajı:", error.response.data);
+            if (text) {
+                console.log(`✅ Başarılı: API ${index + 1}, Model ${GeminiAi}`);
+                return text;
+            }
+
+            throw new Error("Yanıt beklenen formatta değil.");
+        } catch (error) {
+            lastError = error;
+
+            const summary = ApiErrTekrar(error);
+            if (summary) {
+                console.warn(`⚠️ API ${index + 1}, Model ${GeminiAi} hata: ${summary}. Sıradaki API deneniyor...`);
+                continue;
+            }
+            console.error(`❌H4ata: API ${index + 1}, Model ${GeminiAi} hata verdi: ${error.message}`);
+            throw error;
         }
-        throw error;
     }
+
+    throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
 }
 
 
