@@ -19,6 +19,9 @@ const MAX_WORDS = 120;
 const MAX_HISTORY_MESSAGES = 220;
 const conversationHistory = new Map();
 
+//modeli hızlı değşmtirmek için 31
+const modelName = "gemini-2.5-pro"; // varsayılan model
+
 //---------------------------start---------------------------
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
