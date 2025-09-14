@@ -77,7 +77,7 @@ async function CAW() {
         return true;
     }
     isWaiting = false;
-    SonIstek = now;
+    SonIstek = Date.now() - SonIstek < MIN_DELAY;
     return false;
 }
 
