@@ -19,6 +19,9 @@ const MAX_WORDS = 120;
 const MAX_HISTORY_MESSAGES = 220;
 const conversationHistory = new Map();
 
+//modeli hızlı değşmtirmek için 31
+const modelName = "gemini-2.5-pro"; // varsayılan model
+
 //---------------------------start---------------------------
 client.on('ready', () => {
     console.log(`Logged in as ${client.user.tag}!`);
@@ -586,7 +589,7 @@ async function createPrompt(userMessage, username, messageRAW) {
 // ╚═════════════════════════════════════════════╝
 
 async function getAIResponse(history, currentPrompt) {
-    const GeminiAi = "gemini-2.5-pro";
+    const GeminiAi = modelName;
     const CMBconts = [...history, { role: 'user', parts: [{ text: currentPrompt }] }];
     let lastError = null;
 
@@ -598,7 +601,6 @@ async function getAIResponse(history, currentPrompt) {
     for (const [index, key] of API_KEYS.entries()) {
         const genAI = new GoogleGenerativeAI(key);
         const model = genAI.getGenerativeModel({ model: GeminiAi });
-
         try {
             const result = await model.generateContent({ contents: CMBconts });
             const text = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
