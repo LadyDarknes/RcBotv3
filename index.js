@@ -20,7 +20,7 @@ const MAX_HISTORY_MESSAGES = 220;
 const conversationHistory = new Map();
 
 //modeli hızlı değşmtirmek için 31
-const modelName = "gemini-2.5-pro";
+const modelName = "gemini-2.5-flash";
 
 //---------------------------start---------------------------
 client.on('ready', () => {
