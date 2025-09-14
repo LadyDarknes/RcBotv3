@@ -213,8 +213,9 @@ client.on('messageCreate', async (message) => {
                 const DTsec = await CAW();
                 if (DTsec) {
                     await message.reply("1 dk kardeş çok yazdın bi su içip geliyorum.");
-                    if (MIN_DELAY - (Date.now() - SonIstek) > 0) {
-                        await new Promise(resolve => setTimeout(resolve, MIN_DELAY - (Date.now() - SonIstek)));
+                    const kalansure = MIN_DELAY - (Date.now() - SonIstek);
+                    if (kalansure > 0) {
+                        await new Promise(resolve => setTimeout(resolve, kalansure));
                     }
                 }
 
@@ -401,8 +402,9 @@ client.on('messageCreate', async (message) => {
         const DTsec = await CAW();
         if (DTsec) {
             await message.reply("1 sn su iççem...");
-            if (MIN_DELAY - (Date.now() - SonIstek) > 0) {
-                await new Promise(resolve => setTimeout(resolve, MIN_DELAY - (Date.now() - SonIstek)));
+            const kalansure = MIN_DELAY - (Date.now() - SonIstek);
+            if (kalansure > 0) {
+                await new Promise(resolve => setTimeout(resolve, kalansure));
             }
         }
         const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
