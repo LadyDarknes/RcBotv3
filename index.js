@@ -426,7 +426,7 @@ client.on('messageCreate', async (message) => {
         if (error.status == 429)
             await message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
         else
-            await message.channel.send('Mesajınız işlenirken bir hata oluştu.');
+            await message.channel.send('amcık tespit edildi.');
         console.error('Mesaj işlenirken hata oluştu:', error);
         pausetyping();
     }
