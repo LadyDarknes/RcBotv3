@@ -18,9 +18,10 @@ const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 const GEMINI_IMAGE_API_KEY = process.env.GEMINI_IMAGE_API_KEY;
 const SwansizzID = "1024685018091622450";
 const MAX_WORDS = 120;
-const MAX_HISTORY_MESSAGES = 320;
+const MAX_HISTORY_MESSAGES = 220;
 const conversationHistory = new Map();
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+
 //---------------------------GEMİNAİ SÜRÜMÜ---------------------------
 const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-pro" }); // 1.5 çöp, 2.0 iyi ama promtları siklemiyor bazen. 2.5 yavaş ama en iyisi.
 //---------------------------start---------------------------
@@ -33,6 +34,8 @@ client.on('ready', () => {
 // ╔═════════════════════════════════════════════╗
 // ║           Genel main fonksiyonlar           ║
 // ╚═════════════════════════════════════════════╝
+
+//typing animation
 let typingChannel;
 let isThinking = false;
 let typingStartTime;
@@ -59,6 +62,25 @@ function pausetyping() {
         clearInterval(typingInterval);
         typingInterval = null;
 }
+
+// delay system
+let SonIstek = 0;
+const MIN_DELAY = 600;
+let isWaiting = false;
+
+async function CAW() {
+    if (Date.now() - SonIstek < MIN_DELAY) {
+        if (!isWaiting) {
+            isWaiting = true;
+            return true;
+        }
+        return true;
+    }
+    isWaiting = false;
+    SonIstek = now;
+    return false;
+}
+
 
 // ╔═════════════════════════════════════════════╗
 // ║         MESAJ Create Main Fonksiyonu        ║
@@ -188,6 +210,14 @@ client.on('messageCreate', async (message) => {
             }
             
             try {
+                const DTsec = await CAW();
+                if (DTsec) {
+                    await message.reply("1 dk kardeş çok yazdın bi su içip geliyorum.");
+                    if (MIN_DELAY - (Date.now() - SonIstek) > 0) {
+                        await new Promise(resolve => setTimeout(resolve, MIN_DELAY - (Date.now() - SonIstek)));
+                    }
+                }
+
                 const userMessage = message.content || "";
                 const prompt = await createPrompt(
                     userMessage.length > 0
@@ -367,17 +397,19 @@ client.on('messageCreate', async (message) => {
     // ║                 Mesaj geçmişi               ║
     // ╚═════════════════════════════════════════════╝
     let history = conversationHistory.get(message.channel.id) || [];
-
     try {
-
+        const DTsec = await CAW();
+        if (DTsec) {
+            await message.reply("1 sn su iççem...");
+            if (MIN_DELAY - (Date.now() - SonIstek) > 0) {
+                await new Promise(resolve => setTimeout(resolve, MIN_DELAY - (Date.now() - SonIstek)));
+            }
+        }
         const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
-
-
         const aiResponse = await getAIResponse(history, currentPrompt);
 
         history.push({ role: 'user', parts: [{ text: userMessageContent }] });
         history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
         if (history.length > MAX_HISTORY_MESSAGES * 2) {
             history = history.slice(2);
         }
