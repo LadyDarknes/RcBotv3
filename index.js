@@ -20,7 +20,7 @@ const MAX_HISTORY_MESSAGES = 220;
 const conversationHistory = new Map();
 
 //modeli hızlı değşmtirmek için 31
-const modelName = "gemini-2.5-flash";
+const modelName = "gemini-2.0-pro";
 
 //---------------------------start---------------------------
 client.on('ready', () => {
@@ -420,12 +420,9 @@ client.on('messageCreate', async (message) => {
             responseText = aiResponse.split(' ').slice(0, MAX_WORDS).join(' ') + '...';
         }
 
-        if (userMessageContent.toLowerCase().includes('sohbet geçmişi') || userMessageContent.toLowerCase().includes('geçmişi gönder')) {
+        if (userMessageContent.toLowerCase().includes('aktif model') || userMessageContent.toLowerCase().includes('modelini söyle')) {
             try {
-                // Son 10 mesajı al ve formatla //  
-                const messages = await message.channel.messages.fetch({ limit: 10 }); // Son 10 mesajı alır
-                const chatHistory = messages.map(msg => `${msg.author.tag}: ${msg.content}`).join('\n');
-                await message.channel.send(`Sohbet Geçmişi:\n\n${chatHistory}`);
+                await message.channel.send(`Aktif model: ${modelName}`);
             } catch (err) {
                 await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
