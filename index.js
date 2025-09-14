@@ -20,7 +20,7 @@ const MAX_HISTORY_MESSAGES = 220;
 const conversationHistory = new Map();
 
 //modeli hızlı değşmtirmek için 31
-const modelName = "gemini-2.5-pro"; // varsayılan model
+const modelName = "gemini-2.5-pro";
 
 //---------------------------start---------------------------
 client.on('ready', () => {
@@ -589,7 +589,7 @@ async function createPrompt(userMessage, username, messageRAW) {
 // ╚═════════════════════════════════════════════╝
 
 async function getAIResponse(history, currentPrompt) {
-    const GeminiAi = "gemini-2.5-pro";
+    const GeminiAi = modelName;
     const CMBconts = [...history, { role: 'user', parts: [{ text: currentPrompt }] }];
     let lastError = null;
 
