@@ -166,7 +166,7 @@ client.on('messageCreate', async (message) => {
         }
     }
     // ──────────── Attachments okuması için  ────────────
-    if (message.channel.id === TARGET_CHANNEL_ID && message.attachments.size > 0) {
+    if (message.channel.id === message.attachments.size > 0) {
         const attachment = message.attachments.first();
         const fileUrl = attachment.url;
         const fileName = attachment.name || "media";
@@ -227,10 +227,8 @@ client.on('messageCreate', async (message) => {
                     message.author.username,
                     message
                 );
-                // Attachment için 3 API key sistemi
                 const CMBconts = [{ role: "user", parts: [{ text: prompt }, { inlineData: { data: base64Image, mimeType: mimeType } }] }];
                 let lastError = null;
-
                 for (const [index, key] of API_KEYS.entries()) {
                     const genAI = new GoogleGenerativeAI(key);
                     const model = genAI.getGenerativeModel({ model: modelName });
