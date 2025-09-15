@@ -166,7 +166,7 @@ client.on('messageCreate', async (message) => {
         }
     }
     // ──────────── Attachments okuması için  ────────────
-    if (message.channel.id === message.attachments.size > 0) {
+    if (message.attachments.size > 0) {
         const attachment = message.attachments.first();
         const fileUrl = attachment.url;
         const fileName = attachment.name || "media";
