@@ -177,7 +177,6 @@ client.on('messageCreate', async (message) => {
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
-
             let base64Image = null;
             let mimeType = attachment.contentType || "image/png";
 
@@ -204,7 +203,6 @@ client.on('messageCreate', async (message) => {
             } else {
                 base64Image = buffer.toString('base64');
             }
-            
             try {
                 const DTsec = await CAW();
                 if (DTsec) {
@@ -214,7 +212,6 @@ client.on('messageCreate', async (message) => {
                         await new Promise(resolve => setTimeout(resolve, kalansure));
                     }
                 }
-
                 const userMessage = message.content || "";
                 const prompt = await createPrompt(
                     userMessage.length > 0
@@ -227,30 +224,14 @@ client.on('messageCreate', async (message) => {
                     message.author.username,
                     message
                 );
-
-                const result = await geminiModel.generateContent({
-                    contents: [
-                        {
-                            role: "user",
-                            parts: [
-                                { text: prompt },
-                                { inlineData: { data: base64Image, mimeType: mimeType } }
-                            ]
-                        }
-                    ]
-                });
-
-                const aiResponse = result.response.candidates[0].content.parts[0].text;
-
+                const aiResponse = await getAIResponse(conversationHistory.get(message.channel.id) || [], prompt);
                 let history = conversationHistory.get(message.channel.id) || [];
                 history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
                 history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
                 if (history.length > MAX_HISTORY_MESSAGES * 2) {
                     history = history.slice(2);
                 }
                 conversationHistory.set(message.channel.id, history);
-
                 await message.reply(aiResponse);
                 pausetyping();
 
@@ -424,7 +405,6 @@ client.on('messageCreate', async (message) => {
             try {
                 await message.channel.send(`Aktif model: ${modelName}`);
             } catch (err) {
-                await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
             pausetyping();
         } else {
