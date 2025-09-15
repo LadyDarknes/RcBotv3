@@ -177,6 +177,7 @@ client.on('messageCreate', async (message) => {
         try {
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
+
             let base64Image = null;
             let mimeType = attachment.contentType || "image/png";
 
@@ -203,6 +204,7 @@ client.on('messageCreate', async (message) => {
             } else {
                 base64Image = buffer.toString('base64');
             }
+            
             try {
                 const DTsec = await CAW();
                 if (DTsec) {
@@ -212,6 +214,7 @@ client.on('messageCreate', async (message) => {
                         await new Promise(resolve => setTimeout(resolve, kalansure));
                     }
                 }
+
                 const userMessage = message.content || "";
                 const prompt = await createPrompt(
                     userMessage.length > 0
@@ -224,16 +227,41 @@ client.on('messageCreate', async (message) => {
                     message.author.username,
                     message
                 );
-                const aiResponse = await getAIResponse(conversationHistory.get(message.channel.id) || [], prompt);
-                let history = conversationHistory.get(message.channel.id) || [];
-                history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
-                history.push({ role: 'model', parts: [{ text: aiResponse }] });
-                if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                    history = history.slice(2);
+                // Attachment için 3 API key sistemi
+                const CMBconts = [{ role: "user", parts: [{ text: prompt }, { inlineData: { data: base64Image, mimeType: mimeType } }] }];
+                let lastError = null;
+
+                for (const [index, key] of API_KEYS.entries()) {
+                    const genAI = new GoogleGenerativeAI(key);
+                    const model = genAI.getGenerativeModel({ model: modelName });
+                    try {
+                        const result = await model.generateContent({ contents: CMBconts });
+                        const aiResponse = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                        if (aiResponse) {
+                            let history = conversationHistory.get(message.channel.id) || [];
+                            history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
+                            history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+                            if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                                history = history.slice(2);
+                            }
+                            conversationHistory.set(message.channel.id, history);
+
+                            await message.reply(aiResponse);
+                            pausetyping();
+                            return;
+                        }
+                    } catch (error) {
+                        lastError = error;
+                        if (error.status === 429 || (error.response?.status === 429) || (error.response?.status === 400 && error.message.includes("API key not valid"))) {
+                            continue;
+                        }
+                        throw error;
+                    }
                 }
-                conversationHistory.set(message.channel.id, history);
-                await message.reply(aiResponse);
-                pausetyping();
+
+                throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
 
             } catch (ex) {
                 let dly = null;
@@ -405,6 +433,7 @@ client.on('messageCreate', async (message) => {
             try {
                 await message.channel.send(`Aktif model: ${modelName}`);
             } catch (err) {
+                await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
             }
             pausetyping();
         } else {
@@ -572,46 +601,37 @@ async function getAIResponse(history, currentPrompt) {
 
     const ApiErrTekrar = (error) => {
         if (error.status === 429 || (error.response?.status === 429)) return "Too Many Requests";
-        if (error.status === 503 || error.response?.status === 503) return "Service Unavailable";
         if (error.response?.status === 400 && error.message.includes("API key not valid")) return "API Key Invalid";
         return null;
     };
-
     for (const [index, key] of API_KEYS.entries()) {
         const genAI = new GoogleGenerativeAI(key);
         const model = genAI.getGenerativeModel({ model: GeminiAi });
+        try {
+            const result = await model.generateContent({ contents: CMBconts });
+            const text = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-        let retries = 0;
-        while (retries < 3) {
-            try {
-                const result = await model.generateContent({ contents: CMBconts });
-                const text = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) {
+                console.log(`✅ Başarılı: API ${index + 1}, Model ${GeminiAi}`);
+                return text;
+            }
 
-                if (text) {
-                    console.log(`✅ Başarılı: API ${index + 1}, Model ${GeminiAi}`);
-                    return text;
-                }
+            throw new Error("Yanıt beklenen formatta değil.");
+        } catch (error) {
+            lastError = error;
 
-                throw new Error("Yanıt beklenen formatta değil.");
-            } catch (error) {
-                lastError = error;
-
-                const summary = ApiErrTekrar(error);
-                if (summary === "Service Unavailable") {
-                    retries++;
-                    console.warn(`⚠️ Model yoğun. 503 hatası, ${retries}. tekrar deniyor...`);
-                    await new Promise(res => setTimeout(res, 2000 * retries)); // artan bekleme
-                    continue;
-                }
-                if (summary) {
-                    console.warn(`⚠️ API ${index + 1}, Model ${GeminiAi} hata: ${summary}. Sıradaki API deneniyor...`);
-                    break;
-                }
-                console.error(`❌Hata: API ${index + 1}, Model ${GeminiAi} hata verdi: ${error.message}`);
-                throw error;
-            }}}throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
+            const summary = ApiErrTekrar(error);
+            if (summary) {
+                console.warn(`⚠️ API ${index + 1}, Model ${GeminiAi} hata: ${summary}. Sıradaki API deneniyor...`);
+                continue;
+            }
+            console.error(`❌H4ata: API ${index + 1}, Model ${GeminiAi} hata verdi: ${error.message}`);
+            throw error;
         }
+    }
 
+    throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
+}
 
 
 
