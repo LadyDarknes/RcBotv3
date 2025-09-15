@@ -572,37 +572,46 @@ async function getAIResponse(history, currentPrompt) {
 
     const ApiErrTekrar = (error) => {
         if (error.status === 429 || (error.response?.status === 429)) return "Too Many Requests";
+        if (error.status === 503 || error.response?.status === 503) return "Service Unavailable";
         if (error.response?.status === 400 && error.message.includes("API key not valid")) return "API Key Invalid";
         return null;
     };
+
     for (const [index, key] of API_KEYS.entries()) {
         const genAI = new GoogleGenerativeAI(key);
         const model = genAI.getGenerativeModel({ model: GeminiAi });
-        try {
-            const result = await model.generateContent({ contents: CMBconts });
-            const text = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-            if (text) {
-                console.log(`✅ Başarılı: API ${index + 1}, Model ${GeminiAi}`);
-                return text;
-            }
+        let retries = 0;
+        while (retries < 3) {
+            try {
+                const result = await model.generateContent({ contents: CMBconts });
+                const text = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-            throw new Error("Yanıt beklenen formatta değil.");
-        } catch (error) {
-            lastError = error;
+                if (text) {
+                    console.log(`✅ Başarılı: API ${index + 1}, Model ${GeminiAi}`);
+                    return text;
+                }
 
-            const summary = ApiErrTekrar(error);
-            if (summary) {
-                console.warn(`⚠️ API ${index + 1}, Model ${GeminiAi} hata: ${summary}. Sıradaki API deneniyor...`);
-                continue;
-            }
-            console.error(`❌H4ata: API ${index + 1}, Model ${GeminiAi} hata verdi: ${error.message}`);
-            throw error;
+                throw new Error("Yanıt beklenen formatta değil.");
+            } catch (error) {
+                lastError = error;
+
+                const summary = ApiErrTekrar(error);
+                if (summary === "Service Unavailable") {
+                    retries++;
+                    console.warn(`⚠️ Model yoğun. 503 hatası, ${retries}. tekrar deniyor...`);
+                    await new Promise(res => setTimeout(res, 2000 * retries)); // artan bekleme
+                    continue;
+                }
+                if (summary) {
+                    console.warn(`⚠️ API ${index + 1}, Model ${GeminiAi} hata: ${summary}. Sıradaki API deneniyor...`);
+                    break;
+                }
+                console.error(`❌Hata: API ${index + 1}, Model ${GeminiAi} hata verdi: ${error.message}`);
+                throw error;
+            }}}throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
         }
-    }
 
-    throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
-}
 
 
 
