@@ -7,6 +7,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
+const cheerio = require('cheerio');
 const client = new Client();
 // const Tesseract = require('tesseract.js');
 const ffmpeg = require("fluent-ffmpeg");
@@ -21,6 +22,7 @@ const conversationHistory = new Map();
 
 //modeli hızlı değşmtirmek için 31
 const modelName = "gemini-2.5-pro";
+
 
 //---------------------------start---------------------------
 client.on('ready', () => {
@@ -107,6 +109,24 @@ client.on('messageCreate', async (message) => {
         }
     }
 
+    // ──────────── !test ────────────
+    if (message.content.toLowerCase() === '!test') {
+        if (message.author.bot) return;
+        starttyping(message);
+        const allowedUsers = ['osderda', 'swansizz'];
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+
+            //200 satır kod silindi :C
+
+            
+        } else {
+            const memory = conversationHistory.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+        }
+          pausetyping();
+    }
 
     // ──────────── Çat Pat yarrak ────────────
     if (message.content.toLowerCase() === 'çat pat yarrak') {
