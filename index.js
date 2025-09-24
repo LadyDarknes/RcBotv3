@@ -7,7 +7,6 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
-const cheerio = require('cheerio');
 const client = new Client();
 // const Tesseract = require('tesseract.js');
 const ffmpeg = require("fluent-ffmpeg");
