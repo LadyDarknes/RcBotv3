@@ -246,7 +246,8 @@ client.on('messageCreate', async (message) => {
                     message.author.username,
                     message
                 );
-                const CMBconts = [{ role: "user", parts: [{ text: prompt }, { inlineData: { data: base64Image, mimeType: mimeType } }] }];
+                const parts = [{ text: prompt }];
+                for (const img of imagesArray) {parts.push({inlineData: { data: img.base64, mimeType: img.mimeType }});}
                 let lastError = null;
                 for (const [index, key] of API_KEYS.entries()) {
                     const genAI = new GoogleGenerativeAI(key);
