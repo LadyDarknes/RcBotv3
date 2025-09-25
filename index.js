@@ -186,116 +186,121 @@ client.on('messageCreate', async (message) => {
     }
     // ──────────── Attachments okuması için  ────────────
     if (message.attachments.size > 0) {
-        const attachment = message.attachments.first();
-        const fileUrl = attachment.url;
-        const fileName = attachment.name || "media";
-        const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
-        const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
-        if (!isVideo && !isImage) return;
-        starttyping(message);
+        const attachments = Array.from(message.attachments.values());
+        const imagesArray = [];
         try {
-            const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
-            const buffer = Buffer.from(response.data, 'binary');
+            for (const attachment of attachments) {
+                const fileUrl = attachment.url;
+                const fileName = attachment.name || "media";
+                const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
+                const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
+                if (!isVideo && !isImage) continue;
+                starttyping(message);
+                const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
+                const buffer = Buffer.from(response.data, 'binary');
 
-            let base64Image = null;
-            let mimeType = attachment.contentType || "image/png";
+                let base64Image = null;
+                let mimeType = attachment.contentType || "image/png";
 
-            if (isVideo) {
-                const videoPath = 'siksok31_video.mp4';
-                const outputImage = 'weloxugottens2eyim.png';
-                fs.writeFileSync(videoPath, buffer);
-                await new Promise((resolve, reject) => {
-                    ffmpeg(videoPath)
-                        .on("end", resolve)
-                        .on("error", reject)
-                        .screenshots({
-                            timestamps: ["0"],
-                            filename: outputImage,
-                            folder: "."
-                        });
-                });
-                const frameBuffer = fs.readFileSync(outputImage);
-                base64Image = frameBuffer.toString('base64');
-                mimeType = "image/png";
+                if (isVideo) {
+                    const videoPath = `tmp_${Date.now()}.mp4`;
+                    const outputImage = `tmp_${Date.now()}.png`;
+                    fs.writeFileSync(videoPath, buffer);
+                    await new Promise((resolve, reject) => {
+                        ffmpeg(videoPath)
+                            .on("end", resolve)
+                            .on("error", reject)
+                            .screenshots({
+                                timestamps: ["0"],
+                                filename: outputImage,
+                                folder: "."
+                            });
+                    });
+                    const frameBuffer = fs.readFileSync(outputImage);
+                    base64Image = frameBuffer.toString('base64');
+                    mimeType = "image/png";
 
-                fs.unlinkSync(videoPath);
-                fs.unlinkSync(outputImage);
-            } else {
-                base64Image = buffer.toString('base64');
-            }
-            
-            try {
-                const DTsec = await CAW();
-                if (DTsec) {
-                    await message.reply("1 dk kardeş çok yazdın bi su içip geliyorum.");
-                    const kalansure = MIN_DELAY - (Date.now() - SonIstek);
-                    if (kalansure > 0) {
-                        await new Promise(resolve => setTimeout(resolve, kalansure));
-                    }
+                    fs.unlinkSync(videoPath);
+                    fs.unlinkSync(outputImage);
+                } else {
+                    base64Image = buffer.toString('base64');
                 }
+                imagesArray.push({ base64: base64Image, mimeType });
+                try {
+                    const DTsec = await CAW();
+                    if (DTsec) {
+                        await message.reply("1 dk kardeş çok yazdın bi su içip geliyorum.");
+                        const kalansure = MIN_DELAY - (Date.now() - SonIstek);
+                        if (kalansure > 0) {
+                            await new Promise(resolve => setTimeout(resolve, kalansure));
+                        }
+                    }
 
-                const userMessage = message.content || "";
-                const prompt = await createPrompt(
-                    userMessage.length > 0
-                        ? (isVideo
-                            ? `Kullanıcı bir video gönderdi ve şunu yazdı: "${userMessage}". Videonun ilk karesini analiz et ve soruya uygun cevap ver.`
-                            : `Kullanıcı bir resim gönderdi ve şunu yazdı: "${userMessage}". Resmi analiz et ve soruya uygun cevap ver.`)
-                        : (isVideo
-                            ? `Kullanıcı bir video gönderdi. Videonun ilk karesini analiz et ve açıklamasını yap.`
-                            : `Kullanıcı bir resim gönderdi. Resmi analiz et ve açıklamasını yap.`),
-                    message.author.username,
-                    message
-                );
-                const parts = [{ text: prompt }];
-                for (const img of imagesArray) {parts.push({inlineData: { data: img.base64, mimeType: img.mimeType }});}
-                let lastError = null;
-                for (const [index, key] of API_KEYS.entries()) {
-                    const genAI = new GoogleGenerativeAI(key);
-                    const model = genAI.getGenerativeModel({ model: modelName });
-                    try {
-                        const result = await model.generateContent({ contents: CMBconts });
-                        const aiResponse = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    const userMessage = message.content || "";
+                    const prompt = await createPrompt(
+                        userMessage.length > 0
+                            ? (isVideo
+                                ? `Kullanıcı bir video gönderdi ve şunu yazdı: "${userMessage}". Videonun ilk karesini analiz et ve soruya uygun cevap ver.`
+                                : `Kullanıcı bir resim gönderdi ve şunu yazdı: "${userMessage}". Resmi analiz et ve soruya uygun cevap ver.`)
+                            : (isVideo
+                                ? `Kullanıcı bir video gönderdi. Videonun ilk karesini analiz et ve açıklamasını yap.`
+                                : `Kullanıcı bir resim gönderdi. Resmi analiz et ve açıklamasını yap.`),
+                        message.author.username,
+                        message
+                    );
+                    const parts = [{ text: prompt }];
+                    for (const img of imagesArray) {parts.push({inlineData: { data: img.base64, mimeType: img.mimeType }});}
+                    const CMBconts = [{ role: "user", parts }];
+                
+                    let lastError = null;
+                    for (const [index, key] of API_KEYS.entries()) {
+                        const genAI = new GoogleGenerativeAI(key);
+                        const model = genAI.getGenerativeModel({ model: modelName });
+                        try {
+                            const result = await model.generateContent({ contents: CMBconts });
+                            const aiResponse = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-                        if (aiResponse) {
-                            let history = conversationHistory.get(message.channel.id) || [];
-                            history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
-                            history.push({ role: 'model', parts: [{ text: aiResponse }] });
+                            if (aiResponse) {
+                                let history = conversationHistory.get(message.channel.id) || [];
+                                history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
+                                history.push({ role: 'model', parts: [{ text: aiResponse }] });
 
-                            if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                                history = history.slice(2);
+                                if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                                    history = history.slice(2);
+                                }
+                                conversationHistory.set(message.channel.id, history);
+
+                                await message.reply(aiResponse);
+                                pausetyping();
+                                return;
                             }
-                            conversationHistory.set(message.channel.id, history);
-
-                            await message.reply(aiResponse);
-                            pausetyping();
-                            return;
+                        } catch (error) {
+                            lastError = error;
+                            if (error.status === 429 || (error.response?.status === 429) || (error.response?.status === 400 && error.message.includes("API key not valid"))) {
+                                continue;
+                            }
+                            throw error;
                         }
-                    } catch (error) {
-                        lastError = error;
-                        if (error.status === 429 || (error.response?.status === 429) || (error.response?.status === 400 && error.message.includes("API key not valid"))) {
-                            continue;
+                    }
+
+                    throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
+
+                } catch (ex) {
+                    let dly = null;
+
+                    if (ex?.errorDetails) {
+                        const retryInfo = ex.errorDetails.find(detail => detail['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
+                        if (retryInfo?.retryDelay) {
+                            dly = retryInfo.retryDelay;
                         }
-                        throw error;
                     }
+                    if (ex.status == 429)
+                        await message.reply(`Hey dostum sakin, gözlerimde yorulma var, bi ${dly} sonra gelsene.`)
+                    else
+                        console.error("hata:", ex);
+                        await message.channel.send('31 ci resim tespit edildi.');
+                    pausetyping();
                 }
-
-                throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
-
-            } catch (ex) {
-                let dly = null;
-
-                if (ex?.errorDetails) {
-                    const retryInfo = ex.errorDetails.find(detail => detail['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
-                    if (retryInfo?.retryDelay) {
-                        dly = retryInfo.retryDelay;
-                    }
-                }
-                if (ex.status == 429)
-                    await message.reply(`Hey dostum sakin, gözlerimde yorulma var, bi ${dly} sonra gelsene.`)
-                else
-                    console.error(ex);
-                    await message.channel.send('31 ci resim tespit edildi.');
-                pausetyping();
             }
         } catch (err) {
             console.error("Hata (media handling):", err);
