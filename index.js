@@ -293,6 +293,7 @@ client.on('messageCreate', async (message) => {
                 if (ex.status == 429)
                     await message.reply(`Hey dostum sakin, gözlerimde yorulma var, bi ${dly} sonra gelsene.`)
                 else
+                    console.error(ex);
                     await message.channel.send('31 ci resim tespit edildi.');
                 pausetyping();
             }
