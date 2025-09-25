@@ -195,7 +195,7 @@ client.on('messageCreate', async (message) => {
                 const isVideo = fileName.endsWith(".mp4") || fileName.endsWith(".mov") || fileName.endsWith(".gif") || fileName.endsWith(".webm");
                 const isImage = fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".webp");
                 if (!isVideo && !isImage) continue;
-                starttyping(message);
+
                 const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
                 const buffer = Buffer.from(response.data, 'binary');
 
@@ -226,18 +226,14 @@ client.on('messageCreate', async (message) => {
                     base64Image = buffer.toString('base64');
                 }
                 imagesArray.push({ base64: base64Image, mimeType });
-                try {
-                    const DTsec = await CAW();
-                    if (DTsec) {
-                        await message.reply("1 dk kardeş çok yazdın bi su içip geliyorum.");
-                        const kalansure = MIN_DELAY - (Date.now() - SonIstek);
-                        if (kalansure > 0) {
-                            await new Promise(resolve => setTimeout(resolve, kalansure));
-                        }
-                    }
-
-                    const userMessage = message.content || "";
-                    const prompt = await createPrompt(
+            }
+            if (imagesArray.length > 0) {
+                starttyping(message);
+                const userMessage = message.content || "";
+                let prompt;
+                if (imagesArray.length === 1) {
+                    const isVideo = attachments[0].name && (attachments[0].name.endsWith(".mp4") || attachments[0].name.endsWith(".mov") || attachments[0].name.endsWith(".gif") || attachments[0].name.endsWith(".webm"));
+                    prompt = await createPrompt(
                         userMessage.length > 0
                             ? (isVideo
                                 ? `Kullanıcı bir video gönderdi ve şunu yazdı: "${userMessage}". Videonun ilk karesini analiz et ve soruya uygun cevap ver.`
@@ -245,62 +241,49 @@ client.on('messageCreate', async (message) => {
                             : (isVideo
                                 ? `Kullanıcı bir video gönderdi. Videonun ilk karesini analiz et ve açıklamasını yap.`
                                 : `Kullanıcı bir resim gönderdi. Resmi analiz et ve açıklamasını yap.`),
-                        message.author.username,
-                        message
+                        message.author.username,message
                     );
-                    const parts = [{ text: prompt }];
-                    for (const img of imagesArray) {parts.push({inlineData: { data: img.base64, mimeType: img.mimeType }});}
-                    const CMBconts = [{ role: "user", parts }];
-                
-                    let lastError = null;
-                    for (const [index, key] of API_KEYS.entries()) {
-                        const genAI = new GoogleGenerativeAI(key);
-                        const model = genAI.getGenerativeModel({ model: modelName });
-                        try {
-                            const result = await model.generateContent({ contents: CMBconts });
-                            const aiResponse = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-                            if (aiResponse) {
-                                let history = conversationHistory.get(message.channel.id) || [];
-                                history.push({ role: 'user', parts: [{ text: userMessage || (isVideo ? "Video gönderildi" : "Resim gönderildi") }] });
-                                history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
-                                if (history.length > MAX_HISTORY_MESSAGES * 2) {
-                                    history = history.slice(2);
-                                }
-                                conversationHistory.set(message.channel.id, history);
-
-                                await message.reply(aiResponse);
-                                pausetyping();
-                                return;
-                            }
-                        } catch (error) {
-                            lastError = error;
-                            if (error.status === 429 || (error.response?.status === 429) || (error.response?.status === 400 && error.message.includes("API key not valid"))) {
-                                continue;
-                            }
-                            throw error;
-                        }
-                    }
-
-                    throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
-
-                } catch (ex) {
-                    let dly = null;
-
-                    if (ex?.errorDetails) {
-                        const retryInfo = ex.errorDetails.find(detail => detail['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
-                        if (retryInfo?.retryDelay) {
-                            dly = retryInfo.retryDelay;
-                        }
-                    }
-                    if (ex.status == 429)
-                        await message.reply(`Hey dostum sakin, gözlerimde yorulma var, bi ${dly} sonra gelsene.`)
-                    else
-                        console.error("hata:", ex);
-                        await message.channel.send('31 ci resim tespit edildi.');
-                    pausetyping();
+                } else {
+                    prompt = await createPrompt(
+                        userMessage.length > 0
+                            ? `Kullanıcı birden fazla görsel gönderdi ve şunu yazdı: "${userMessage}". Tüm görselleri analiz et ve soruya uygun cevap ver.`
+                            : `Kullanıcı birden fazla görsel gönderdi. Tüm görselleri analiz et ve açıklamasını yap.`,
+                        message.author.username,message
+                    );
                 }
+                const parts = [{ text: prompt }];
+                for (const img of imagesArray) {parts.push({inlineData: { data: img.base64, mimeType: img.mimeType }});}
+                const CMBconts = [{ role: "user", parts }];
+                let lastError = null;
+                for (const [index, key] of API_KEYS.entries()) {
+                    const genAI = new GoogleGenerativeAI(key);
+                    const model = genAI.getGenerativeModel({ model: modelName });
+                    try {
+                        const result = await model.generateContent({ contents: CMBconts });
+                        const aiResponse = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (aiResponse) {
+                            let history = conversationHistory.get(message.channel.id) || [];
+                            history.push({ role: 'user', parts: [{ text: userMessage || (imagesArray.length === 1 ? (attachments[0].name.endsWith(".mp4") ? "Video gönderildi" : "Resim gönderildi") : "Birden fazla görsel gönderildi") }] });
+                            history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+                            if (history.length > MAX_HISTORY_MESSAGES * 2) {
+                                history = history.slice(2);
+                            }
+                            conversationHistory.set(message.channel.id, history);
+                            await message.reply(aiResponse);
+                            pausetyping();
+                            return;
+                        }
+                    } catch (error) {
+                        lastError = error;
+                        if (error.status === 429 || (error.response?.status === 429) || (error.response?.status === 400 && error.message.includes("API key not valid"))) {
+                            continue;
+                        }
+                        throw error;
+                    }
+                }
+
+                throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
             }
         } catch (err) {
             console.error("Hata (media handling):", err);
@@ -626,6 +609,7 @@ async function getAIResponse(history, currentPrompt) {
     const ApiErrTekrar = (error) => {
         if (error.status === 429 || (error.response?.status === 429)) return "Too Many Requests";
         if (error.response?.status === 400 && error.message.includes("API key not valid")) return "API Key Invalid";
+        if (error.response?.status === 503 && error.message.includes("service unavailable")) return "Service Unavailable";
         return null;
     };
     for (const [index, key] of API_KEYS.entries()) {
