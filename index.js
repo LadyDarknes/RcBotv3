@@ -13,6 +13,7 @@ const ffmpeg = require("fluent-ffmpeg");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path;
 ffmpeg.setFfmpegPath(ffmpegPath);
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
+const ME = process.env.ME;
 const API_KEYS = [ process.env.GEMINI_API_KEY_1, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3];
 const TARGET_CHANNEL_ID = process.env.CHANNEL_ID;
 const MAX_WORDS = 120;
@@ -33,7 +34,17 @@ client.on('ready', () => {
 // ╔═════════════════════════════════════════════╗
 // ║           Genel main fonksiyonlar           ║
 // ╚═════════════════════════════════════════════╝
+// token error handling
 
+async function notifyerME(msg) {
+
+    try {
+        const user = await client.users.fetch(ME);
+        await user.send(msg);
+    } catch (err) {
+        console.error(err);
+    }
+}
 //typing animation
 let typingChannel;
 let isThinking = false;
@@ -647,8 +658,42 @@ async function getAIResponse(history, currentPrompt) {
 // ║              Token + login func             ║
 // ╚═════════════════════════════════════════════╝
 
-client.login(DISCORD_TOKEN)
-    .catch(error => {
-        console.error('Discord botuna giriş yapılırken hata oluştu:', error);
-        console.error('Bot tokeni patlamış');
-    });
+async function LoginToken(token) {
+    try
+    {
+        await client.login(token);
+    }
+    catch (error)
+    {
+        try{
+            await git.reset(simpleGit.ResetMode.HARD);
+            await git.pull('origin', 'main');
+            delete require.cache[require.resolve('./.env')];
+            require('./.env').config();
+            const { DISCORD_TOKEN: newToken } = process.env;
+            await tryLogin(newToken);
+        }
+        catch(err)
+        {
+            console.error('Güncelleme sırasında hata oluştu:', err);
+            console.error('Bot tokeni patlamış');
+        }
+    }
+}
+client.on('error', async (error) => {
+    console.error('token gg kardeş:', error);
+    if (error.message.includes('Invalid token')) {
+        await notifyerME('Discord bot tokeni geçersiz. Lütfen kontrol edin ve düzeltin.');
+        await LoginToken(DISCORD_TOKEN);
+    }
+});
+
+client.on('shardError', async (error) => {
+    console.error('Shard hatası oluştu:', error);
+    if (error.message.includes('Invalid token')) {
+        await notifyerME('Discord bot tokeni geçersiz. Lütfen kontrol edin ve düzeltin.');
+        await LoginToken(DISCORD_TOKEN);
+    }
+});
+
+LoginToken(DISCORD_TOKEN);
