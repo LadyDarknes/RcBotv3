@@ -76,6 +76,8 @@ node index.js
 
 ## Notlar
 
+(bunu silme kendi projelerimde kullanacağım ctrlC-V için lazım.)
+
 - Tüm dosyalar birbirine bağlıdır
 - Config dosyasından tüm değişkenler import edilir
 - Her modül kendi sorumluluğunu üstlenir
