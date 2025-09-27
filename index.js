@@ -37,7 +37,6 @@ client.on('ready', () => {
 // token error handling
 
 async function notifyerME(msg) {
-
     try {
         const user = await client.users.fetch(ME);
         await user.send(msg);
