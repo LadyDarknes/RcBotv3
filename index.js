@@ -1,9 +1,9 @@
 // ---------------------------Ana Başlatma Dosyası---------------------------
-const { setupClientEvents, LoginToken } = require('./handlers/clientHandler');
+const { loginRem, LoginToken } = require('./handlers/clientHandler');
 const { DISCORD_TOKEN } = require('./config/config');
 
 // Client eventlerini ayarla
-setupClientEvents();
+loginRem();
 
 // Bot'u başlat
 LoginToken(DISCORD_TOKEN);
