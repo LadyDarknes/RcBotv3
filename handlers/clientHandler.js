@@ -3,7 +3,7 @@ const { banaBildir } = require('../utils/helpers');
 const { handleMessage } = require('./messageHandler');
 
 
-function loginRem() {
+function setupClientEvents() {
     client.on('ready', () => {
         console.log(`Logged in as ${client.user.tag}!`);
         console.log(`Hedef Kanal ID: ${process.env.CHANNEL_ID}`);
