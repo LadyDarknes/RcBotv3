@@ -232,7 +232,7 @@ async function handleMessage(message) {
 
     // Boş mesaj kontrolü
     if (!userMessageContent) {
-        message.channel.send("Öyle düz etiketleme bişiler yaz coni!");
+        message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
         yazmayiDurdur();
         return;
     }
