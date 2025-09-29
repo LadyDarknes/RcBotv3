@@ -36,17 +36,25 @@ async function LoginToken(token) {
     try {
         await client.login(token);
     } catch (error) {
-        try {
-            await git.reset(simpleGit.ResetMode.HARD);
-            await git.pull('origin', 'main');
-            delete require.cache[require.resolve('./.env')];
-            require('./.env').config();
-            const { DISCORD_TOKEN: newToken } = process.env;
-            await LoginToken(newToken);
-        } catch (err) {
-            console.error('Güncelleme sırasında hata oluştu:', err);
-            console.error('Bot tokeni patlamış');
-        }
+        console.error('Login sırasında hata oluştu:', error);
+        const retryLogin = async () => {
+            try {
+                await git.reset('hard');
+                await git.pull('origin', 'main');
+                delete require.cache[require.resolve('../config/config')];
+                delete require.cache[require.resolve('dotenv')];
+                require('dotenv').config();
+                const { DISCORD_TOKEN: newToken } = process.env;
+                console.log('Yeni token ile tekrar giriş deneniyor...');
+                await client.destroy();
+                await client.login(newToken);
+                console.log('Başarıyla tekrar giriş yapıldı.');
+            } catch (err) {
+                console.error('Güncelleme sırasında hata oluştu:', err);
+                setTimeout(retryLogin, 30000);
+            }
+        };
+        retryLogin();
     }
 }
 
