@@ -52,6 +52,6 @@ async function LoginToken(token) {
 
 
 module.exports = {
-    loginRem,
+    setupClientEvents,
     LoginToken
 };

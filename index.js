@@ -1,5 +1,5 @@
 // ---------------------------Ana Başlatma Dosyası---------------------------
-const { loginRem, LoginToken } = require('./handlers/clientHandler');
+const { setupClientEvents, LoginToken } = require('./handlers/clientHandler');
 const { DISCORD_TOKEN } = require('./config/config');
 
 // Client eventlerini ayarla
