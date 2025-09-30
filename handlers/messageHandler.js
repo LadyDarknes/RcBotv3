@@ -243,40 +243,6 @@ async function handleMessage(message) {
         return;
     }
 
-    // Yardım isteyen kullanıcıları otomatik olarak pastebin linkine yönlendir
-    const yardimKelimeleri = [
-        'yardım', 'help', 'hata', 'error', 'sorun', 'problem', 'çalışmıyor', 'açılmıyor',
-        'failed', 'crash', 'çöktü', 'hata veriyor', 'ne yapmalıyım', 'nasıl çözerim',
-        'dll', 'runtime', 'driver', 'inject', 'loader', 'menü', 'pattern', 'vuln',
-        'windows version', 'upgrade', 'login', 'giriş', 'şifre', 'password', 'username',
-        'already open', 'manipulated', 'corrupted', 'unexpected error', 'hook', 'closed',
-        'quit', 'invalid request', '0x06', '0x0', 'bsod', 'bluescreen', 'valo', 'valorant',
-        'apex', 'csgo', 'cs:go', 'tf2', 'team fortress', 'cathook', 'tpm', 'secure boot'
-    ];
-
-    const yardimIstiyor = yardimKelimeleri.some(kelime => 
-        userMessageContent.toLowerCase().includes(kelime.toLowerCase())
-    );
-
-    if (yardimIstiyor) {
-        // Spesifik hata tespiti ve çözüm önerisi
-        const hataTespiti = tespitEtHata(userMessageContent);
-        
-        if (hataTespiti) {
-            const ozelCozumMesaji = `🔧 **${hataTespiti.hataAdi}** tespit ettim!\n\n**Çözüm:**\n${hataTespiti.cozum}\n\n📋 **Detaylı çözümler için:** https://pastebin.com/raw/Y1hTxZtc\n\nBu linkte tüm hata çözümleri mevcut. Başka sorunun varsa söyle!`;
-            
-            await message.reply(ozelCozumMesaji);
-            yazmayiDurdur();
-            return;
-        } else {
-            // Genel yardım mesajı
-            const yardimMesaji = `🔧 Hata/sorun tespit ettim! Detaylı çözümler için bu linki kontrol et: https://pastebin.com/raw/Y1hTxZtc\n\nBu linkte şu hataların çözümleri var:\n• Windows versiyon hataları\n• Loader açılmama sorunları\n• DLL/runtime hataları\n• Inject/menü sorunları\n• Driver hataları\n• Ve daha fazlası...\n\nHangi hatayı alıyorsun tam olarak?`;
-            
-            await message.reply(yardimMesaji);
-            yazmayiDurdur();
-            return;
-        }
-    }
 
 
     let history = sohbetGecmisi.get(message.channel.id) || [];
