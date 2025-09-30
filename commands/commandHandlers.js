@@ -21,6 +21,7 @@ async function handleStatusCommand(message) {
         hafiza.push({ role: "model", parts: [{ text: cevap }] });
         sohbetGecmisi.set(message.channel.id, hafiza);
         await bekle.edit(cevap);
+        yazmayiDurdur();
     } else {
         const memory = sohbetGecmisi.get(message.channel.id) || [];
         await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
@@ -33,34 +34,38 @@ async function handleStatusCommand(message) {
 async function handleTestCommand(message) {
     if (message.author.bot) return;
         yazmayaBasla(message);
-    
-    const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
-    
-    if (isPermUser) {
-    } else {
-        const memory = sohbetGecmisi.get(message.channel.id) || [];
-        await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
-            + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+    try {
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+            await message.reply("Test tamamlandı.");
+        } else {
+            const memory = sohbetGecmisi.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+        }
+    } finally {
+        yazmayiDurdur();
     }
-    pausetyping();
 }
 
 // Çat pat yarrak komutu
 async function handleCatPatYarrakCommand(message) {
     if (message.author.bot) return;
         yazmayaBasla(message);
-    
-    const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
-    
-    if (isPermUser) {
-        await message.channel.send("OROSPU");
-        process.exit(0);
-    } else {
-        const memory = sohbetGecmisi.get(message.channel.id) || [];
-        await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
-            + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+    try {
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+            await message.channel.send("OROSPU");
+            yazmayiDurdur();
+            process.exit(0);
+        } else {
+            const memory = sohbetGecmisi.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+        }
+    } finally {
+        yazmayiDurdur();
     }
-    pausetyping();
 }
 
 // Update komutu

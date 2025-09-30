@@ -43,7 +43,7 @@ async function bekle() {
         return true;
     }
     globalState.bekliyor = false;
-    globalState.sonIstek = Date.now() - globalState.sonIstek < MIN_DELAY;
+    globalState.sonIstek = Date.now();
     return false;
 }
 
