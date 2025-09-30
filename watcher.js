@@ -16,7 +16,7 @@ function startBot() {
         console.log(`[BOT] Kapanış kodu: ${code}, sinyal: ${signal}`);
         bot = null;
         if (code === 1) {
-            console.log("yeniden başlatılıyor... (watcher tarafından)");
+            console.log("[WATCHER] Bot exit code 1 ile kapandı, yeniden başlatılıyor...");
             startBot();
         }
     });
