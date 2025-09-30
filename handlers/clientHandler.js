@@ -43,12 +43,7 @@ async function LoginToken(token) {
                 delete require.cache[require.resolve('dotenv')];
                 require('dotenv').config();
                 const newToken = process.env.DISCORD_TOKEN;
-                console.log(newToken);
-                console.log('Tekrar giriş deneniyor...');
-                await client.destroy();
-                setupClientEvents();
-                await client.login(newToken);
-                console.log('Başarıyla tekrar giriş yapıldı!!!');
+                procces.exit(1);
             } catch (err) {
                 console.error('Ananın amı ama pull hata attı şimdide:', err);
                 setTimeout(retryLogin, 30000);
