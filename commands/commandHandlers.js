@@ -73,7 +73,7 @@ async function handleUpdateCommand(message) {
     if (isPermUser) {
         message.channel.send(" Güncelleme başlatılıyor...");
         try {
-            await git.reset(simpleGit.ResetMode.HARD);
+            await git.reset('hard');
             const pullResult = await git.pull('origin', 'main');
             const size = pullResult.summary.changes;
             
