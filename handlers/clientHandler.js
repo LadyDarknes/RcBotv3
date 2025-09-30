@@ -14,18 +14,18 @@ function setupClientEvents() {
     });
 
     client.on('error', async (error) => {
-        console.error('token gg kardeş:', error);
+        console.error('[BOT] Hata:', error);
         if (error.message.includes('Invalid token')) {
-            await banaBildir('Discord bot tokeni geçersiz. Lütfen kontrol edin ve düzeltin.');
-            await LoginToken(process.env.DISCORD_TOKEN);
+            await banaBildir('Discord bot tokeni geçersiz. Restart ediliyor...');
+            process.exit(1);
         }
     });
 
     client.on('shardError', async (error) => {
-        console.error('Shard hatası oluştu:', error);
+        console.error('[BOT] Shard hatası:', error);
         if (error.message.includes('Invalid token')) {
-            await banaBildir('Discord bot tokeni geçersiz. Lütfen kontrol edin ve düzeltin.');
-            await LoginToken(process.env.DISCORD_TOKEN);
+            await banaBildir('Discord bot tokeni geçersiz. Restart ediliyor...');
+            process.exit(1);
         }
     });
 }
@@ -34,22 +34,21 @@ async function LoginToken(token) {
     try {
         await client.login(token);
     } catch (error) {
-        console.error('Login sırasında hata oluştu:', error);
-
+        console.error('[BOT] Login sırasında hata oluştu:', error);
         const retryLogin = async () => {
             try {
-                await git.reset('hard');
-                await git.pull('origin', 'main');
+                console.log('[BOT] GitHub’dan güncelleniyor...');
+                await git.fetch();
+                await git.checkout(['origin/main', '--', '.env']);
                 delete require.cache[require.resolve('dotenv')];
                 require('dotenv').config();
-                const newToken = process.env.DISCORD_TOKEN;
-                procces.exit(1);
+                console.log('[BOT] Yeni token bulundu, restart edilicek...');
+                process.exit(1);
             } catch (err) {
-                console.error('Ananın amı ama pull hata attı şimdide:', err);
+                console.error('[BOT] Pull sırasında hata:', err);
                 setTimeout(retryLogin, 30000);
             }
         };
-
         retryLogin();
     }
 }

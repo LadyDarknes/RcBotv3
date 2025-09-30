@@ -14,7 +14,11 @@ function startBot() {
 
     bot.on('exit', (code, signal) => {
         console.log(`[BOT] Kapanış kodu: ${code}, sinyal: ${signal}`);
-        bot = null; // null yaparak botu durduruldu olarak işaretleyip kendini öldür
+        bot = null;
+        if (code === 1) {
+            console.log("yeniden başlatılıyor... (watcher tarafından)");
+            startBot();
+        }
     });
 
     bot.on('error', (err) => {
