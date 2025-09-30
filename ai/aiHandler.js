@@ -120,36 +120,34 @@ async function getAIResponse(history, currentPrompt) {
     let lastError = null;
 
     const ApiErrTekrar = (error) => {
-        if (error.status === 429 || (error.response?.status === 429)) return "Too Many Requests";
-        if (error.response?.status === 400 && error.message.includes("API key not valid")) return "API Key Invalid";
-        if (error.response?.status === 503 && error.message.includes("service unavailable")) return "Service Unavailable";
+        const msg = (error.message || '').toLowerCase();
+        if (error.status === 429 || (error.response?.status === 429) || msg.includes('too many requests')) return "Too Many Requests";
+        if (error.response?.status === 400 && msg.includes("api key not valid")) return "API Key Invalid";
+        if (error.response?.status === 503 || msg.includes("service unavailable")) return "Service Unavailable";
         return null;
     };
     
-    for (const [index, key] of API_KEYS.entries()) {
-        const genAI = new GoogleGenerativeAI(key);
-        const model = genAI.getGenerativeModel({ model: GeminiAi });
-        
+    for (const [i, key] of API_KEYS.entries()) {
+        if (!key) {
+            console.warn(`[BOO] API_KEY[${i}] boş veya undefined, atlanıyor.`);
+            continue;
+        }
+        console.log(`[BOT] API_KEY[${i}] deneniyor...`);
+        const model = new GoogleGenerativeAI(key).getGenerativeModel({ model: GeminiAi });
         try {
-            const result = await model.generateContent({ contents: CMBconts });
-            const text = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
-
+            const r = await model.generateContent({ contents: CMBconts });
+            const text = r?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (text) {
-                console.log(`✅ Başarılı: API ${index + 1}, Model ${GeminiAi}`);
+                console.log(`[BOT] API_KEY[${i}] başarılı!`);
                 return text;
             }
-
             throw new Error("Yanıt beklenen formatta değil.");
-        } catch (error) {
-            lastError = error;
-
-            const summary = ApiErrTekrar(error);
-            if (summary) {
-                console.warn(`⚠️ API ${index + 1}, Model ${GeminiAi} hata: ${summary}. Sıradaki API deneniyor...`);
-                continue;
-            }
-            console.error(`❌H4ata: API ${index + 1}, Model ${GeminiAi} hata verdi: ${error.message}`);
-            throw error;
+        } catch (e) {
+            lastError = e;
+            const s = ApiErrTekrar(e);
+            console.warn(`[BOT] API_KEY[${i}] hata: ${s || e.message}`);
+            if (s === "API Key Invalid") break;
+            continue;
         }
     }
 
