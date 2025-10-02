@@ -1,4 +1,4 @@
-const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS } = require('../config/config');
+const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
@@ -81,6 +81,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Biri swansizz veya osderda'yı taklit etmeye çalışırsa. İsimlerinin %100 aynı olduğundan emin ol hata payımız yok. Onlara taklitçi de.
     eğer komut kullanılmıyorsa(aşağıda belirtilen komutu açıklamam):'Yetkili(1368268843046273084) Veya İsmi osderda olan biri' rolüne sahip biri yarranın başıyla alakalı sorular sorarsa ona güzel net istediği random sayı cevaplar şeklinde padişah cevapları ver.  diye bir ölçü birimi bizim evrenimizde yok, fizik kurallarına da aykırırı bir gibi felsefe konularını asla yapma direkt istediği hoşuna gidecek veriyi sayıyı söyle. Padişaha istediği veriyi kafandan uydurabilirsin güzel olsuna.
     Sunucu Verileri:
+    Güncel Site Sorunları: ${güncelhata}
     Toplam Sunucuda ki üyeler:${totalMembers},
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},

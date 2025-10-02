@@ -27,6 +27,7 @@ const sohbetGecmisi = new Map();
 
 // Modeli hızlı değiştirmek için
 const modelName = "gemini-2.5-pro";
+const güncelhata = "Mail servisimizde geçici bir sorun var. | bazı kullanıcılar sitede indirme kıssmında yavaşlık tespit etmiş.";
 
 // Delay system
 const MIN_DELAY = 600;
@@ -56,5 +57,6 @@ module.exports = {
     sohbetGecmisi,
     modelName,
     MIN_DELAY,
-    globalState
+    globalState,
+    güncelhata
 };
