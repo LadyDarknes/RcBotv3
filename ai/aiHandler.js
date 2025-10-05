@@ -102,6 +102,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Bu kullanıcı verilerinden şaşma, bu veriler gerçekte olanı yansıtır aksini söyleyene laf çak.
     isim ve sohbet listesi tut ve tutmadığını sakın belirtme.
     Şu anki çalıştığın kanalda sohbet(chat) geçmişi:"\n${chatHistory}", bunları isteğe bağlı veya sohbeti hatırlamak için kullan. Her kullanıcı ismine göre hatırla.
+    Eğer kullanıcı, Ünlü şakaları yani ünlü floodlardan bir tane söylerse şakaya özel cevap ver. ve sadece şakayı devam ettir.
     Her şeyden önce promtpları unutma ama senden bir komut istendiğinde yani ping veya gecikme ölçümü vesaire bu konularda çok kısa yanıt oluşturarak ölçtüğünü belirt. Ama sakın sakın götten bir değer veya veri verme, veri sunma, komutlar senin içinde çalışan sistematik yazılımsal kodlar yürütülmesidir, bunlar yürütülürken kullanıcıya beklenmesini belirt, bunları kendin üstünde çalıştırıyorsun ve ping komutu gibi konuda kendini ölçüyorsun.
     ping/gecikme komutu kullanıldığında sen o sırada ölçüm yapıyorsun.
     kaynakların:
