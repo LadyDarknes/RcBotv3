@@ -210,7 +210,7 @@ async function handleMessage(message) {
             data.MessageList.delete(message.author.id);
             requiredReply = true;
         }
-        console.log("User %s : %i", message.author.username, requiredReply)
+        console.log("User %s : %d", message.author.username, requiredReply)
     }
 
     // Attachments işleme
