@@ -210,7 +210,6 @@ async function handleMessage(message) {
             data.MessageList.delete(message.author.id);
             requiredReply = true;
         }
-        console.log("User %s : %d", message.author.username, requiredReply)
     }
 
     // Attachments işleme
@@ -225,7 +224,7 @@ async function handleMessage(message) {
         && (await message.channel.messages.fetch(message.reference.messageId))
             .author.id === client.user.id;
 
-    if (!isMentioned && !isReplyToBot) {
+    if (!isMentioned && !isReplyToBot && !requiredReply) {
         return;
     }
     yazmayaBasla(message);
@@ -307,8 +306,7 @@ async function handleMessage(message) {
                 await sendedMsg.edit(endCommandAi);
             }
             yazmayiDurdur();
-        }
-        return;
+        } 
     } catch (error) {
         let retryDelay = null;
 
