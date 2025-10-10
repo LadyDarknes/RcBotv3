@@ -202,6 +202,7 @@ async function handleMessage(message) {
         await handleUpdateCommand(message);
         return;
     }
+
     var requiredReply = false;
     if (data.MessageList.has(message.author.id)) {
         const info = data.MessageList.get(message.author.id);
@@ -209,6 +210,7 @@ async function handleMessage(message) {
             data.MessageList.delete(message.author.id);
             requiredReply = true;
         }
+        console.log("User %s : %i", message.author.username, requiredReply)
     }
 
     // Attachments işleme
@@ -235,7 +237,7 @@ async function handleMessage(message) {
 
     const soruEkiHatasıVar = !!hataliEki; // true/false
     if (soruEkiHatasıVar) {
-        message.channel.send(`Soru eklerini ayrı yaz yarram, ${hataliEki} ayrı yazılır öğretmen miyim!`);
+        message.channel.send(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`);
         yazmayiDurdur();
         return;
     }
@@ -306,12 +308,6 @@ async function handleMessage(message) {
             }
             yazmayiDurdur();
         }
-        //CleanList
-        loop.MessageList.forEach(msg => {
-            if (message.author.id == msg.author.id) {
-                loop.MessageList.delete(msg);
-            }
-        });
         return;
     } catch (error) {
         let retryDelay = null;
