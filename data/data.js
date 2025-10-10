@@ -1,1 +1,1 @@
-export var MessageList = new Set();
+export var MessageList = new Map();
