@@ -11,7 +11,6 @@ function setupClientEvents() {
 
     client.on('messageCreate', async (message) => {
         await handleMessage(message); 
-        setupLoopSystem(message);
     });
 
     client.on('error', async (error) => {
