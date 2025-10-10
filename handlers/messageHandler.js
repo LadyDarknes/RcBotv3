@@ -202,17 +202,15 @@ async function handleMessage(message) {
         await handleUpdateCommand(message);
         return;
     }
-
+    var requiredReply = false;
     if (data.MessageList.has(message.author.id)) {
-        const info = data.MessageList.get(message.author.id); 
-        console.log("User ",message.author.username)
+        const info = data.MessageList.get(message.author.id);
         if (info && message.channel.id === info.channel) {
-            await message.reply("yarak");
             data.MessageList.delete(message.author.id);
-            return;
+            requiredReply = true;
         }
     }
-    
+
     // Attachments işleme
     if (message.attachments.size > 0) {
         const handled = await handleAttachments(message);
@@ -230,19 +228,20 @@ async function handleMessage(message) {
     }
     yazmayaBasla(message);
     const userMessageContent = message.content.replace(botMention, '').trim();
-    const soruEkiHatasıVar = hataliSoruEkleri.some(eki =>
+    const hataliEki = hataliSoruEkleri.find(eki =>//yarram find kullansana
         userMessageContent.toLowerCase().includes(eki) &&
         !userMessageContent.toLowerCase().includes(" " + eki)
     );
 
+    const soruEkiHatasıVar = !!hataliEki; // true/false
     if (soruEkiHatasıVar) {
-        message.channel.send("Soru eklerini ayrı yaz lütfen!");
+        message.channel.send(`Soru eklerini ayrı yaz yarram, ${hataliEki} ayrı yazılır öğretmen miyim!`);
         yazmayiDurdur();
         return;
     }
 
     // Boş mesaj kontrolü
-    if (!userMessageContent) {
+    if (!userMessageContent && !requiredReply) {
         message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
         data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
         yazmayiDurdur();
