@@ -234,7 +234,7 @@ async function handleMessage(message) {
     // Boş mesaj kontrolü
     if (!userMessageContent) {
         message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
-        data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
+        data.MessageList.add(message.author.id, { time: Date.now(), channel: message.channel.id });
         yazmayiDurdur();
         return;
     }
