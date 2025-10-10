@@ -203,6 +203,16 @@ async function handleMessage(message) {
         return;
     }
 
+    if (data.MessageList.has(message.author.id)) {
+        const info = data.MessageList.get(message.author.id); 
+        console.log("User ",message.author.username)
+        if (info && message.channel.id === info.channel) {
+            await message.reply("yarak");
+            data.MessageList.delete(message.author.id);
+            return;
+        }
+    }
+    
     // Attachments işleme
     if (message.attachments.size > 0) {
         const handled = await handleAttachments(message);
@@ -321,16 +331,6 @@ async function handleMessage(message) {
 
         console.error('Mesaj işlenirken hata oluştu:', error);
         yazmayiDurdur();
-    }
-
-    if (data.MessageList.has(message.author.id)) {
-        const info = data.MessageList.get(message.author.id); 
-        console.log("User ",message.author.username)
-        if (info && message.channel.id === info.channel) {
-            await message.reply("yarak");
-            data.MessageList.delete(message.author.id);
-            return;
-        }
     }
 }
 
