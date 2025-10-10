@@ -1,0 +1,1 @@
+export var MessageList = new Set();

@@ -2,12 +2,13 @@ const { client, HEDEF_KANAL_ID, sohbetGecmisi, MAX_KELIME, MAX_GECMIS_MESAJ, mod
 const { yazmayaBasla, yazmayiDurdur, bekle } = require('../utils/helpers');
 const { createPrompt, getAIResponse } = require('../ai/aiHandler');
 const { handleAttachments } = require('./mediaHandler');
-const { 
-    handleStatusCommand, 
-    handleTestCommand, 
-    handleCatPatYarrakCommand, 
-    handleUpdateCommand 
+const {
+    handleStatusCommand,
+    handleTestCommand,
+    handleCatPatYarrakCommand,
+    handleUpdateCommand
 } = require('../commands/commandHandlers');
+const data = require("../data/data")
 
 // Türkçe bilmeyen orospu çocukları için
 const hataliSoruEkleri = [
@@ -37,7 +38,7 @@ const hataliSoruEkleri = [
 // Hata tespit fonksiyonu
 function tespitEtHata(message) {
     const mesaj = message.toLowerCase();
-    
+
     const hataListesi = [
         {
             anahtar: ['please upgrade your windows version', 'windows version', 'upgrade windows'],
@@ -131,7 +132,7 @@ function tespitEtHata(message) {
             return hata;
         }
     }
-    
+
     return null;
 }
 
@@ -233,6 +234,7 @@ async function handleMessage(message) {
     // Boş mesaj kontrolü
     if (!userMessageContent) {
         message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
+        loop.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
         yazmayiDurdur();
         return;
     }
@@ -246,7 +248,7 @@ async function handleMessage(message) {
 
 
     let history = sohbetGecmisi.get(message.channel.id) || [];
-    
+
     try {
         const DTsec = await bekle();
         if (DTsec) {
@@ -256,13 +258,13 @@ async function handleMessage(message) {
                 await new Promise(resolve => setTimeout(resolve, kalansure));
             }
         }
-        
+
         const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
         const aiResponse = await getAIResponse(history, currentPrompt);
 
         history.push({ role: 'user', parts: [{ text: userMessageContent }] });
         history.push({ role: 'model', parts: [{ text: aiResponse }] });
-        
+
         if (history.length > MAX_GECMIS_MESAJ * 2) {
             history = history.slice(2);
         }
@@ -295,6 +297,13 @@ async function handleMessage(message) {
             }
             yazmayiDurdur();
         }
+        //CleanList
+        loop.MessageList.forEach(msg => {
+            if (message.author.id == msg.author.id) {
+                loop.MessageList.delete(msg);
+            }
+        });
+        return;
     } catch (error) {
         let retryDelay = null;
 
@@ -304,14 +313,23 @@ async function handleMessage(message) {
                 retryDelay = retryInfo.retryDelay;
             }
         }
-        
+
         if (error.status == 429)
             await message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
         else
             await message.channel.send('amcık tespit edildi.');
-        
+
         console.error('Mesaj işlenirken hata oluştu:', error);
         yazmayiDurdur();
+    }
+
+    if (data.MessageList.has(message.author.id)) {
+        const info = data.MessageList.get(message.author.id); 
+        if (info && message.channel.id === info.channel) {
+            await message.reply("yarak");
+            data.MessageList.delete(message.author.id);
+            return;
+        }
     }
 }
 
