@@ -261,13 +261,7 @@ async function handleMessage(message) {
         await handleDMCommand(message, userMessageContent);
         return;
     }
-
-    data.MessageList.set(message.author.id, { 
-        time: Date.now(), 
-        channel: message.channel.id,
-        requiredReply: true  
-    }); 
-
+ 
     let history = sohbetGecmisi.get(message.channel.id) || [];
 
     try {
