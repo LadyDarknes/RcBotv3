@@ -207,7 +207,14 @@ async function handleMessage(message) {
     if (data.MessageList.has(message.author.id)) {
         const info = data.MessageList.get(message.author.id);
         if (info && message.channel.id === info.channel) {
-            data.MessageList.delete(message.author.id);
+            const now = Date.now();
+            const elapsed = now - info.time;
+            const limit = 2 * 60 * 1000;
+            if(/teşekkür|sağ ol|eyvallah|görüş|okeydir|tamamdır|eyv|anlaşıldı|bye|okey|thank|/i.test(last)){//brain
+                data.MessageList.delete(message.author.id);
+            }else if(elapsed > limit){
+                data.MessageList.delete(message.author.id);
+            }
             requiredReply = true;
         }
     }
@@ -255,7 +262,11 @@ async function handleMessage(message) {
         return;
     }
 
-
+    data.MessageList.set(message.author.id, { 
+        time: Date.now(), 
+        channel: message.channel.id,
+        requiredReply: true  
+    }); 
 
     let history = sohbetGecmisi.get(message.channel.id) || [];
 
