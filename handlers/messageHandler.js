@@ -210,7 +210,7 @@ async function handleMessage(message) {
             const now = Date.now();
             const elapsed = now - info.time;
             const limit = 2 * 60 * 1000;
-            if (/teşekkür|sağ ol|eyvallah|görüş|okeydir|tamamdır|eyv|anlaşıldı|bye|okey|iyi geceler|thank/.test(message.content.toLowerCase())
+            if (/teşekkür|sağ ol|eyvallah|görüş|okeydir|tamamdır|eyv|anlaşıldı|bye|okey|iyi geceler|bb|by|sg|bay|eyw|thank/.test(message.content.toLowerCase())
                 || (elapsed > limit)) {//brain
                 data.MessageList.delete(message.author.id);
             } else {
