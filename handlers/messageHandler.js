@@ -210,13 +210,14 @@ async function handleMessage(message) {
             const now = Date.now();
             const elapsed = now - info.time;
             const limit = 2 * 60 * 1000;
-            if (/teşekkür|sağ ol|eyvallah|görüş|okeydir|tamamdır|eyv|anlaşıldı|bye|okey|thank/.test(message.content.toLowerCase())
-            || (elapsed > limit)) {//brain
+            if (/teşekkür|sağ ol|eyvallah|görüş|okeydir|tamamdır|eyv|anlaşıldı|bye|okey|iyi geceler|thank/.test(message.content.toLowerCase())
+                || (elapsed > limit)) {//brain
                 data.MessageList.delete(message.author.id);
-            } 
-            
-            info.time = now;
-            data.MessageList.set(message.author.id, info);
+            } else {
+                info.time = now;
+                data.MessageList.set(message.author.id, info);
+            }
+
             requiredReply = true;
         }
     }
@@ -263,8 +264,13 @@ async function handleMessage(message) {
         await handleDMCommand(message, userMessageContent);
         return;
     }
+  
+    if (!requiredReply) {
+        data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
+    }
 
     let history = sohbetGecmisi.get(message.channel.id) || [];
+    
 
     try {
         const DTsec = await bekle();
