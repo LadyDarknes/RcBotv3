@@ -156,11 +156,19 @@ async function mesajBiriktir(message, userMessageContent) {
 }
 
 async function topluYanitVer(userId) {
+    const biriktirici = mesajBiriktirici.get(userId);
     if (!biriktirici || biriktirici.mesajlar.length === 0) return;
-    const originalMessage = biriktirici.originalMessage;const tumMesajlar = biriktirici.mesajlar.join(' ');const biriktirici = mesajBiriktirici.get(userId);
+    
+    const originalMessage = biriktirici.originalMessage;
+    const tumMesajlar = biriktirici.mesajlar.join(' ');
+    
     if (!tumMesajlar.trim()) return;
+    
     biriktirici.mesajlar = [];
-    if (biriktirici.timer) {clearTimeout(biriktirici.timer);biriktirici.timer = null;}
+    if (biriktirici.timer) {
+        clearTimeout(biriktirici.timer);
+        biriktirici.timer = null;
+    }
     try {
         yazmayaBasla(originalMessage);
         let history = sohbetGecmisi.get(originalMessage.channel.id) || [];
@@ -174,7 +182,7 @@ async function topluYanitVer(userId) {
         let responseText = aiResponse;
         const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
         if (wordCount > MAX_KELIME) {responseText = aiResponse.split(' ').slice(0, MAX_KELIME).join(' ') + '...';}
-        await originalMessage.channel.send(                                                                              responseText);
+        await originalMessage.channel.send(responseText);
         yazmayiDurdur();
         
     } catch (error) {
@@ -291,6 +299,8 @@ async function handleMessage(message) {
         await mesajBiriktir(message, userMessageContent);
         return;
     }
+    
+    // Eğer kullanıcı biriktirme modundaysa, mention olmasa bile mesajı biriktir
     if (mesajBiriktirici.has(message.author.id) && !requiredReply) {
         const userMessageContent = message.content;
         await mesajBiriktir(message, userMessageContent);
@@ -310,6 +320,7 @@ async function handleMessage(message) {
         yazmayiDurdur();
         return;
     }
+
 
     if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
         message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
