@@ -136,6 +136,53 @@ function tespitEtHata(message) {
     return null;
 }
 
+const mesajBiriktirici = new Map(); // userId -> { mesajlar: [], timer: null, channelId: null, originalMessage: null }
+async function mesajBiriktir(message, userMessageContent) {
+    const userId = message.author.id;
+    if (!mesajBiriktirici.has(userId)) {
+        mesajBiriktirici.set(userId, {
+                mesajlar: [],
+                timer: null,
+                originalMessage: message
+        });
+    }
+    
+    const biriktirici = mesajBiriktirici.get(userId);
+    if (userMessageContent.trim().length > 0) {
+        biriktirici.mesajlar.push(userMessageContent);
+    }
+    if (biriktirici.timer) clearTimeout(biriktirici.timer);
+    biriktirici.timer = setTimeout(() => topluYanitVer(userId), 4000);
+}
+
+async function topluYanitVer(userId) {
+    if (!biriktirici || biriktirici.mesajlar.length === 0) return;
+    const originalMessage = biriktirici.originalMessage;const tumMesajlar = biriktirici.mesajlar.join(' ');const biriktirici = mesajBiriktirici.get(userId);
+    if (!tumMesajlar.trim()) return;
+    biriktirici.mesajlar = [];
+    if (biriktirici.timer) {clearTimeout(biriktirici.timer);biriktirici.timer = null;}
+    try {
+        yazmayaBasla(originalMessage);
+        let history = sohbetGecmisi.get(originalMessage.channel.id) || [];
+        const currentPrompt = await createPrompt(tumMesajlar, originalMessage.author.username, originalMessage);
+        const aiResponse = await getAIResponse(history, currentPrompt);
+        
+        history.push({ role: 'user', parts: [{ text: tumMesajlar }] });
+        history.push({ role: 'model', parts: [{ text: aiResponse }] });
+        if (history.length > MAX_GECMIS_MESAJ * 2) {history = history.slice(2);}
+        sohbetGecmisi.set(originalMessage.channel.id, history);
+        let responseText = aiResponse;
+        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+        if (wordCount > MAX_KELIME) {responseText = aiResponse.split(' ').slice(0, MAX_KELIME).join(' ') + '...';}
+        await originalMessage.channel.send(                                                                              responseText);
+        yazmayiDurdur();
+        
+    } catch (error) {
+        console.error('Toplu yanıt verilirken hata:', error);
+        yazmayiDurdur();
+    }
+}
+
 // DM fonksiyonu
 async function handleDMCommand(message, userMessageContent) {
     const mention = message.mentions.users.first();
@@ -234,13 +281,26 @@ async function handleMessage(message) {
         && (await message.channel.messages.fetch(message.reference.messageId))
             .author.id === client.user.id;
 
-    if (!isMentioned && !isReplyToBot && !requiredReply) {
+    if (!isMentioned && !isReplyToBot && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
         return;
     }
-    yazmayaBasla(message);
+    
+    // Mention modunda mesaj biriktirme sistemi
+    if (isMentioned && !requiredReply) {
+        const userMessageContent = message.content.replace(botMention, '').trim();
+        await mesajBiriktir(message, userMessageContent);
+        return;
+    }
+    if (mesajBiriktirici.has(message.author.id) && !requiredReply) {
+        const userMessageContent = message.content;
+        await mesajBiriktir(message, userMessageContent);
+        return;
+    }
     const userMessageContent = message.content.replace(botMention, '').trim();
+    
+    yazmayaBasla(message);
     const hataliEki = hataliSoruEkleri.find(eki =>//yarram find kullansana
-        userMessageContent.toLowerCase().includes(eki) &&
+        userMessageContent.toLowerCase().includes(eki) && //doğru diyosun amcik
         !userMessageContent.toLowerCase().includes(" " + eki)
     );
 
@@ -251,8 +311,7 @@ async function handleMessage(message) {
         return;
     }
 
-    // Boş mesaj kontrolü
-    if (!userMessageContent && !requiredReply) {
+    if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
         message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
         data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
         yazmayiDurdur();
