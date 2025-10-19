@@ -159,7 +159,7 @@ async function mesajBiriktir(message, userMessageContent) {
     if (biriktirici.timer) clearTimeout(biriktirici.timer);
     biriktirici.timer = setTimeout(() => topluYanitVer2(userId), NEBISETT);
 }
-
+/* 
 async function topluYanitVer(userId) {
     const biriktirici = mesajBiriktirici.get(userId);
     if (!biriktirici || biriktirici.mesajlar.length === 0) return;
@@ -195,13 +195,14 @@ async function topluYanitVer(userId) {
         yazmayiDurdur();
     }
 }
-
+ */
 
 async function topluYanitVer2(userId) {
     const biriktirici = mesajBiriktirici.get(userId);
     if (!biriktirici) return;
 
     const hasContent = biriktirici.mesajlar.length > 0;
+    //leak
     if (!hasContent) {
         if (biriktirici.timer) clearTimeout(biriktirici.timer);
         mesajBiriktirici.delete(userId);
@@ -242,7 +243,6 @@ async function topluYanitVer2(userId) {
     } catch (error) {
         console.error('Toplu yant verilirken hata:', error);
     } finally {
-        mesajBiriktirici.delete(userId);
         yazmayiDurdur();
     }
 }
@@ -349,6 +349,13 @@ async function handleMessage(message) {
         } catch (_) {
             isReplyToBot = false;
         }
+    }
+
+    // Kolektör TTL temizliği: uzun süre aktivite yoksa düşür
+    const existingCollector = mesajBiriktirici.get(message.author.id);
+    if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > BIRIKTIRMA_TTL_MS) {
+        if (existingCollector.timer) clearTimeout(existingCollector.timer);
+        mesajBiriktirici.delete(message.author.id);
     }
 
     if (!isMentioned && !isReplyToBot && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
