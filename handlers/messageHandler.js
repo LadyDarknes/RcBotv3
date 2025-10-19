@@ -135,24 +135,29 @@ function tespitEtHata(message) {
 
     return null;
 }
-
-const mesajBiriktirici = new Map(); // userId -> { mesajlar: [], timer: null, channelId: null, originalMessage: null }
+//byraya bakılacak
+const mesajBiriktirici = new Map(); // userId -> { mesajlar: [], timer: null, originalMessage: Message, startedAt: number, lastActivityAt: number }
+const NEBISETT = 4000;
 async function mesajBiriktir(message, userMessageContent) {
     const userId = message.author.id;
     if (!mesajBiriktirici.has(userId)) {
         mesajBiriktirici.set(userId, {
-                mesajlar: [],
-                timer: null,
-                originalMessage: message
+            mesajlar: [],
+            timer: null,
+            originalMessage: message,
+            startedAt: Date.now(),
+            lastActivityAt: Date.now()
         });
     }
-    
     const biriktirici = mesajBiriktirici.get(userId);
-    if (userMessageContent.trim().length > 0) {
-        biriktirici.mesajlar.push(userMessageContent);
+    biriktirici.originalMessage = message;
+    biriktirici.lastActivityAt = Date.now();
+    const trimmed = userMessageContent.trim();
+    if (trimmed.length > 0) {
+        biriktirici.mesajlar.push(trimmed);
     }
     if (biriktirici.timer) clearTimeout(biriktirici.timer);
-    biriktirici.timer = setTimeout(() => topluYanitVer(userId), 4000);
+    biriktirici.timer = setTimeout(() => topluYanitVer2(userId), NEBISETT);
 }
 
 async function topluYanitVer(userId) {
@@ -187,6 +192,57 @@ async function topluYanitVer(userId) {
         
     } catch (error) {
         console.error('Toplu yanıt verilirken hata:', error);
+        yazmayiDurdur();
+    }
+}
+
+
+async function topluYanitVer2(userId) {
+    const biriktirici = mesajBiriktirici.get(userId);
+    if (!biriktirici) return;
+
+    const hasContent = biriktirici.mesajlar.length > 0;
+    if (!hasContent) {
+        if (biriktirici.timer) clearTimeout(biriktirici.timer);
+        mesajBiriktirici.delete(userId);
+        return;
+    }
+
+    const originalMessage = biriktirici.originalMessage;
+    const tumMesajlar = biriktirici.mesajlar.join(' ');
+    if (!tumMesajlar.trim()) {
+        if (biriktirici.timer) clearTimeout(biriktirici.timer);
+        mesajBiriktirici.delete(userId);
+        return;
+    }
+
+    biriktirici.mesajlar = [];
+    if (biriktirici.timer) {
+        clearTimeout(biriktirici.timer);
+        biriktirici.timer = null;
+    }
+
+    try {
+        yazmayaBasla(originalMessage);
+        let history = sohbetGecmisi.get(originalMessage.channel.id) || [];
+        const currentPrompt = await createPrompt(tumMesajlar, originalMessage.author.username, originalMessage);
+        const aiResponse = await getAIResponse(history, currentPrompt);
+
+        history.push({ role: 'user', parts: [{ text: tumMesajlar }] });
+        history.push({ role: 'model', parts: [{ text: aiResponse }] });
+        if (history.length > MAX_GECMIS_MESAJ * 2) { history = history.slice(2); }
+        sohbetGecmisi.set(originalMessage.channel.id, history);
+
+        let responseText = aiResponse;
+        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+        if (wordCount > MAX_KELIME) {
+            responseText = aiResponse.split(' ').slice(0, MAX_KELIME).join(' ') + '...';
+        }
+        await originalMessage.channel.send(responseText);
+    } catch (error) {
+        console.error('Toplu yant verilirken hata:', error);
+    } finally {
+        mesajBiriktirici.delete(userId);
         yazmayiDurdur();
     }
 }
@@ -285,23 +341,26 @@ async function handleMessage(message) {
 
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
-    const isReplyToBot = message.reference
-        && (await message.channel.messages.fetch(message.reference.messageId))
-            .author.id === client.user.id;
+    let isReplyToBot = false;
+    if (message.reference) {
+        try {
+            const refMsg = await message.channel.messages.fetch(message.reference.messageId);
+            isReplyToBot = refMsg?.author?.id === client.user.id;
+        } catch (_) {
+            isReplyToBot = false;
+        }
+    }
 
     if (!isMentioned && !isReplyToBot && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
         return;
     }
-    
-    // Mention modunda mesaj biriktirme sistemi
-    if (isMentioned && !requiredReply) {
+    if (isMentioned || isReplyToBot) {
         const userMessageContent = message.content.replace(botMention, '').trim();
         await mesajBiriktir(message, userMessageContent);
         return;
     }
-    
-    // Eğer kullanıcı biriktirme modundaysa, mention olmasa bile mesajı biriktir
-    if (mesajBiriktirici.has(message.author.id) && !requiredReply) {
+
+    if (mesajBiriktirici.has(message.author.id)) {
         const userMessageContent = message.content;
         await mesajBiriktir(message, userMessageContent);
         return;

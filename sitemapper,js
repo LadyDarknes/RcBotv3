@@ -1,9 +1,0 @@
-import Sitemapper from 'sitemapper';
-
-const sitemapper = new Sitemapper();
-sitemapper.timeout = 5000;
-
-sitemapper
-  .fetch('https://realitycheats.com/sitemap-1.xml')
-  .then(({ url, sites }) => console.log(`url:${url}`, 'sites:', sites))
-  .catch((error) => console.log(error));
