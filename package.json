@@ -11,6 +11,7 @@
     "fs": "^0.0.1-security",
     "path": "^0.12.7",
     "simple-git": "^3.28.0",
+    "sitemapper": "^4.0.2",
     "tesseract.js": "^6.0.1"
   },
   "name": "selfbot-frame---v1.0.1",
