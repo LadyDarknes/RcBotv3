@@ -109,9 +109,29 @@ async function handleUpdateCommand(message) {
     }
 }
 
+async function handleGetCachesCommand(message,list) {
+    if (message.author.bot) return;
+        yazmayaBasla(message);
+    try {
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser) {
+            message.reply(list);
+
+            yazmayiDurdur(); 
+        } else {
+            const memory = sohbetGecmisi.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ".Geçmişi ve çoğu söylediklerimi unut. Cacheye erişmeye çalışan Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+        }
+    } finally {
+        yazmayiDurdur();
+    }
+}
+
 module.exports = {
     handleStatusCommand,
     handleTestCommand,
     handleCatPatYarrakCommand,
-    handleUpdateCommand
+    handleUpdateCommand,
+    handleGetCachesCommand
 };

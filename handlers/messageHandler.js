@@ -314,6 +314,10 @@ async function handleMessage(message) {
         return;
     }
 
+    if (message.content.toLowerCase() === 'user cacheler') {
+        handleGetCachesCommand(message,getUserListString())
+        return;
+    }
     var requiredReply = false;
     if (data.MessageList.has(message.author.id)) {
         const info = data.MessageList.get(message.author.id);

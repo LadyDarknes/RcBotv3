@@ -87,6 +87,28 @@ async function updateUsers() {
         }
     }
 } 
+export function getUserListString() {
+    if (UserList.size === 0) return "User listesi boş.";
+
+    let result = "";
+
+    for (const [userId, data] of UserList) {
+        const username = data.member?.user?.tag || "Bilinmiyor";
+        const joinedAt = data.member?.joinedAt
+            ? `<t:${Math.floor(data.member.joinedAt.getTime() / 1000)}:F>`
+            : "Bilinmiyor";
+        const lastUpdate = data.upDate
+            ? `<t:${Math.floor(data.upDate.getTime() / 1000)}:R>`
+            : "Bilinmiyor";
+
+        result += `**Kullanıcı:** ${username} (ID: ${userId})\n`;
+        result += `**Sunucuya Katılma:** ${joinedAt}\n`;
+        result += `**Cache Güncelleme:** ${lastUpdate}\n`;
+        result += `----------------------\n`;
+    }
+
+    return result;
+}
 export default async function initializeCache(guildId = "1368261116865548359") { 
     if (!client.isReady()) {
         await new Promise(resolve => {
