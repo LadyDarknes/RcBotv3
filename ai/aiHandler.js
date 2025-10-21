@@ -43,8 +43,6 @@ async function createPrompt(userMessage, username, messageRAW) {
     const chatHistory = messages.map(msg =>
         `Yazan Kişi:"${msg.author.id == client.user.id ? `Yazan Kişi Sensin.` : msg.author.username}" Mesajı: "${msg.content.length > 100 ? msg.content.substring(0, 100) : msg.content}"`).join('\n');
 
-    // Kişiye özel prompt
-    const lowered = userMessage.toLowerCase();
     const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
     const isOsderda = username.toLowerCase() === 'osderda' || username.toLowerCase() === 'Osderda';
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';

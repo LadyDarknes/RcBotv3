@@ -46,7 +46,11 @@ async function updateGuild() {
         .map(role => `${role.name} (${role.id})`)
         .join(', ') || 'Yok';
 
-    const emojis = targetGuild.emojis.cache.map(am => {
+    // Randomize emojis to prevent AI loop
+    const emojiArray = Array.from(targetGuild.emojis.cache.values());
+    const shuffledEmojis = emojiArray.sort(() => Math.random() - 0.5);
+    
+    const emojis = shuffledEmojis.map(am => {
         const typ = am.animated ? "Nitro gerekiyor." : "Nitro Gerektirmiyor. Kesinlikle kullan.";
         return `,${am.toString()} (${typ})`;
     }).join(', ');
