@@ -1,4 +1,4 @@
-import { UserList } from './data'; /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
+const  { UserList } = require('./data'); /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
 const { client } = require('../config/config');
 class Guild {
     constructor(channels, totalMembers, onlineMembers, GuildRoles, emojis, giconURL, guildCreatedAt) {
