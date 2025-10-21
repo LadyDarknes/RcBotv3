@@ -2,12 +2,7 @@ const { client, HEDEF_KANAL_ID, sohbetGecmisi, MAX_KELIME, MAX_GECMIS_MESAJ, mod
 const { yazmayaBasla, yazmayiDurdur, bekle } = require('../utils/helpers');
 const { createPrompt, getAIResponse } = require('../ai/aiHandler');
 const { handleAttachments } = require('./mediaHandler');
-const {
-    handleStatusCommand,
-    handleTestCommand,
-    handleCatPatYarrakCommand,
-    handleUpdateCommand
-} = require('../commands/commandHandlers');
+const commandHandlers = require('../commands/commandHandlers');
 const data = require("../data/data")
 
 // Türkçe bilmeyen orospu çocukları için
@@ -295,27 +290,27 @@ async function handleMessage(message) {
     if (message.author.id === client.user.id || message.author.bot) return;
 
     if (message.content.toLowerCase() === '!status') {
-        await handleStatusCommand(message);
+        await commandHandlers.handleStatusCommand(message);
         return;
     }
 
     if (message.content.toLowerCase() === '!test') {
-        await handleTestCommand(message);
+        await commandHandlers.handleTestCommand(message);
         return;
     }
 
     if (message.content.toLowerCase() === 'çat pat yarrak') {
-        await handleCatPatYarrakCommand(message);
+        await commandHandlers.handleCatPatYarrakCommand(message);
         return;
     }
 
     if (message.content.toLowerCase() === '!update') {
-        await handleUpdateCommand(message);
+        await commandHandlers.handleUpdateCommand(message);
         return;
     }
 
     if (message.content.toLowerCase() === 'user cacheler') {
-        handleGetCachesCommand(message,getUserListString())
+        await commandHandlers.handleGetCachesCommand(message,getUserListString())
         return;
     }
     var requiredReply = false;
