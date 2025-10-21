@@ -1,5 +1,3 @@
-
-import { channelLink } from "discord.js";
 import { c_Guild, targetGuild } from "../data/cache";
 const data = require("../data/data")
 const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
