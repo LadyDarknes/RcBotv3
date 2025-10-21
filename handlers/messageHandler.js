@@ -4,6 +4,7 @@ const { createPrompt, getAIResponse } = require('../ai/aiHandler');
 const { handleAttachments } = require('./mediaHandler');
 const commandHandlers = require('../commands/commandHandlers');
 const data = require("../data/data")
+const cache = require("../data/cache")
 
 // Türkçe bilmeyen orospu çocukları için
 const hataliSoruEkleri = [
@@ -310,7 +311,7 @@ async function handleMessage(message) {
     }
 
     if (message.content.toLowerCase() === 'user cacheler') {
-        await commandHandlers.handleGetCachesCommand(message,getUserListString())
+        await commandHandlers.handleGetCachesCommand(message,cache.getUserListString())
         return;
     }
     var requiredReply = false;
