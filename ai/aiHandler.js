@@ -1,23 +1,22 @@
 const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
-const { c_Guild, targetGuild } = require("../data/cache");
+const { c_Guild, targetGuild,setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
-    const guild = messageRAW.guild;
-    targetGuild = guild;
-
+    const guild = messageRAW.guild; 
+    setTargetGuild(guild);
     const user = messageRAW.author;
 
     //cacheGuild
-    const channels = c_Guild.channel;
-    const totalMembers = c_Guild.totalMembers;
-    const onlineMembers = c_Guild.onlineMembers;
-    const GuildRoles = c_Guild.guildRoles;
-    const emojis = c_Guild.emojis;
-    const giconURL = c_Guild.giconURL;
-    const guildCreatedAt = c_Guild.guildCreatedAt;
-    const guildName = guild.name;
+    const channels = c_Guild.value?.channels;
+    const totalMembers = c_Guild.value?.totalMembers;
+    const onlineMembers = c_Guild.value?.onlineMembers;
+    const GuildRoles = c_Guild.value?.guildRoles;
+    const emojis = c_Guild.value?.emojis;
+    const giconURL = c_Guild.value?.giconURL;
+    const guildCreatedAt = c_Guild.value?.guildCreatedAt;
+    const guildName = guild.value?.name;
 
     //userLive
     const userId = user.id;
@@ -81,7 +80,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Güncel Site Sorunları: ${güncelhata}
     Toplam Sunucuda ki üyeler:${totalMembers},
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
-    Aktif üye oranı[max/online]: ${c_Guild.getOnlineMembersRate()},
+    Aktif üye oranı[max/online]: ${c_Guild.value?.getOnlineMembersRate()},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
     Toplam Sunucuda ki ifadeler(emojiler): ${emojis}, 
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},

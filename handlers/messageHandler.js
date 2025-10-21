@@ -449,7 +449,7 @@ async function handleMessage(message) {
                 const ltncy = Date.now() - message.createdTimestamp;
                 const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi${Math.round(client.ws.ping)}ms`;
                 const nwPrompt = await createPrompt(userMessageContent
-                    + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin.`, message.author.username, message);
+                    + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin. ${data.UserList.has(message.author.id) ? 'Komutu kullanan kişi bilgilerin önbellekte.' : 'Komutu kullanan kişinin bilgileri önbellekte değil. Yavaş.'}`, message.author.username, message);
 
                 const endCommandAi = await getAIResponse(history, nwPrompt);
                 await sendedMsg.edit(endCommandAi);

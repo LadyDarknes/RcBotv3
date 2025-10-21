@@ -16,8 +16,13 @@ class Guild {
     }
 }
 export var targetGuild = null;
-export let c_Guild = null
-
+export const c_Guild = { value: null }  
+export function setTargetGuild(guild) {
+    targetGuild = guild;
+} 
+export function getTargetGuild() {
+    return targetGuild;
+}
 async function updateGuild() {
     if (!targetGuild)
         return;
@@ -49,8 +54,7 @@ async function updateGuild() {
     const giconURL = targetGuild.iconURL({ size: 256 });
     const gts = Math.floor(targetGuild.createdTimestamp / 1000);
     const guildCreatedAt = `<t:${gts}:F>`;
-    c_Guild = null//clean
-    c_Guild = new Guild(
+    c_Guild.value = new Guild(
         channels,
         totalMembers,
         onlineMembers,
