@@ -1,52 +1,51 @@
+
+import { channelLink } from "discord.js";
+import { c_Guild, targetGuild } from "../data/cache";
+const data = require("../data/data")
 const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
     const guild = messageRAW.guild;
+    targetGuild = guild;
+
     const user = messageRAW.author;
-    const member = await messageRAW.guild.members.fetch(user.id);
 
-    const channels = guild.channels.cache.map(
-        (channel) => `Kanal İsmi: ${channel.name} (kanal Tipi:${channel.type}) - Kanal İd: ${channel.id}`
-    ).join('\n');
-    
-    await guild.members.fetch();
-
-    const totalMembers = guild.memberCount;
-    const onlineMembers = guild.members.cache.filter(
-        memeeee =>
-            !memeeee.user.bot &&
-            memeeee.presence &&
-            ['online', 'idle', 'dnd'].includes(memeeee.presence.status)
-    ).size;
-    
-    const GuildRoles = guild.roles.cache
-        .filter(role => role.name !== '@everyone')
-        .map(role => `${role.name} (${role.id})`)
-        .join(', ') || 'Yok';
-    
-    const emojis = guild.emojis.cache.map(am => {
-        const typ = am.animated ? "Nitro gerekiyor." : "Nitro Gerektirmiyor.";
-        return `,${am.toString()} (${typ})`;
-    }).join(', ');
-    
-    const stickers = (await guild.stickers.fetch()).map(s => `${s.name}`).join(', ') || 'unknown';
-    const giconURL = guild.iconURL({ size: 256 });
-    const gts = Math.floor(guild.createdTimestamp / 1000);
-    const guildCreatedAt = `<t:${gts}:F>`;
+    //cacheGuild
+    const channels = c_Guild.channel;
+    const totalMembers = c_Guild.totalMembers;
+    const onlineMembers = c_Guild.onlineMembers;
+    const GuildRoles = c_Guild.guildRoles;
+    const emojis = c_Guild.emojis;
+    const giconURL = c_Guild.giconURL;
+    const guildCreatedAt = c_Guild.guildCreatedAt;
     const guildName = guild.name;
 
+    //userLive
     const userId = user.id;
-    const avatarURL = user.displayAvatarURL({ dynamic: true, size: 256 });
+    let avatarURL;
+    let UserRoles;
+    if (!data.UserList.has(userId)) {
+        const member = await messageRAW.guild.members.fetch(user.id);
+        avatarURL = user.displayAvatarURL({ dynamic: true, size: 256 });
+        UserRoles = member.roles.cache
+            .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
+            .join(', ') || 'Rolü Yok';
 
-    const UserRoles = member.roles.cache
-        .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
-        .join(', ') || 'Rolü Yok';
+        data.UserList.set(userId, {member, upDate: new Date() })
+    } else {
+        const u_Cache = data.UserList.get(userId);
+        avatarURL = u_Cache.member.displayAvatarURL({ dynamic: true, size: 256 });
+        UserRoles = u_Cache.member.roles.cache
+            .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
+            .join(', ') || 'Rolü Yok';
+    }
 
+    //MessageLive
     const messages = await messageRAW.channel.messages.fetch({ limit: 35 });
     const chatHistory = messages.map(msg =>
         `Yazan Kişi:"${msg.author.id == client.user.id ? `Yazan Kişi Sensin.` : msg.author.username}" Mesajı: "${msg.content.length > 100 ? msg.content.substring(0, 100) : msg.content}"`).join('\n');
-    
+
     // Kişiye özel prompt
     const lowered = userMessage.toLowerCase();
     const isSwansizz = username.toLowerCase() === 'swansizz' || username.toLowerCase() === 'lotus';
@@ -54,7 +53,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
     const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";
-    
+
     let prompt = `Mesajı "İsmi: ${username}" gönderdi ve ismini hafızana kaydet ve her kişiye göre özel hafıza tut.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). Kısaca Allahın'ım)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
     Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
     Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
@@ -84,9 +83,9 @@ async function createPrompt(userMessage, username, messageRAW) {
     Güncel Site Sorunları: ${güncelhata}
     Toplam Sunucuda ki üyeler:${totalMembers},
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
+    Aktif üye oranı[max/online]: ${c_Guild.getOnlineMembersRate()},
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
-    Toplam Sunucuda ki ifadeler(emojiler): ${emojis},
-    Toplam Sunucuda ki stickers'lar(çıkartmalar): ${stickers},
+    Toplam Sunucuda ki ifadeler(emojiler): ${emojis}, 
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
@@ -118,7 +117,7 @@ async function createPrompt(userMessage, username, messageRAW) {
 // AI Response fonksiyonu
 async function getAIResponse(history, currentPrompt) {
     const GeminiAi = modelName;
-    const CMBconts = [...history, { role: 'user' ,parts: [{ text: currentPrompt }] }];
+    const CMBconts = [...history, { role: 'user', parts: [{ text: currentPrompt }] }];
     let lastError = null;
 
     const ApiErrTekrar = (error) => {
@@ -128,7 +127,7 @@ async function getAIResponse(history, currentPrompt) {
         if (error.response?.status === 503 || msg.includes("service unavailable")) return "Service Unavailable";
         return null;
     };
-    
+
     for (const [i, key] of API_KEYS.entries()) {
         if (!key) {
             console.warn(`[BOO] API_KEY[${i}] boş veya undefined, atlanıyor.`);

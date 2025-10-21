@@ -1,0 +1,101 @@
+import { UserList } from './data'; /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
+const { client } = require('../config/config');
+class Guild {
+    constructor(channels, totalMembers, onlineMembers, GuildRoles, emojis, giconURL, guildCreatedAt) {
+        this.channels = channels;
+        this.totalMembers = totalMembers;
+        this.onlineMembers = onlineMembers;
+        this.GuildRoles = GuildRoles;
+        this.emojis = emojis;
+        this.giconURL = giconURL;
+        this.guildCreatedAt = guildCreatedAt;
+    }
+
+    getOnlineMembersRate() {
+        return ((this.onlineMembers / this.totalMembers) * 100).toFixed(1) + '%';
+    }
+}
+export var targetGuild = null;
+export let c_Guild = null
+
+async function updateGuild() {
+    if (!targetGuild)
+        return;
+
+    const channels = targetGuild.channels.cache.map(
+        (channel) => `Kanal İsmi: ${channel.name} (kanal Tipi:${channel.type}) - Kanal İd: ${channel.id}`
+    ).join('\n');
+
+    await targetGuild.members.fetch();
+
+    const totalMembers = targetGuild.memberCount;
+    const onlineMembers = targetGuild.members.cache.filter(
+        memeeee =>
+            !memeeee.user.bot &&
+            memeeee.presence &&
+            ['online', 'idle', 'dnd'].includes(memeeee.presence.status)
+    ).size;
+
+    const GuildRoles = targetGuild.roles.cache
+        .filter(role => role.name !== '@everyone')
+        .map(role => `${role.name} (${role.id})`)
+        .join(', ') || 'Yok';
+
+    const emojis = targetGuild.emojis.cache.map(am => {
+        const typ = am.animated ? "Nitro gerekiyor." : "Nitro Gerektirmiyor. Kesinlikle kullan.";
+        return `,${am.toString()} (${typ})`;
+    }).join(', ');
+
+    const giconURL = targetGuild.iconURL({ size: 256 });
+    const gts = Math.floor(targetGuild.createdTimestamp / 1000);
+    const guildCreatedAt = `<t:${gts}:F>`;
+    c_Guild = null//clean
+    c_Guild = new Guild(
+        channels,
+        totalMembers,
+        onlineMembers,
+        GuildRoles,
+        emojis,
+        giconURL,
+        guildCreatedAt
+    );
+}
+async function updateUsers() {
+    if(!targetGuild)
+        return;
+    
+    const now = new Date();
+    for (const [userId, data] of UserList) {
+        if (data.upDate && (now - data.upDate) < (2 * 60 * 1000))
+            continue;
+
+        try {
+            setTimeout(async () => {//spam bypass 
+                const member = await targetGuild.members.fetch(userId);
+
+                UserList.set(userId, {
+                    member,
+                    upDate: new Date()
+                });
+            }, 500);
+        } catch (x) {
+            console.info(`Kullanıcı ${userId} güncellenemedi çünkü yarramın başında:`, x);
+        }
+    }
+}
+export default async function initializeCache(guildId = "1368261116865548359") {
+    if (!targetGuild)
+        targetGuild = await client.guilds.fetch(guildId).catch(() => null);
+
+    await updateGuild();
+    setInterval(async () => {
+        await updateGuild();
+        await updateUsers();
+    }, (2 * 60 * 1000));//2dak
+
+
+    //CleanupCache
+    setInterval(() => {
+        UserList.clear();
+    }, (1 * 24 * 60 * 60 * 1000));//1gün
+}
