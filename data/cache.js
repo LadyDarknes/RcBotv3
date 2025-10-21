@@ -5,7 +5,7 @@ class Guild {
         this.channels = channels;
         this.totalMembers = totalMembers;
         this.onlineMembers = onlineMembers;
-        this.guildRoless = guildRoles;
+        this.guildRoles = guildRoles;
         this.emojis = emojis;
         this.giconURL = giconURL;
         this.guildCreatedAt = guildCreatedAt;
@@ -41,7 +41,7 @@ async function updateGuild() {
             ['online', 'idle', 'dnd'].includes(memeeee.presence.status)
     ).size;
 
-    const GuildRolesuildRolesuildRoles = targetGuild.roles.cache
+    const guildRoles = targetGuild.roles.cache
         .filter(role => role.name !== '@everyone')
         .map(role => `${role.name} (${role.id})`)
         .join(', ') || 'Yok';
