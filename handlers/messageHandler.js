@@ -352,8 +352,8 @@ async function handleMessage(message) {
     }
 
     // Kolektör TTL temizliği: uzun süre aktivite yoksa düşür
-    const existingCollector = mesajBiriktirici.get(message.author.id);
-    if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > BIRIKTIRMA_TTL_MS) {
+    const existingCollector = mesajBiriktirici.get(message.author.id); 
+    if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > (5 * 60 * 1000)) { 
         if (existingCollector.timer) clearTimeout(existingCollector.timer);
         mesajBiriktirici.delete(message.author.id);
     }
