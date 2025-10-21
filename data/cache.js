@@ -1,5 +1,5 @@
-const  { UserList } = require('./data'); /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
-const { client } = require('../config/config');
+import { UserList } from './data.js'; /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
+import { client } from '../config/config.js' ;
 class Guild {
     constructor(channels, totalMembers, onlineMembers, GuildRoles, emojis, giconURL, guildCreatedAt) {
         this.channels = channels;
@@ -82,8 +82,14 @@ async function updateUsers() {
             console.info(`Kullanıcı ${userId} güncellenemedi çünkü yarramın başında:`, x);
         }
     }
-}
-export default async function initializeCache(guildId = "1368261116865548359") {
+} 
+export default async function initializeCache(guildId = "1368261116865548359") { 
+    if (!client.isReady()) {
+        await new Promise(resolve => {
+            client.once('ready', resolve);
+        });
+    }
+    
     if (!targetGuild)
         targetGuild = await client.guilds.fetch(guildId).catch(() => null);
 
