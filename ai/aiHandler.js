@@ -1,7 +1,7 @@
 const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
-const { writeFile}  = require('fs');
+const { writeFile}  = require('fs').promises;
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
