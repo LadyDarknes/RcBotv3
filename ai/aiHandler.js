@@ -1,7 +1,7 @@
 const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
-const fs = require('node:fs');
+const { writeFile}  = require('fs');
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
@@ -138,13 +138,33 @@ async function getAIResponse(history, currentPrompt) {
                 console.log(`[BOT] API_KEY[${i}] başarılı!`);
                 return text;
             }
-            fs.writeFile('/Logs/aiHandlerFormat.txt', text, err => {
-                if (err) {
-                    console.error(err);
-                } else {
-                    // file written successfully
+            const error = {
+                timestamp: new Date().toISOString(),
+                error: "Yanıt beklenen formatta değil",
+                fullResponse: r,
+                apiKeyIndex: i,
+                responseStructure: {
+                    hasResponse: !!r?.response,
+                    hasCandidates: !!r?.response?.candidates,
+                    candidatesLength: r?.response?.candidates?.length || 0,
+                    hasContent: !!r?.response?.candidates?.[0]?.content,
+                    hasParts: !!r?.response?.candidates?.[0]?.content?.parts,
+                    partsLength: r?.response?.candidates?.[0]?.content?.parts?.length || 0,
+                    hasText: !!r?.response?.candidates?.[0]?.content?.parts?.[0]?.text
                 }
-            });
+            };
+
+            try {
+                await writeFile(
+                    `error_${Date.now()}.json`,
+                    JSON.stringify(error, null, 2),
+                    'utf8'
+                );
+                console.log('LoggedE3rror');
+            } catch (x) {
+                console.error('ErrWrite:', x);
+            }
+
             throw new Error("Yanıt beklenen formatta değil.");
         } catch (e) {
             lastError = e;
