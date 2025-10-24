@@ -1,11 +1,11 @@
 import { UserList } from './data.js'; /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
 import { client } from '../config/config.js' ;
 class Guild {
-    constructor(channels, totalMembers, onlineMembers, GuildRoles, emojis, giconURL, guildCreatedAt) {
+    constructor(channels, totalMembers, onlineMembers, guildRoles, emojis, giconURL, guildCreatedAt) {
         this.channels = channels;
         this.totalMembers = totalMembers;
         this.onlineMembers = onlineMembers;
-        this.GuildRoles = GuildRoles;
+        this.guildRoles = guildRoles;
         this.emojis = emojis;
         this.giconURL = giconURL;
         this.guildCreatedAt = guildCreatedAt;
@@ -41,12 +41,16 @@ async function updateGuild() {
             ['online', 'idle', 'dnd'].includes(memeeee.presence.status)
     ).size;
 
-    const GuildRoles = targetGuild.roles.cache
+    const guildRoles = targetGuild.roles.cache
         .filter(role => role.name !== '@everyone')
         .map(role => `${role.name} (${role.id})`)
         .join(', ') || 'Yok';
 
-    const emojis = targetGuild.emojis.cache.map(am => {
+    // Randomize emojis to prevent AI loop
+    const emojiArray = Array.from(targetGuild.emojis.cache.values());
+    const shuffledEmojis = emojiArray.sort(() => Math.random() - 0.5);
+    
+    const emojis = shuffledEmojis.map(am => {
         const typ = am.animated ? "Nitro gerekiyor." : "Nitro Gerektirmiyor. Kesinlikle kullan.";
         return `,${am.toString()} (${typ})`;
     }).join(', ');
@@ -58,7 +62,7 @@ async function updateGuild() {
         channels,
         totalMembers,
         onlineMembers,
-        GuildRoles,
+        guildRoles,
         emojis,
         giconURL,
         guildCreatedAt
