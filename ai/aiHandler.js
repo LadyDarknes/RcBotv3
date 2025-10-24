@@ -1,10 +1,10 @@
 const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
-const { c_Guild, targetGuild,setTargetGuild } = require("../data/cache");
+const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
-    const guild = messageRAW.guild; 
+    const guild = messageRAW.guild;
     setTargetGuild(guild);
     const user = messageRAW.author;
 
@@ -29,7 +29,7 @@ async function createPrompt(userMessage, username, messageRAW) {
             .map(role => `Rol İsmi:${role.name} (ID:${role.id})`)
             .join(', ') || 'Rolü Yok';
 
-        data.UserList.set(userId, {member, upDate: new Date() })
+        data.UserList.set(userId, { member, upDate: new Date() })
     } else {
         const u_Cache = data.UserList.get(userId);
         avatarURL = u_Cache.member.displayAvatarURL({ dynamic: true, size: 256 });
@@ -139,6 +139,13 @@ async function getAIResponse(history, currentPrompt) {
                 console.log(`[BOT] API_KEY[${i}] başarılı!`);
                 return text;
             }
+            fs.writeFile('/Logs/aiHandlerFormat.txt', text, err => {
+                if (err) {
+                    console.error(err);
+                } else {
+                    // file written successfully
+                }
+            });
             throw new Error("Yanıt beklenen formatta değil.");
         } catch (e) {
             lastError = e;
