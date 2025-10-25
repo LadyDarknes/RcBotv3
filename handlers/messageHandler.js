@@ -288,213 +288,207 @@ async function handleDMCommand(message, userMessageContent) {
 
 
 async function handleMessage(message) {
-    setTimeout(() => {
-        yazmayaBasla(message);
-    }, 700);
-    try {
-        if (message.author.id === client.user.id || message.author.bot) return;
+    if (message.author.id === client.user.id || message.author.bot) return;
 
-        if (message.content.toLowerCase() === '!status') {
-            await commandHandlers.handleStatusCommand(message);
-            return;
-        }
+    if (message.content.toLowerCase() === '!status') {
+        await commandHandlers.handleStatusCommand(message);
+        return;
+    }
 
-        if (message.content.toLowerCase() === '!test') {
-            await commandHandlers.handleTestCommand(message);
-            return;
-        }
+    if (message.content.toLowerCase() === '!test') {
+        await commandHandlers.handleTestCommand(message);
+        return;
+    }
 
-        if (message.content.toLowerCase() === 'çat pat yarrak') {
-            await commandHandlers.handleCatPatYarrakCommand(message);
-            return;
-        }
+    if (message.content.toLowerCase() === 'çat pat yarrak') {
+        await commandHandlers.handleCatPatYarrakCommand(message);
+        return;
+    }
 
-        if (message.content.toLowerCase() === '!update') {
-            await commandHandlers.handleUpdateCommand(message);
-            return;
-        }
+    if (message.content.toLowerCase() === '!update') {
+        await commandHandlers.handleUpdateCommand(message);
+        return;
+    }
 
-        if (message.content.toLowerCase() === 'user cacheler') {
-            await commandHandlers.handleGetCachesCommand(message, cache.getUserListString())
-            return;
-        }
-        const botMention = new RegExp(`<@!?${client.user.id}>`);
-        const userMessageContent = message.content.replace(botMention, '').trim();
-        var requiredReply = false;
-        if (data.MessageList.has(message.author.id)) {
-            const info = data.MessageList.get(message.author.id);
-            if (info && message.channel.id === info.channel) {
-                const now = Date.now();
-                const elapsed = now - info.time;
-                const limit = 2 * 60 * 1000;
-                if (/teşekkür|sağ ol|eyvallah|görüş|okeydir|tamamdır|eyv|anlaşıldı|bye|okey|iyi geceler|bb|sg|bay|eyw|thank/.test(message.content.toLowerCase())
-                    || (elapsed > limit)) {//brain
-                    data.MessageList.delete(message.author.id);
-                } else {
-                    info.time = now;
-                    data.MessageList.set(message.author.id, info);
-                }
-
-                requiredReply = true;
-            }
-        }
-
-        // Attachments işleme
-        if (message.attachments.size > 0) {
-            const handled = await handleAttachments(message);
-            if (handled) return;
-        }
-
-        const isMentioned = message.content.match(botMention);
-        let isReplyToBot = false;
-        if (message.reference) {
-            try {
-                const refMsg = await message.channel.messages.fetch(message.reference.messageId);
-                isReplyToBot = refMsg?.author?.id === client.user.id;
-            } catch (_) {
-                isReplyToBot = false;
-            }
-        }
-
-        // Kolektör TTL temizliği: uzun süre aktivite yoksa düşür
-        const existingCollector = mesajBiriktirici.get(message.author.id);
-        if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > (5 * 60 * 1000)) {
-            if (existingCollector.timer) clearTimeout(existingCollector.timer);
-            mesajBiriktirici.delete(message.author.id);
-        }
-
-        if (!isMentioned && !isReplyToBot && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
-            return;
-        }
-
-        if (isMentioned || isReplyToBot) {
-            const userMessageContent = message.content.replace(botMention, '').trim();
-            await mesajBiriktir(message, userMessageContent);
-            if (!userMessageContent) {
-                const randomReply = [
-                    "?",
-                    "yarram bak tekrar yaz",
-                    "söyle recep",
-                    "tekrar et",
-                    "şırdan mı istedin?",
-                    "ne?",
-                    "meme.",
-                    "kalktı",
-                    "bir şey mi yazdın?",
-                    "rusyadan yeni geldim ne vardı",
-                    "satır 338. yardım edemezsin",
-                    "sadece birazcık la",
-                    "maymuna anlatır gibi anlat bakalım",
-                ]
-                setTimeout(() => {
-                    message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
-                }, 1500);
-            }
-            return;
-        }
-
-        if (mesajBiriktirici.has(message.author.id)) {
-            const userMessageContent = message.content;
-            await mesajBiriktir(message, userMessageContent);
-            return;
-        }
-
-        const hataliEki = hataliSoruEkleri.find(eki =>//yarram find kullansana
-            userMessageContent.toLowerCase().includes(eki) && //doğru diyosun amcik
-            !userMessageContent.toLowerCase().includes(" " + eki)
-        );
-
-        const soruEkiHatasıVar = !!hataliEki; // true/false
-        if (soruEkiHatasıVar) {
-            message.reply(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`);
-            return;
-        }
-
-
-        if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
-            message.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
-            data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
-            return;
-        }
-
-
-        if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
-            await handleDMCommand(message, userMessageContent);
-            return;
-        }
-
-        if (!requiredReply) {
-            data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
-        }
-
-        let history = sohbetGecmisi.get(message.channel.id) || [];
-
-
-        try {
-            const DTsec = await bekle();
-            if (DTsec) {
-                await message.reply("1 sn su iççem...");
-                const kalansure = MIN_DELAY - (Date.now() - globalState.sonIstek);
-                if (kalansure > 0) {
-                    await new Promise(resolve => setTimeout(resolve, kalansure));
-                }
-            }
-
-            const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
-            const aiResponse = await getAIResponse(history, currentPrompt);
-
-            history.push({ role: 'user', parts: [{ text: userMessageContent }] });
-            history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
-            if (history.length > MAX_GECMIS_MESAJ * 2) {
-                history = history.slice(2);
-            }
-            sohbetGecmisi.set(message.channel.id, history);
-
-            let responseText = aiResponse;
-            const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
-
-            if (wordCount > MAX_KELIME) {
-                responseText = aiResponse.split(' ').slice(0, MAX_KELIME).join(' ') + '...';
-            }
-
-            if (userMessageContent.toLowerCase().includes('aktif model') || userMessageContent.toLowerCase().includes('modelini söyle')) {
-                try {
-                    await message.channel.send(`Aktif model: ${modelName}`);
-                } catch (err) {
-                    await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
-                }
+    if (message.content.toLowerCase() === 'user cacheler') {
+        await commandHandlers.handleGetCachesCommand(message, cache.getUserListString())
+        return;
+    }
+    var requiredReply = false;
+    if (data.MessageList.has(message.author.id)) {
+        const info = data.MessageList.get(message.author.id);
+        if (info && message.channel.id === info.channel) {
+            const now = Date.now();
+            const elapsed = now - info.time;
+            const limit = 2 * 60 * 1000;
+            if (/teşekkür|sağ ol|eyvallah|görüş|okeydir|tamamdır|eyv|anlaşıldı|bye|okey|iyi geceler|bb|by|sg|bay|eyw|thank/.test(message.content.toLowerCase())
+                || (elapsed > limit)) {//brain
+                data.MessageList.delete(message.author.id);
             } else {
-                const sendedMsg = await message.reply(responseText);
-                if (/ping|gecikme|ölç|latency|süre|delay/i.test(message.content)) {
-                    const ltncy = Date.now() - message.createdTimestamp;
-                    const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi${Math.round(client.ws.ping)}ms`;
-                    const nwPrompt = await createPrompt(userMessageContent
-                        + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin. ${data.UserList.has(message.author.id) ? 'Komutu kullanan kişi bilgilerin önbellekte.' : 'Komutu kullanan kişinin bilgileri önbellekte değil. Yavaş.'}`, message.author.username, message);
-
-                    const endCommandAi = await getAIResponse(history, nwPrompt);
-                    await sendedMsg.edit(endCommandAi);
-                }
-            }
-        } catch (error) {
-            let retryDelay = null;
-
-            if (error?.errorDetails) {
-                const retryInfo = error.errorDetails.find(detail => detail['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
-                if (retryInfo?.retryDelay) {
-                    retryDelay = retryInfo.retryDelay;
-                }
+                info.time = now;
+                data.MessageList.set(message.author.id, info);
             }
 
-            if (error.status == 429)
-                await message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
-            else
-                await message.channel.send('amcık tespit edildi.');
-
-            console.error('Mesaj işlenirken hata oluştu:', error);
+            requiredReply = true;
         }
     }
-    finally {
+
+    // Attachments işleme
+    if (message.attachments.size > 0) {
+        const handled = await handleAttachments(message);
+        if (handled) return;
+    }
+
+    const botMention = new RegExp(`<@!?${client.user.id}>`);
+    const isMentioned = message.content.match(botMention);
+    const userMessageContent = message.content.replace(botMention, '').trim();
+    let isReplyToBot = false;
+    if (message.reference) {
+        try {
+            const refMsg = await message.channel.messages.fetch(message.reference.messageId);
+            isReplyToBot = refMsg?.author?.id === client.user.id;
+        } catch (_) {
+            isReplyToBot = false;
+        }
+    }
+
+    // Kolektör TTL temizliği: uzun süre aktivite yoksa düşür
+    const existingCollector = mesajBiriktirici.get(message.author.id);
+    if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > (5 * 60 * 1000)) {
+        if (existingCollector.timer) clearTimeout(existingCollector.timer);
+        mesajBiriktirici.delete(message.author.id);
+    }
+
+    if (!isMentioned && !isReplyToBot && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
+        return;
+    }
+    if (isMentioned || isReplyToBot) {
+        await mesajBiriktir(message, userMessageContent);
+        if (!userMessageContent) {
+            const randomReply = [
+                "?",
+                "yarram bak tekrar yaz",
+                "söyle recep",
+                "tekrar et",
+                "şırdan mı istedin?",
+                "ne?",
+                "meme.",
+                "kalktı",
+                "bir şey mi yazdın?",
+                "rusyadan yeni geldim ne vardı",
+                "satır 338. yardım edemezsin",
+                "sadece birazcık la",
+                "maymuna anlatır gibi anlat bakalım",
+            ]
+            message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
+        }
+        return;
+    }
+
+    if (mesajBiriktirici.has(message.author.id)) {
+        const userMessageContent = message.content;
+        await mesajBiriktir(message, userMessageContent);
+        return;
+    }
+
+    yazmayaBasla(message);
+    const hataliEki = hataliSoruEkleri.find(eki =>//yarram find kullansana
+        userMessageContent.toLowerCase().includes(eki) && //doğru diyosun amcik
+        !userMessageContent.toLowerCase().includes(" " + eki)
+    );
+
+    const soruEkiHatasıVar = !!hataliEki; // true/false
+    if (soruEkiHatasıVar) {
+        message.channel.send(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`);
+        yazmayiDurdur();
+        return;
+    }
+
+
+    if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
+        message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
+        data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
+        yazmayiDurdur();
+        return;
+    }
+
+
+    if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
+        await handleDMCommand(message, userMessageContent);
+        return;
+    }
+
+    if (!requiredReply) {
+        data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
+    }
+
+    let history = sohbetGecmisi.get(message.channel.id) || [];
+
+
+    try {
+        const DTsec = await bekle();
+        if (DTsec) {
+            await message.reply("1 sn su iççem...");
+            const kalansure = MIN_DELAY - (Date.now() - globalState.sonIstek);
+            if (kalansure > 0) {
+                await new Promise(resolve => setTimeout(resolve, kalansure));
+            }
+        }
+
+        const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
+        const aiResponse = await getAIResponse(history, currentPrompt);
+
+        history.push({ role: 'user', parts: [{ text: userMessageContent }] });
+        history.push({ role: 'model', parts: [{ text: aiResponse }] });
+
+        if (history.length > MAX_GECMIS_MESAJ * 2) {
+            history = history.slice(2);
+        }
+        sohbetGecmisi.set(message.channel.id, history);
+
+        let responseText = aiResponse;
+        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+
+        if (wordCount > MAX_KELIME) {
+            responseText = aiResponse.split(' ').slice(0, MAX_KELIME).join(' ') + '...';
+        }
+
+        if (userMessageContent.toLowerCase().includes('aktif model') || userMessageContent.toLowerCase().includes('modelini söyle')) {
+            try {
+                await message.channel.send(`Aktif model: ${modelName}`);
+            } catch (err) {
+                await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
+            }
+            yazmayiDurdur();
+        } else {
+            const sendedMsg = await message.reply(responseText);
+            if (/ping|gecikme|ölç|latency|süre|delay/i.test(message.content)) {
+                const ltncy = Date.now() - message.createdTimestamp;
+                const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi${Math.round(client.ws.ping)}ms`;
+                const nwPrompt = await createPrompt(userMessageContent
+                    + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin. ${data.UserList.has(message.author.id) ? 'Komutu kullanan kişi bilgilerin önbellekte.' : 'Komutu kullanan kişinin bilgileri önbellekte değil. Yavaş.'}`, message.author.username, message);
+
+                const endCommandAi = await getAIResponse(history, nwPrompt);
+                await sendedMsg.edit(endCommandAi);
+            }
+            yazmayiDurdur();
+        }
+    } catch (error) {
+        let retryDelay = null;
+
+        if (error?.errorDetails) {
+            const retryInfo = error.errorDetails.find(detail => detail['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
+            if (retryInfo?.retryDelay) {
+                retryDelay = retryInfo.retryDelay;
+            }
+        }
+
+        if (error.status == 429)
+            await message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
+        else
+            await message.channel.send('amcık tespit edildi.');
+
+        console.error('Mesaj işlenirken hata oluştu:', error);
         yazmayiDurdur();
     }
 }
