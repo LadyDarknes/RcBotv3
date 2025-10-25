@@ -291,7 +291,7 @@ async function handleMessage(message) {
     setTimeout(() => {
         yazmayaBasla(message);
     }, 700);
-    try { 
+    try {
         if (message.author.id === client.user.id || message.author.bot) return;
 
         if (message.content.toLowerCase() === '!status') {
@@ -318,6 +318,7 @@ async function handleMessage(message) {
             await commandHandlers.handleGetCachesCommand(message, cache.getUserListString())
             return;
         }
+        const userMessageContent = message.content.replace(botMention, '').trim();
         var requiredReply = false;
         if (data.MessageList.has(message.author.id)) {
             const info = data.MessageList.get(message.author.id);
@@ -363,56 +364,40 @@ async function handleMessage(message) {
         }
 
         if (!isMentioned && !isReplyToBot && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
-            const randomReply =[
-                "?",
-                "yarram bak tekrar yaz",
-                "söyle recep",
-                "tekrar et",
-                "şırdan mı istedin?",
-                "ne?",
-                "meme.",
-                "kalktı",
-                "bir şey mi yazdın?",
-                "rusyadan yeni geldim ne vardı",
-                "satır 338. yardım edemezsin",
-                "sadece birazcık la",
-                "maymuna anlatır gibi anlat bakalım",
-            ]
-            setTimeout(() => {
-                message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
-            }, 1500);
             return;
         }
+
         if (isMentioned || isReplyToBot) {
             const userMessageContent = message.content.replace(botMention, '').trim();
-            await mesajBiriktir(message, userMessageContent); 
-                   const randomReply =[
-                "?",
-                "yarram bak tekrar yaz",
-                "söyle recep",
-                "tekrar et",
-                "şırdan mı istedin?",
-                "ne?",
-                "meme.",
-                "kalktı",
-                "bir şey mi yazdın?",
-                "rusyadan yeni geldim ne vardı",
-                "satır 338. yardım edemezsin",
-                "sadece birazcık la",
-                "maymuna anlatır gibi anlat bakalım",
-            ]
-            setTimeout(() => {
-                message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
-            }, 1500);
+            await mesajBiriktir(message, userMessageContent);
+            if (!userMessageContent) {
+                const randomReply = [
+                    "?",
+                    "yarram bak tekrar yaz",
+                    "söyle recep",
+                    "tekrar et",
+                    "şırdan mı istedin?",
+                    "ne?",
+                    "meme.",
+                    "kalktı",
+                    "bir şey mi yazdın?",
+                    "rusyadan yeni geldim ne vardı",
+                    "satır 338. yardım edemezsin",
+                    "sadece birazcık la",
+                    "maymuna anlatır gibi anlat bakalım",
+                ]
+                setTimeout(() => {
+                    message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
+                }, 1500);
+            }
             return;
         }
 
         if (mesajBiriktirici.has(message.author.id)) {
             const userMessageContent = message.content;
-            await mesajBiriktir(message, userMessageContent); 
+            await mesajBiriktir(message, userMessageContent);
             return;
         }
-        const userMessageContent = message.content.replace(botMention, '').trim();
 
         const hataliEki = hataliSoruEkleri.find(eki =>//yarram find kullansana
             userMessageContent.toLowerCase().includes(eki) && //doğru diyosun amcik
@@ -421,14 +406,14 @@ async function handleMessage(message) {
 
         const soruEkiHatasıVar = !!hataliEki; // true/false
         if (soruEkiHatasıVar) {
-            message.reply(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`); 
+            message.reply(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`);
             return;
         }
 
 
         if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
             message.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
-            data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id }); 
+            data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
             return;
         }
 
@@ -478,7 +463,7 @@ async function handleMessage(message) {
                     await message.channel.send(`Aktif model: ${modelName}`);
                 } catch (err) {
                     await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
-                } 
+                }
             } else {
                 const sendedMsg = await message.reply(responseText);
                 if (/ping|gecikme|ölç|latency|süre|delay/i.test(message.content)) {
@@ -489,7 +474,7 @@ async function handleMessage(message) {
 
                     const endCommandAi = await getAIResponse(history, nwPrompt);
                     await sendedMsg.edit(endCommandAi);
-                } 
+                }
             }
         } catch (error) {
             let retryDelay = null;
@@ -510,7 +495,7 @@ async function handleMessage(message) {
         }
     }
     finally {
-            yazmayiDurdur();
+        yazmayiDurdur();
     }
 }
 
