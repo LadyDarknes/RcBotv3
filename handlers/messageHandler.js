@@ -377,7 +377,7 @@ async function handleMessage(message) {
                 "maymuna anlatır gibi anlat bakalım",
             ]
             setTimeout(() => {
-                message.channel.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
+                message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
             }, 2000);
             return;
         }
@@ -401,13 +401,13 @@ async function handleMessage(message) {
 
         const soruEkiHatasıVar = !!hataliEki; // true/false
         if (soruEkiHatasıVar) {
-            message.channel.reply(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`); 
+            message.reply(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`); 
             return;
         }
 
 
         if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
-            message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
+            message.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
             data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id }); 
             return;
         }
