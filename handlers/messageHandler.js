@@ -318,6 +318,7 @@ async function handleMessage(message) {
             await commandHandlers.handleGetCachesCommand(message, cache.getUserListString())
             return;
         }
+        const botMention = new RegExp(`<@!?${client.user.id}>`);
         const userMessageContent = message.content.replace(botMention, '').trim();
         var requiredReply = false;
         if (data.MessageList.has(message.author.id)) {
@@ -344,7 +345,6 @@ async function handleMessage(message) {
             if (handled) return;
         }
 
-        const botMention = new RegExp(`<@!?${client.user.id}>`);
         const isMentioned = message.content.match(botMention);
         let isReplyToBot = false;
         if (message.reference) {
