@@ -288,7 +288,9 @@ async function handleDMCommand(message, userMessageContent) {
 
 
 async function handleMessage(message) {
+    setTimeout(() => {
         yazmayaBasla(message);
+    }, 700);
     try { 
         if (message.author.id === client.user.id || message.author.bot) return;
 
@@ -378,12 +380,30 @@ async function handleMessage(message) {
             ]
             setTimeout(() => {
                 message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
-            }, 2000);
+            }, 1500);
             return;
         }
         if (isMentioned || isReplyToBot) {
             const userMessageContent = message.content.replace(botMention, '').trim();
             await mesajBiriktir(message, userMessageContent); 
+                   const randomReply =[
+                "?",
+                "yarram bak tekrar yaz",
+                "söyle recep",
+                "tekrar et",
+                "şırdan mı istedin?",
+                "ne?",
+                "meme.",
+                "kalktı",
+                "bir şey mi yazdın?",
+                "rusyadan yeni geldim ne vardı",
+                "satır 338. yardım edemezsin",
+                "sadece birazcık la",
+                "maymuna anlatır gibi anlat bakalım",
+            ]
+            setTimeout(() => {
+                message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
+            }, 1500);
             return;
         }
 
