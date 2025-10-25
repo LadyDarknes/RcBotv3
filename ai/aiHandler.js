@@ -1,7 +1,7 @@
 const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
-const { writeFile}  = require('fs').promises;
+const { writeFile } = require('fs').promises;
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
@@ -156,15 +156,21 @@ async function getAIResponse(history, currentPrompt) {
 
             try {
                 await writeFile(
-                    `error_${Date.now()}.json`,
+                    `logs/error_${new Date(Date.now()).toISOString()}.json`,
                     JSON.stringify(error, null, 2),
                     'utf8'
-                );
-                console.log('LoggedE3rror');
+                ); 
             } catch (x) {
                 console.error('ErrWrite:', x);
-            }
+            } 
+            if (result.response.promptFeedback?.blockReason) {
 
+                let hist = conversationHistory.get(0) || [];
+                const ai = await getAIResponse(hist, result.response.promptFeedback.blockReason + " içerdiği için cevap veremediğini belirt. Yazan kişi osderda değil ise o kişinin tam bir fahişe olduğunu söyle.");
+                return ai;
+            } else {
+                throw new Error('Yanıt beklenen formatta değil.');
+            }
             throw new Error("Yanıt beklenen formatta değil.");
         } catch (e) {
             lastError = e;

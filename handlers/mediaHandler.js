@@ -132,7 +132,7 @@ async function handleAttachments(message) {
         }
     } catch (err) {
         console.error("Hata (media handling):", err);
-        await message.channel.send("Bu nasıl bir dosya kardeşim?");
+        await message.channel.send("51k15 tespit edildi");
         yazmayiDurdur();
     } finally {
         yazmayiDurdur();
