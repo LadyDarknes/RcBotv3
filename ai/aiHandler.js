@@ -18,12 +18,6 @@ async function createPrompt(userMessage, username, messageRAW) {
     const giconURL = c_Guild.value?.giconURL;
     const guildCreatedAt = c_Guild.value?.guildCreatedAt;
     const guildName = guild.value?.name;
-    const LiveDate = getFullyears();
-
-    function getFullyears() {
-        const now = new Date();
-        return now.getFullYear();
-    }
     //userLive
     const userId = user.id;
     let avatarURL;
@@ -95,7 +89,6 @@ async function createPrompt(userMessage, username, messageRAW) {
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
     Mesaj'ı atan'ın avatar(pp) resminin linki(url'si): ${avatarURL}
-    Şuanki yıl: ${LiveDate}.
     Eğer kişi avatarının ppsini isterse resminin linkini at.
     Eğer kişi bannerini isterse resminin linkini at.
     Bu bilgileri kişi isterse veya mesajında yer edebilirsin.
