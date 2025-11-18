@@ -10,6 +10,7 @@ async function handleAttachments(message) {
     const attachments = Array.from(message.attachments.values());
     const imagesArray = [];
     
+    let isDone = false;
     try {
         for (const attachment of attachments) {
             const fileUrl = attachment.url;
@@ -21,7 +22,6 @@ async function handleAttachments(message) {
 
             const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
             const buffer = Buffer.from(response.data, 'binary');
-
             let base64Image = null;
             let mimeType = attachment.contentType || "image/png";
 
@@ -93,11 +93,9 @@ async function handleAttachments(message) {
             for (const [index, key] of API_KEYS.entries()) {
                 const genAI = new GoogleGenerativeAI(key);
                 const model = genAI.getGenerativeModel({ model: modelName });
-                
                 try {
                     const result = await model.generateContent({ contents: CMBconts });
                     const aiResponse = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    
                     if (aiResponse) {
                         let history = sohbetGecmisi.get(message.channel.id) || [];
                         history.push({ 
@@ -109,15 +107,13 @@ async function handleAttachments(message) {
                             }] 
                         });
                         history.push({ role: 'model', parts: [{ text: aiResponse }] });
-
                         if (history.length > MAX_GECMIS_MESAJ * 2) {
                             history = history.slice(2);
                         }
-                        
                         sohbetGecmisi.set(message.channel.id, history);
                         await message.reply(aiResponse);
-                        yazmayiDurdur();
-                        return true;
+                        isDone = true;
+                        break;
                     }
                 } catch (error) {
                     lastError = error;
@@ -127,17 +123,19 @@ async function handleAttachments(message) {
                     throw error;
                 }
             }
-
-            throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
+            if (!isDone) {
+                await message.channel.send("51k15 tespit edildi");
+            }
+            yazmayiDurdur();
+            return isDone;
         }
     } catch (err) {
         console.error("Hata (media handling):", err);
-        await message.channel.send("51k15 tespit edildi");
-        yazmayiDurdur();
-    } finally {
-        yazmayiDurdur();
+        if (!isDone) {
+            await message.channel.send("51k15 tespit edildi");
+            yazmayiDurdur();
+        }
     }
-    
     return false;
 }
 

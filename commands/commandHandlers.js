@@ -1,4 +1,4 @@
-const { client, sohbetGecmisi, git, simpleGit } = require('../config/config');
+const { client, sohbetGecmisi, git, simpleGit, modelName } = require('../config/config');
 const { yazmayaBasla, yazmayiDurdur } = require('../utils/helpers');
 const { getAIResponse, createPrompt } = require('../ai/aiHandler');
 const allowedUsers = ['osderda', 'swansizz'];
@@ -37,7 +37,7 @@ async function handleTestCommand(message) {
     try {
         const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
         if (isPermUser) {
-            await message.reply("Test tamamlandı.");
+            await message.reply(modelName);
         } else {
             const memory = sohbetGecmisi.get(message.channel.id) || [];
             await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)

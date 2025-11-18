@@ -1,3 +1,0 @@
-- Hilelerin anlık statusunu görme
-- Sitedeki user issue olmayan sorunları listeleme
-- Gemini ai ve GPT api yi aynı anda kullanma.
