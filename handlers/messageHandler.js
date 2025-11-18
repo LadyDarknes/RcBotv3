@@ -296,7 +296,7 @@ async function handleMessage(message) {
     }
 
     if (message.content.toLowerCase() === '!test') {
-        await commandHandlers.handleTestCommand(message);
+        message.channel.send(modelName);
         return;
     }
 
