@@ -1,6 +1,0 @@
-# Local Netlify folder
-.netlify
-node_modules/
-eng.traineddata
-package-lock.json
-package.json
