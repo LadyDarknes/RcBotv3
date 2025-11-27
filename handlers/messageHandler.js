@@ -237,7 +237,7 @@ async function topluYanitVer2(userId) {
         }
         await originalMessage.channel.send(responseText);
     } catch (error) {
-        console.error('Toplu yant verilirken hata:', error);
+        console.log('Toplu yant verilirken hata:', error);
     } finally {
         yazmayiDurdur();
     }
@@ -360,26 +360,26 @@ async function handleMessage(message) {
     }
 
     try {
-        yazmayaBasla(message);
         const hataliEki = hataliSoruEkleri.find(eki =>
             userMessageContent.toLowerCase().includes(eki) &&
             !userMessageContent.toLowerCase().includes(" " + eki)
         );
         if (hataliEki) {
             await message.channel.send(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`);
-            yazmayiDurdur();
             return;
         }
     } catch (e) {
         console.error('existingCollector:', e);
-        try { yazmayiDurdur(); } catch (_) {}
+        try { yazmayiDurdur(); } catch (_) { }
     }
 
-    if (!isMentioned && !isReplyToBot && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
+    if (!isMentioned && !isReplyToBot && !requiredReply /*&& !mesajBiriktirici.has(message.author.id)*/) {
+        //  yazmayiDurdur();
         return;
     }
+    yazmayaBasla(message);
     if (isMentioned || isReplyToBot) {
-        await mesajBiriktir(message, userMessageContent);
+        // await mesajBiriktir(message, userMessageContent);
         if (!userMessageContent) {
             const randomReply = [
                 "?",
@@ -396,14 +396,18 @@ async function handleMessage(message) {
                 "sadece birazcık la",
                 "maymuna anlatır gibi anlat bakalım",
             ]
-            message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
+            setTimeout(() => {
+                message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
+            }, 1000);
+            yazmayiDurdur();
+            return;
         }
-        return;
     }
 
     if (mesajBiriktirici.has(message.author.id)) {
         const userMessageContent = message.content;
         await mesajBiriktir(message, userMessageContent);
+        yazmayiDurdur();
         return;
     }
 
@@ -418,6 +422,7 @@ async function handleMessage(message) {
 
     if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
         await handleDMCommand(message, userMessageContent);
+        yazmayiDurdur();
         return;
     }
 
@@ -469,7 +474,7 @@ async function handleMessage(message) {
                     const __PING_DEBUG = { userMessageContent, responseText, l, p, m, historyLen: history?.length, createdTimestamp: message.createdTimestamp, sendedMsgId: sendedMsg?.id };
                     console.log('__PING_DEBUG__', __PING_DEBUG);
                     if (process.env.NODE_ENV === 'development') debugger;
-                    const ai = await getAIResponse(history, await createPrompt(`${userMessageContent}\nPing ölçümü: [${m}]`, message.author.username, message));
+                    const ai = await getAIResponse(history, await createPrompt(`${userMessageContent}\nSenin(kendinin) Ping ölçümü: [${m}]`, message.author.username, message));
                     await sendedMsg.edit(ai);
                 } catch (err) { console.error('Ping edit hatası:', err); }
             }
