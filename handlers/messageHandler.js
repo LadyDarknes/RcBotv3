@@ -359,6 +359,22 @@ async function handleMessage(message) {
         mesajBiriktirici.delete(message.author.id);
     }
 
+    try {
+        yazmayaBasla(message);
+        const hataliEki = hataliSoruEkleri.find(eki =>
+            userMessageContent.toLowerCase().includes(eki) &&
+            !userMessageContent.toLowerCase().includes(" " + eki)
+        );
+        if (hataliEki) {
+            await message.channel.send(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`);
+            yazmayiDurdur();
+            return;
+        }
+    } catch (e) {
+        console.error('existingCollector:', e);
+        try { yazmayiDurdur(); } catch (_) {}
+    }
+
     if (!isMentioned && !isReplyToBot && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
         return;
     }
@@ -388,19 +404,6 @@ async function handleMessage(message) {
     if (mesajBiriktirici.has(message.author.id)) {
         const userMessageContent = message.content;
         await mesajBiriktir(message, userMessageContent);
-        return;
-    }
-
-    yazmayaBasla(message);
-    const hataliEki = hataliSoruEkleri.find(eki =>//yarram find kullansana
-        userMessageContent.toLowerCase().includes(eki) && //doğru diyosun amcik
-        !userMessageContent.toLowerCase().includes(" " + eki)
-    );
-
-    const soruEkiHatasıVar = !!hataliEki; // true/false
-    if (soruEkiHatasıVar) {
-        message.channel.send(`Soru eklerini ayrı yaz yarram, **${hataliEki}** ayrı yazılır öğretmen miyim!`);
-        yazmayiDurdur();
         return;
     }
 
@@ -454,23 +457,16 @@ async function handleMessage(message) {
         }
 
         if (userMessageContent.toLowerCase().includes('aktif model') || userMessageContent.toLowerCase().includes('modelini söyle')) {
-            try {
-                await message.channel.send(`Aktif model: ${modelName}`);
-            } catch (err) {
-                await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.');
-            }
+            try { await message.channel.send(`Aktif model: ${modelName}`); } catch (e) { await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.'); }
             yazmayiDurdur();
         } else {
             const sendedMsg = await message.reply(responseText);
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(userMessageContent)) {
                 try {
-                    const ltncy = Date.now() - message.createdTimestamp, apiPing = Math.round(client.ws.ping), ltncyMsg = `Net Gecikme: ${ltncy}ms, API Gecikmesi: ${apiPing}ms`;
-                    const pingPrompt = await createPrompt(userMessageContent + `\nPing ölçümü: [${ltncyMsg}]`, message.author.username, message);
-                    const pingResponse = await getAIResponse(history, pingPrompt);
-                    await sendedMsg.edit(pingResponse);
-                } catch (err) {
-                    console.error('Ping edit hatası:', err);
-                }
+                    const l = Date.now() - message.createdTimestamp, p = Math.round(client.ws.ping), m = `Net Gecikme: ${l}ms, API Gecikmesi: ${p}ms`;
+                    const ai = await getAIResponse(history, await createPrompt(`${userMessageContent}\nPing ölçümü: [${m}]`, message.author.username, message));
+                    await sendedMsg.edit(ai);
+                } catch (err) { console.error('Ping edit hatası:', err); }
             }
             yazmayiDurdur();
         }

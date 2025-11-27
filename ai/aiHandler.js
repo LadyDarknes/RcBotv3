@@ -17,7 +17,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const emojis = c_Guild.value?.emojis;
     const giconURL = c_Guild.value?.giconURL;
     const guildCreatedAt = c_Guild.value?.guildCreatedAt;
-    const guildName1 = guild?.name || c_Guild.value?.name || targetGuild?.name;
+    const guildName = guild?.name || c_Guild.value?.name || targetGuild?.name;
 
     //userLive
     const userId = user.id;
@@ -39,6 +39,7 @@ async function createPrompt(userMessage, username, messageRAW) {
             .join(', ') || 'Rolü Yok';
     }
 
+    
     //MessageLive
     const messages = await messageRAW.channel.messages.fetch({ limit: 35 });
     const chatHistory = messages.map(msg =>
@@ -84,7 +85,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Toplam Sunucuda ki yetki rolleri everyone hariç:${GuildRoles},
     Toplam Sunucuda ki ifadeler(emojiler): ${emojis}, 
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
-    Sunucu ismi: ${guildName1},
+    Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
     Mesajlarında sunucuda bulunan nitrosuz emojileri ve Discord'un varsayılan Unicode emojilerini kullanabilirsin. Emoji kullanırken her zaman **doğru Discord formatını** kullan: <:isim:id>.  Asla ID'siz veya hatalı (<:isim:>) emoji yazma. Nitro isteyen emojileri kullanma. Sadece sunucuda nitrosuz olan emojiler ve normal Unicode emojiler serbesttir. Emojileri uygun ve doğal yerlerde kullan, mesajları boğma. Her mesajında emoji kullanma 3 mesajdan birinde kullan yeter.
     Mesajı Atan Kullanıcı Verileri:

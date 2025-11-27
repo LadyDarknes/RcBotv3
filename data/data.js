@@ -1,2 +1,4 @@
-export var MessageList = new Map();
-export var UserList = new Map();
+module.exports = {
+	MessageList: new Map(),
+	UserList: new Map()
+};

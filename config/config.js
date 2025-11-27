@@ -27,7 +27,7 @@ const sohbetGecmisi = new Map();
 
 // Modeli hızlı değiştirmek için
 const modelName = "gemini-2.5-pro";
-const güncelhata = "";
+const güncelhata = "Arena breakout ve Marvel Rivals hilelerinde bazı kullanıcılar çalışmamasını raporlandı.";
 
 // Delay system
 const MIN_DELAY = 600;
