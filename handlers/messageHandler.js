@@ -463,11 +463,14 @@ async function handleMessage(message) {
             const sendedMsg = await message.reply(responseText);
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(userMessageContent)) {
                 try {
-                    const l = Date.now() - message.createdTimestamp, p = Math.round(client.ws.ping), m = `Net Gecikme: ${l}ms, API Gecikmesi: ${p}ms`;
+                    const l = Date.now() - message.createdTimestamp;
+                    const p = Math.round(client.ws.ping);
+                    const m = `Net Gecikme: ${l}ms, API Gecikmesi: ${p}ms`;
+                    const __PING_DEBUG = { userMessageContent, responseText, l, p, m, historyLen: history?.length, createdTimestamp: message.createdTimestamp, sendedMsgId: sendedMsg?.id };
+                    console.log('__PING_DEBUG__', __PING_DEBUG);
+                    if (process.env.NODE_ENV === 'development') debugger;
                     const ai = await getAIResponse(history, await createPrompt(`${userMessageContent}\nPing ölçümü: [${m}]`, message.author.username, message));
-                    message.channel.send(ai);
                     await sendedMsg.edit(ai);
-                    message.channel.send(ai);
                 } catch (err) { console.error('Ping edit hatası:', err); }
             }
             yazmayiDurdur();
