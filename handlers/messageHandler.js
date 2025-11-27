@@ -463,13 +463,9 @@ async function handleMessage(message) {
         } else {
             const sendedMsg = await message.reply(responseText);
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(message.content)) {
-                const ltncy = Date.now() - message.createdTimestamp;
-                const ltncyMsg = `Ping komutu. Yani discord da gecikme verilerin bunlar: Net Gecikme: ${ltncy}ms, API Gecikmesi${Math.round(client.ws.ping)}ms`;
-                const nwPrompt = await createPrompt(userMessageContent
-                    + `\nŞu anda senden komut istendi ve bu komut :[${ltncyMsg}] Buna göre yukarıda belirttiğim hususlarla cevap ver. Bu tamamen senin ping ve gecikme değerlerin. ${data.UserList.has(message.author.id) ? 'Komutu kullanan kişi bilgilerin önbellekte.' : 'Komutu kullanan kişinin bilgileri önbellekte değil. Yavaş.'}`, message.author.username, message);
-
-                const endCommandAi = await getAIResponse(history, nwPrompt);
-                await sendedMsg.edit(endCommandAi);
+                const ltncy = Date.now() - message.createdTimestamp, apiPing = Math.round(client.ws.ping), ltncyMsg = `Net Gecikme: ${ltncy}ms, API Gecikmesi: ${apiPing}ms`;
+                const endCommandAi = await getAIResponse(history, await createPrompt(userMessageContent + `\nPing komutu ölçümü: [${ltncyMsg}] Bunu temel alarak cevap ver. ${data.UserList.has(message.author.id) ? 'Kullanıcı cachede.' : 'Kullanıcı cachede değil.'}`, message.author.username, message));
+                await sendedMsg.edit(endCommandAi).catch(err => console.error('Edit hata:', err));
             }
             yazmayiDurdur();
         }
