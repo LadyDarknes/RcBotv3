@@ -85,7 +85,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Sunucu Oluşturulma(açma) Tarihi: ${guildCreatedAt},
     Sunucu ismi: ${guildName},
     Sunucu ikonu(resmi): ${giconURL},
-    Mesajlarında sunucuda bulunan nitrosuz emojileri ve Discord'un varsayılan Unicode emojilerini kullanabilirsin. Emoji kullanırken her zaman **doğru Discord formatını** kullan: <:isim:id>.  Asla ID'siz veya hatalı (<:isim:>) emoji yazma. Nitro isteyen emojileri kullanma. Sadece sunucuda nitrosuz olan emojiler ve normal Unicode emojiler serbesttir. Emojileri uygun ve doğal yerlerde kullan, mesajları boğma.
+    Mesajlarında sunucuda bulunan nitrosuz emojileri ve Discord'un varsayılan Unicode emojilerini kullanabilirsin. Emoji kullanırken her zaman **doğru Discord formatını** kullan: <:isim:id>.  Asla ID'siz veya hatalı (<:isim:>) emoji yazma. Nitro isteyen emojileri kullanma. Sadece sunucuda nitrosuz olan emojiler ve normal Unicode emojiler serbesttir. Emojileri uygun ve doğal yerlerde kullan, mesajları boğma. Her mesajında emoji kullanma 3 mesajdan birinde kullan yeter.
     Mesajı Atan Kullanıcı Verileri:
     Mesaj'ı atan ID'Sİ: ${userId},
     Mesaj'ı atan sahip olduğu rolleri: ${UserRoles},
