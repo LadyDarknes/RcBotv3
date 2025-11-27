@@ -1,7 +1,7 @@
 import { UserList } from './data.js'; /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
 import { client } from '../config/config.js' ;
 class Guild {
-    constructor(channels, totalMembers, onlineMembers, guildRoles, emojis, giconURL, guildCreatedAt) {
+    constructor(channels, totalMembers, onlineMembers, guildRoles, emojis, giconURL, guildCreatedAt, name) {
         this.channels = channels;
         this.totalMembers = totalMembers;
         this.onlineMembers = onlineMembers;
@@ -9,6 +9,7 @@ class Guild {
         this.emojis = emojis;
         this.giconURL = giconURL;
         this.guildCreatedAt = guildCreatedAt;
+        this.name = name;
     }
 
     getOnlineMembersRate() {
@@ -65,7 +66,8 @@ async function updateGuild() {
         guildRoles,
         emojis,
         giconURL,
-        guildCreatedAt
+        guildCreatedAt,
+        targetGuild.name
     );
 }
 async function updateUsers() {

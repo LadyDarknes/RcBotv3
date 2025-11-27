@@ -462,10 +462,15 @@ async function handleMessage(message) {
             yazmayiDurdur();
         } else {
             const sendedMsg = await message.reply(responseText);
-            if (/ping|gecikme|ölç|latency|süre|delay/i.test(message.content)) {
-                const ltncy = Date.now() - message.createdTimestamp, apiPing = Math.round(client.ws.ping), ltncyMsg = `Net Gecikme: ${ltncy}ms, API Gecikmesi: ${apiPing}ms`;
-                const endCommandAi = await getAIResponse(history, await createPrompt(userMessageContent + `\nPing komutu ölçümü: [${ltncyMsg}] Bunu temel alarak cevap ver. ${data.UserList.has(message.author.id) ? 'Kullanıcı cachede.' : 'Kullanıcı cachede değil.'}`, message.author.username, message));
-                await sendedMsg.edit(endCommandAi).catch(err => console.error('Edit hata:', err));
+            if (/ping|gecikme|ölç|latency|süre|delay/i.test(userMessageContent)) {
+                try {
+                    const ltncy = Date.now() - message.createdTimestamp, apiPing = Math.round(client.ws.ping), ltncyMsg = `Net Gecikme: ${ltncy}ms, API Gecikmesi: ${apiPing}ms`;
+                    const pingPrompt = await createPrompt(userMessageContent + `\nPing ölçümü: [${ltncyMsg}]`, message.author.username, message);
+                    const pingResponse = await getAIResponse(history, pingPrompt);
+                    await sendedMsg.edit(pingResponse);
+                } catch (err) {
+                    console.error('Ping edit hatası:', err);
+                }
             }
             yazmayiDurdur();
         }
