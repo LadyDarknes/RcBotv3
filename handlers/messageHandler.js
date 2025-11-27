@@ -374,7 +374,7 @@ async function handleMessage(message) {
     }
 
     if (!isMentioned && !isReplyToBot && !requiredReply /*&& !mesajBiriktirici.has(message.author.id)*/) {
-        //  yazmayiDurdur();
+         yazmayiDurdur();
         return;
     }
     yazmayaBasla(message);
@@ -406,9 +406,9 @@ async function handleMessage(message) {
 
     if (mesajBiriktirici.has(message.author.id)) {
         const userMessageContent = message.content;
-        await mesajBiriktir(message, userMessageContent);
-        yazmayiDurdur();
-        return;
+        // await mesajBiriktir(message, userMessageContent);
+        // yazmayiDurdur();
+        // return;
     }
 
 
