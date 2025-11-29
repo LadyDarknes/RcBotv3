@@ -21,7 +21,7 @@ function yazmayaBasla(messageRaw) {
         if (globalState.dusunuyor && globalState.yaziyorKanal) {
             globalState.yaziyorKanal.sendTyping();
         }
-    }, 3000);
+    }, 6000);
 }
 
 function yazmayiDurdur() {

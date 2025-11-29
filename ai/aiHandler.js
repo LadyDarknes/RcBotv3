@@ -1,7 +1,7 @@
 const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
-const data = require("../data/data")
-const { writeFile } = require('fs').promises;
+const data = require("../data/data") 
+const fs = require('fs');
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
@@ -39,7 +39,7 @@ async function createPrompt(userMessage, username, messageRAW) {
             .join(', ') || 'Rolü Yok';
     }
 
-    
+
     //MessageLive
     const messages = await messageRAW.channel.messages.fetch({ limit: 35 });
     const chatHistory = messages.map(msg =>
@@ -152,23 +152,29 @@ async function getAIResponse(history, currentPrompt) {
                     hasParts: !!r?.response?.candidates?.[0]?.content?.parts,
                     partsLength: r?.response?.candidates?.[0]?.content?.parts?.length || 0,
                     hasText: !!r?.response?.candidates?.[0]?.content?.parts?.[0]?.text
-                }
+                },
+                history,
+                CMBconts
             };
 
             try {
-                await writeFile(
-                    `logs/error_${new Date(Date.now()).toISOString()}.json`,
+                if (!fs.existsSync("logs")) {
+                    fs.mkdirSync("logs");
+                }
+                 const dnAME = new Date().toISOString().replace(/:/g, '-'); 
+                await fs.writeFileSync(
+                    `logs/error_${dnAME}.json`,
                     JSON.stringify(error, null, 2),
                     'utf8'
-                ); 
+                );
             } catch (x) {
-                console.error('ErrWrite:', x);
-            } 
-            if (result.response.promptFeedback?.blockReason) {
+                console.log('ErrWrite:', x);
+            }
+            if (r.response.promptFeedback?.blockReason) {
 
-                let hist = conversationHistory.get(0) || [];
-                const ai = await getAIResponse(hist, result.response.promptFeedback.blockReason + " içerdiği için cevap veremediğini belirt. Yazan kişi osderda değil ise o kişinin tam bir fahişe olduğunu söyle.");
-                return ai;
+                let hist =  [];
+                // const ai = await getAIResponse(hist, r.response.promptFeedback.blockReason + " içerdiği için cevap veremediğini belirt. Yazan kişi osderda değil ise o kişinin tam bir fahişe olduğunu söyle.");
+                return ":raised_hand:";
             } else {
                 throw new Error('Yanıt beklenen formatta değil.');
             }

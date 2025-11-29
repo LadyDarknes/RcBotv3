@@ -1,6 +1,7 @@
 .netlify
 node_modules/
 .vscode/
+logs/
 eng.traineddata
 package-lock.json
 package.json

@@ -374,13 +374,14 @@ async function handleMessage(message) {
     }
 
     if (!isMentioned && !isReplyToBot && !requiredReply /*&& !mesajBiriktirici.has(message.author.id)*/) {
-         yazmayiDurdur();
+        yazmayiDurdur();
         return;
     }
-    yazmayaBasla(message);
+        yazmayaBasla(message);
     if (isMentioned || isReplyToBot) {
         // await mesajBiriktir(message, userMessageContent);
         if (!userMessageContent) {
+            data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
             const randomReply = [
                 "?",
                 "yarram bak tekrar yaz",
@@ -390,16 +391,18 @@ async function handleMessage(message) {
                 "ne?",
                 "meme.",
                 "kalktı",
+                "pipilikoyun",
                 "bir şey mi yazdın?",
                 "rusyadan yeni geldim ne vardı",
-                "satır 338. yardım edemezsin",
+                "satır 338. de dildo resmi var",
                 "sadece birazcık la",
                 "maymuna anlatır gibi anlat bakalım",
             ]
-            setTimeout(() => {
-                message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
-            }, 1000);
-            yazmayiDurdur();
+            await setTimeout(async () => {
+                await message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
+                yazmayiDurdur();
+            }, 4000);
+                yazmayiDurdur();
             return;
         }
     }
@@ -412,12 +415,12 @@ async function handleMessage(message) {
     }
 
 
-    if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
-        message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
-        data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
-        yazmayiDurdur();
-        return;
-    }
+    // if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
+    //     message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
+    //     data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
+    //     yazmayiDurdur();
+    //     return;
+    // }
 
 
     if (userMessageContent.toLowerCase().includes('şuna selam çak') || userMessageContent.toLowerCase().includes('dm at')) {
@@ -436,7 +439,7 @@ async function handleMessage(message) {
     try {
         const DTsec = await bekle();
         if (DTsec) {
-            await message.reply("1 sn su iççem...");
+            // await message.reply("1 sn su iççem...");
             const kalansure = MIN_DELAY - (Date.now() - globalState.sonIstek);
             if (kalansure > 0) {
                 await new Promise(resolve => setTimeout(resolve, kalansure));
@@ -465,15 +468,20 @@ async function handleMessage(message) {
             try { await message.channel.send(`Aktif model: ${modelName}`); } catch (e) { await message.channel.send('Sohbet geçmişi gönderilemiyor. Lütfen daha sonra tekrar deneyin.'); }
             yazmayiDurdur();
         } else {
-            const sendedMsg = await message.reply(responseText);
+
+            let sendedMsg;
+            const rNum = Math.random();
+            if (rNum < 0.35) {//cocolastic
+             sendedMsg = await message.channel.send(responseText);
+            } else {
+             sendedMsg = await message.reply(responseText);
+            }
+
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(userMessageContent)) {
                 try {
                     const l = Date.now() - message.createdTimestamp;
                     const p = Math.round(client.ws.ping);
                     const m = `Net Gecikme: ${l}ms, API Gecikmesi: ${p}ms`;
-                    const __PING_DEBUG = { userMessageContent, responseText, l, p, m, historyLen: history?.length, createdTimestamp: message.createdTimestamp, sendedMsgId: sendedMsg?.id };
-                    console.log('__PING_DEBUG__', __PING_DEBUG);
-                    if (process.env.NODE_ENV === 'development') debugger;
                     const ai = await getAIResponse(history, await createPrompt(`${userMessageContent}\nSenin(kendinin) Ping ölçümü: [${m}]`, message.author.username, message));
                     await sendedMsg.edit(ai);
                 } catch (err) { console.error('Ping edit hatası:', err); }
@@ -490,12 +498,12 @@ async function handleMessage(message) {
             }
         }
 
-        if (error.status == 429)
-            await message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
-        else
-            await message.channel.send('amcık tespit edildi.');
+        // if (error.status == 429)
+        //     await message.reply(`Hey dostum sakin, kafamda yoğunluklar var, bi ${retryDelay} sonra gelsene.`)
+        // else
+        //     await message.channel.send('amcık tespit edildi.');
 
-        console.error('Mesaj işlenirken hata oluştu:', error);
+        // console.error('Mesaj işlenirken hata oluştu:', error);
         yazmayiDurdur();
     }
 }
