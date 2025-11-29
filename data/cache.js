@@ -1,5 +1,5 @@
-import { UserList } from './data.js'; /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
-import { client } from '../config/config.js' ;
+const { UserList } = require('./data.js'); /*** LiteSpeed'den 10x hızlı cachelendirme sistemi ***/
+const { client } = require('../config/config');
 class Guild {
     constructor(channels, totalMembers, onlineMembers, guildRoles, emojis, giconURL, guildCreatedAt, name) {
         this.channels = channels;
@@ -16,12 +16,12 @@ class Guild {
         return ((this.onlineMembers / this.totalMembers) * 100).toFixed(1) + '%';
     }
 }
-export var targetGuild = null;
-export const c_Guild = { value: null }  
-export function setTargetGuild(guild) {
+let targetGuild = null;
+const c_Guild = { value: null }  
+function setTargetGuild(guild) {
     targetGuild = guild;
 } 
-export function getTargetGuild() {
+function getTargetGuild() {
     return targetGuild;
 }
 async function updateGuild() {
@@ -93,7 +93,7 @@ async function updateUsers() {
         }
     }
 } 
-export function getUserListString() {
+function getUserListString() {
     if (UserList.size === 0) return "User listesi boş.";
 
     let result = "";
@@ -115,7 +115,7 @@ export function getUserListString() {
 
     return result;
 }
-export default async function initializeCache(guildId = "1368261116865548359") { 
+async function initializeCache(guildId = "1368261116865548359") { 
     if (!client.isReady()) {
         await new Promise(resolve => {
             client.once('ready', resolve);
@@ -137,3 +137,11 @@ export default async function initializeCache(guildId = "1368261116865548359") {
         UserList.clear();
     }, (1 * 24 * 60 * 60 * 1000));//1gün
 }
+module.exports = {
+    targetGuild,
+    c_Guild,
+    setTargetGuild,
+    getTargetGuild,
+    getUserListString,
+    initializeCache
+};

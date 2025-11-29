@@ -131,117 +131,82 @@ function tespitEtHata(message) {
 
     return null;
 }
-//byraya bakılacak
-const mesajBiriktirici = new Map(); // userId -> { mesajlar: [], timer: null, originalMessage: Message, startedAt: number, lastActivityAt: number }
-const NEBISETT = 4000;
-async function mesajBiriktir(message, userMessageContent) {
+
+
+const mesajBiriktirMap = new Map(); // userId -> { mesajlar, timer, originalMessage, lastActivityAt }
+
+function mesajBiriktir(message, content) {
     const userId = message.author.id;
-    if (!mesajBiriktirici.has(userId)) {
-        mesajBiriktirici.set(userId, {
-            mesajlar: [],
-            timer: null,
-            originalMessage: message,
-            startedAt: Date.now(),
-            lastActivityAt: Date.now()
-        });
+
+    if (!mesajBiriktirMap.has(userId)) {
+        mesajBiriktirMap.set(userId, { mesajlar: [], timer: null, originalMessage: message, lastActivityAt: Date.now() });
     }
-    const biriktirici = mesajBiriktirici.get(userId);
+
+    const biriktirici = mesajBiriktirMap.get(userId);
+    const trimmed = content.trim();
+    if (trimmed.length === 0) return;
+
+    biriktirici.mesajlar.push(trimmed);
     biriktirici.originalMessage = message;
     biriktirici.lastActivityAt = Date.now();
-    const trimmed = userMessageContent.trim();
-    if (trimmed.length > 0) {
-        biriktirici.mesajlar.push(trimmed);
-    }
-    if (biriktirici.timer) clearTimeout(biriktirici.timer);
-    biriktirici.timer = setTimeout(() => topluYanitVer2(userId), NEBISETT);
-}
-/* 
-async function topluYanitVer(userId) {
-    const biriktirici = mesajBiriktirici.get(userId);
-    if (!biriktirici || biriktirici.mesajlar.length === 0) return;
-    
-    const originalMessage = biriktirici.originalMessage;
-    const tumMesajlar = biriktirici.mesajlar.join(' ');
-    
-    if (!tumMesajlar.trim()) return;
-    
-    biriktirici.mesajlar = [];
-    if (biriktirici.timer) {
-        clearTimeout(biriktirici.timer);
-        biriktirici.timer = null;
-    }
-    try {
-        yazmayaBasla(originalMessage);
-        let history = sohbetGecmisi.get(originalMessage.channel.id) || [];
-        const currentPrompt = await createPrompt(tumMesajlar, originalMessage.author.username, originalMessage);
-        const aiResponse = await getAIResponse(history, currentPrompt);
-        
-        history.push({ role: 'user', parts: [{ text: tumMesajlar }] });
-        history.push({ role: 'model', parts: [{ text: aiResponse }] });
-        if (history.length > MAX_GECMIS_MESAJ * 2) {history = history.slice(2);}
-        sohbetGecmisi.set(originalMessage.channel.id, history);
-        let responseText = aiResponse;
-        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
-        if (wordCount > MAX_KELIME) {responseText = aiResponse.split(' ').slice(0, MAX_KELIME).join(' ') + '...';}
-        await originalMessage.channel.send(responseText);
-        yazmayiDurdur();
-        
-    } catch (error) {
-        console.error('Toplu yanıt verilirken hata:', error);
-        yazmayiDurdur();
-    }
-}
- */
 
-async function topluYanitVer2(userId) {
-    const biriktirici = mesajBiriktirici.get(userId);
+    if (!biriktirici.timer) {
+        biriktirici.timer = setTimeout(async () => {
+            await topluYanitVer(userId);
+        }, 3000);
+    }
+}
+
+async function topluYanitVer(userId) {
+    const biriktirici = mesajBiriktirMap.get(userId);
     if (!biriktirici) return;
 
-    const hasContent = biriktirici.mesajlar.length > 0;
-    //leak
-    if (!hasContent) {
-        if (biriktirici.timer) clearTimeout(biriktirici.timer);
-        mesajBiriktirici.delete(userId);
-        return;
-    }
-
-    const originalMessage = biriktirici.originalMessage;
-    const tumMesajlar = biriktirici.mesajlar.join(' ');
-    if (!tumMesajlar.trim()) {
-        if (biriktirici.timer) clearTimeout(biriktirici.timer);
-        mesajBiriktirici.delete(userId);
+    const tumMesajlar = biriktirici.mesajlar.join(' ').trim();
+    if (!tumMesajlar) {
+        mesajBiriktirMap.delete(userId);
         return;
     }
 
     biriktirici.mesajlar = [];
-    if (biriktirici.timer) {
-        clearTimeout(biriktirici.timer);
-        biriktirici.timer = null;
-    }
+    clearTimeout(biriktirici.timer);
+    biriktirici.timer = null;
 
     try {
-        yazmayaBasla(originalMessage);
-        let history = sohbetGecmisi.get(originalMessage.channel.id) || [];
-        const currentPrompt = await createPrompt(tumMesajlar, originalMessage.author.username, originalMessage);
+        yazmayaBasla(biriktirici.originalMessage);
+
+        let history = sohbetGecmisi.get(biriktirici.originalMessage.channel.id) || [];
+        const currentPrompt = await createPrompt(
+            tumMesajlar,
+            biriktirici.originalMessage.author.username,
+            biriktirici.originalMessage
+        );
         const aiResponse = await getAIResponse(history, currentPrompt);
 
         history.push({ role: 'user', parts: [{ text: tumMesajlar }] });
         history.push({ role: 'model', parts: [{ text: aiResponse }] });
-        if (history.length > MAX_GECMIS_MESAJ * 2) { history = history.slice(2); }
-        sohbetGecmisi.set(originalMessage.channel.id, history);
+        if (history.length > MAX_GECMIS_MESAJ * 2) {
+            history = history.slice(-MAX_GECMIS_MESAJ * 2);
+        }
+        sohbetGecmisi.set(biriktirici.originalMessage.channel.id, history);
 
         let responseText = aiResponse;
-        const wordCount = aiResponse.split(/\s+/).filter(word => word.length > 0).length;
+        const wordCount = aiResponse.split(/\s+/).filter(w => w.length > 0).length;
         if (wordCount > MAX_KELIME) {
             responseText = aiResponse.split(' ').slice(0, MAX_KELIME).join(' ') + '...';
         }
-        await originalMessage.channel.send(responseText);
-    } catch (error) {
-        console.log('Toplu yant verilirken hata:', error);
+
+        await biriktirici.originalMessage.channel.send(responseText);
+
+    } catch (err) {
+        console.log('Toplu yanıt hatası:', err);
     } finally {
         yazmayiDurdur();
+        mesajBiriktirMap.delete(userId);
     }
 }
+
+
+
 
 // DM fonksiyonu
 async function handleDMCommand(message, userMessageContent) {
@@ -278,7 +243,7 @@ async function handleDMCommand(message, userMessageContent) {
         await mention.send(`👋 ${sender} sana şunu dememi istedi:\n\n${dmContent}`);
         message.channel.send("DM yollandı.");
     } catch (err) {
-        console.error("DM atılırken hata:", err);
+        console.log("DM atılırken hata:", err);
         message.channel.send("DM gönderilemedi, muhtemelen kişinin DM'leri kapalı.");
     }
 
@@ -353,10 +318,10 @@ async function handleMessage(message) {
     }
 
     // Kolektör TTL temizliği: uzun süre aktivite yoksa düşür
-    const existingCollector = mesajBiriktirici.get(message.author.id);
+    const existingCollector = mesajBiriktirMap.get(message.author.id);
     if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > (5 * 60 * 1000)) {
         if (existingCollector.timer) clearTimeout(existingCollector.timer);
-        mesajBiriktirici.delete(message.author.id);
+        mesajBiriktirMap.delete(message.author.id);
     }
 
     try {
@@ -369,17 +334,16 @@ async function handleMessage(message) {
             return;
         }
     } catch (e) {
-        console.error('existingCollector:', e);
+        console.log('existingCollector:', e);
         try { yazmayiDurdur(); } catch (_) { }
     }
 
-    if (!isMentioned && !isReplyToBot && !requiredReply /*&& !mesajBiriktirici.has(message.author.id)*/) {
+    if (!isMentioned && !isReplyToBot && !requiredReply /*&& !mesajBiriktirMap.has(message.author.id)*/) {
         yazmayiDurdur();
         return;
     }
         yazmayaBasla(message);
     if (isMentioned || isReplyToBot) {
-        // await mesajBiriktir(message, userMessageContent);
         if (!userMessageContent) {
             data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
             const randomReply = [
@@ -405,9 +369,18 @@ async function handleMessage(message) {
                 yazmayiDurdur();
             return;
         }
+        // Eğer bot mentionlandı veya mesaja cevap ise ve içerik varsa, mesajları biriktir
+        try {
+            mesajBiriktir(message, userMessageContent);
+            // mesaj biriktirici zaman aşımı ile toplu yanıt verecek, burada daha fazla işlem yapma
+            return;
+        } catch (err) {
+            console.log(err);
+
+        }
     }
 
-    if (mesajBiriktirici.has(message.author.id)) {
+    if (mesajBiriktirMap.has(message.author.id)) {
         const userMessageContent = message.content;
         // await mesajBiriktir(message, userMessageContent);
         // yazmayiDurdur();
@@ -415,7 +388,7 @@ async function handleMessage(message) {
     }
 
 
-    // if (!userMessageContent && !requiredReply && !mesajBiriktirici.has(message.author.id)) {
+    // if (!userMessageContent && !requiredReply && !mesajBiriktirMap.has(message.author.id)) {
     //     message.channel.send("Öyle kuru kuru muhabbet olmaz, bir şeyler yaz!");
     //     data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
     //     yazmayiDurdur();
@@ -484,7 +457,7 @@ async function handleMessage(message) {
                     const m = `Net Gecikme: ${l}ms, API Gecikmesi: ${p}ms`;
                     const ai = await getAIResponse(history, await createPrompt(`${userMessageContent}\nSenin(kendinin) Ping ölçümü: [${m}]`, message.author.username, message));
                     await sendedMsg.edit(ai);
-                } catch (err) { console.error('Ping edit hatası:', err); }
+                } catch (err) { console.log('Ping edit hatası:', err); }
             }
             yazmayiDurdur();
         }
@@ -503,7 +476,7 @@ async function handleMessage(message) {
         // else
         //     await message.channel.send('amcık tespit edildi.');
 
-        // console.error('Mesaj işlenirken hata oluştu:', error);
+        // console.log('Mesaj işlenirken hata oluştu:', error);
         yazmayiDurdur();
     }
 }
