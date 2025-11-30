@@ -132,78 +132,60 @@ function tespitEtHata(message) {
     return null;
 }
 
+const BiriktirmeMap = new Map();
+const BIRIKTIRMA_SURESI = 3000;
 
-const mesajBiriktirMap = new Map(); // userId -> { mesajlar, timer, originalMessage, lastActivityAt }
+function BiriktirMesaj(message, content) {
+    const uid = message.author.id;
 
-function mesajBiriktir(message, content) {
-    const userId = message.author.id;
-
-    if (!mesajBiriktirMap.has(userId)) {
-        mesajBiriktirMap.set(userId, { mesajlar: [], timer: null, originalMessage: message, lastActivityAt: Date.now() });
+    if (!BiriktirmeMap.has(uid)) {
+        BiriktirmeMap.set(uid, {
+            buffer: [],
+            lastMessage: message,
+            timer: null
+        });
     }
 
-    const biriktirici = mesajBiriktirMap.get(userId);
-    const trimmed = content.trim();
-    if (trimmed.length === 0) return;
+    const data = BiriktirmeMap.get(uid);
+    const cleaned = content.trim();
+    if (!cleaned) return;
 
-    biriktirici.mesajlar.push(trimmed);
-    biriktirici.originalMessage = message;
-    biriktirici.lastActivityAt = Date.now();
+    data.buffer.push(cleaned);
+    data.lastMessage = message;
+    if (data.timer) clearTimeout(data.timer);
 
-    if (!biriktirici.timer) {
-        biriktirici.timer = setTimeout(async () => {
-            await topluYanitVer(userId);
-        }, 3000);
-    }
+    data.timer = setTimeout(() => TopluCevap(uid), BIRIKTIRMA_SURESI);
 }
 
-async function topluYanitVer(userId) {
-    const biriktirici = mesajBiriktirMap.get(userId);
-    if (!biriktirici) return;
+async function TopluCevap(uid) {
+    const data = BiriktirmeMap.get(uid);
+    if (!data) return;
 
-    const tumMesajlar = biriktirici.mesajlar.join(' ').trim();
-    if (!tumMesajlar) {
-        mesajBiriktirMap.delete(userId);
-        return;
-    }
+    clearTimeout(data.timer);
 
-    biriktirici.mesajlar = [];
-    clearTimeout(biriktirici.timer);
-    biriktirici.timer = null;
+    const fullText = data.buffer.join(" ");
+    BiriktirmeMap.delete(uid);
+
+    if (!fullText.trim()) return;
 
     try {
-        yazmayaBasla(biriktirici.originalMessage);
+        yazmayaBasla(data.lastMessage);
 
-        let history = sohbetGecmisi.get(biriktirici.originalMessage.channel.id) || [];
-        const currentPrompt = await createPrompt(
-            tumMesajlar,
-            biriktirici.originalMessage.author.username,
-            biriktirici.originalMessage
-        );
-        const aiResponse = await getAIResponse(history, currentPrompt);
-
-        history.push({ role: 'user', parts: [{ text: tumMesajlar }] });
-        history.push({ role: 'model', parts: [{ text: aiResponse }] });
-        if (history.length > MAX_GECMIS_MESAJ * 2) {
-            history = history.slice(-MAX_GECMIS_MESAJ * 2);
-        }
-        sohbetGecmisi.set(biriktirici.originalMessage.channel.id, history);
-
-        let responseText = aiResponse;
-        const wordCount = aiResponse.split(/\s+/).filter(w => w.length > 0).length;
-        if (wordCount > MAX_KELIME) {
-            responseText = aiResponse.split(' ').slice(0, MAX_KELIME).join(' ') + '...';
-        }
-
-        await biriktirici.originalMessage.channel.send(responseText);
-
-    } catch (err) {
-        console.log('Toplu yanıt hatası:', err);
+        let history = sohbetGecmisi.get(data.lastMessage.channel.id) || [];
+        const promt = await createPrompt(fullText, data.lastMessage.author.username, data.lastMessage);
+        const aiResponse = await getAIResponse(history, promt);
+        history.push({ role: "user", parts: [{ text: fullText }] });
+        history.push({ role: "model", parts: [{ text: aiResponse }] });
+        sohbetGecmisi.set(data.lastMessage.channel.id, history);
+        await data.lastMessage.reply(aiResponse);
+    } catch (e) {
+        console.log(e);
     } finally {
         yazmayiDurdur();
-        mesajBiriktirMap.delete(userId);
     }
 }
+
+
 
 
 
@@ -371,7 +353,10 @@ async function handleMessage(message) {
         }
         // Eğer bot mentionlandı veya mesaja cevap ise ve içerik varsa, mesajları biriktir
         try {
-            mesajBiriktir(message, userMessageContent);
+        if (isMentioned || isReplyToBot) {
+        biriktirMesaj(message, userMessageContent);
+        return;
+    }
             // mesaj biriktirici zaman aşımı ile toplu yanıt verecek, burada daha fazla işlem yapma
             return;
         } catch (err) {
