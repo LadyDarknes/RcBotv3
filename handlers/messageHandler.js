@@ -299,12 +299,12 @@ async function handleMessage(message) {
         }
     }
 
-    // Kolektör TTL temizliği: uzun süre aktivite yoksa düşür
-    const existingCollector = mesajBiriktirMap.get(message.author.id);
-    if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > (5 * 60 * 1000)) {
-        if (existingCollector.timer) clearTimeout(existingCollector.timer);
-        mesajBiriktirMap.delete(message.author.id);
-    }
+    // Kolektör TTL temizliği: uzun süre aktivite yoksa düşür 
+    // const existingCollector = mesajBiriktirMap.get(message.author.id);
+    // if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > (5 * 60 * 1000)) {
+    //     if (existingCollector.timer) clearTimeout(existingCollector.timer);
+    //     mesajBiriktirMap.delete(message.author.id);
+    // }??? ReferenceError: mesajBiriktirMap is not defined
 
     try {
         const hataliEki = hataliSoruEkleri.find(eki =>
