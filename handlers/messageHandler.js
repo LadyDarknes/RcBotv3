@@ -324,7 +324,7 @@ async function handleMessage(message) {
         yazmayiDurdur();
         return;
     }
-        yazmayaBasla(message);
+    yazmayaBasla(message);
     if (isMentioned || isReplyToBot) {
         if (!userMessageContent) {
             data.MessageList.set(message.author.id, { time: Date.now(), channel: message.channel.id });
@@ -348,17 +348,17 @@ async function handleMessage(message) {
                 await message.reply(randomReply[Math.floor(Math.random() * randomReply.length)]);
                 yazmayiDurdur();
             }, 4000);
-                yazmayiDurdur();
+            yazmayiDurdur();
             return;
         }
         // Eğer bot mentionlandı veya mesaja cevap ise ve içerik varsa, mesajları biriktir
         try {
-        if (isMentioned || isReplyToBot) {
-        // biriktirMesaj(message, userMessageContent);? nceError: biriktirMesaj is not defined
-        // return;
-    }
+            if (isMentioned || isReplyToBot) {
+                // biriktirMesaj(message, userMessageContent);? nceError: biriktirMesaj is not defined
+                // return;?????????
+            }
             // mesaj biriktirici zaman aşımı ile toplu yanıt verecek, burada daha fazla işlem yapma
-            return;
+            // return;?????????????
         } catch (err) {
             console.log(err);
 
@@ -430,9 +430,9 @@ async function handleMessage(message) {
             let sendedMsg;
             const rNum = Math.random();
             if (rNum < 0.35) {//cocolastic
-             sendedMsg = await message.channel.send(responseText);
+                sendedMsg = await message.channel.send(responseText);
             } else {
-             sendedMsg = await message.reply(responseText);
+                sendedMsg = await message.reply(responseText);
             }
 
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(userMessageContent)) {
