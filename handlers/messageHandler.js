@@ -365,12 +365,12 @@ async function handleMessage(message) {
         }
     }
 
-    if (mesajBiriktirMap.has(message.author.id)) {
-        const userMessageContent = message.content;
-        // await mesajBiriktir(message, userMessageContent);
-        // yazmayiDurdur();
-        // return;
-    }
+    // if (mesajBiriktirMap.has(message.author.id)) {????????? ReferenceError: mesajBiriktirMap is not defined
+    //     const userMessageContent = message.content;
+    //     // await mesajBiriktir(message, userMessageContent);
+    //     // yazmayiDurdur();
+    //     // return;
+    // }
 
 
     // if (!userMessageContent && !requiredReply && !mesajBiriktirMap.has(message.author.id)) {
