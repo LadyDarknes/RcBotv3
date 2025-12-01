@@ -354,7 +354,7 @@ async function handleMessage(message) {
         // Eğer bot mentionlandı veya mesaja cevap ise ve içerik varsa, mesajları biriktir
         try {
         if (isMentioned || isReplyToBot) {
-        biriktirMesaj(message, userMessageContent);
+        // biriktirMesaj(message, userMessageContent);? nceError: biriktirMesaj is not defined
         return;
     }
             // mesaj biriktirici zaman aşımı ile toplu yanıt verecek, burada daha fazla işlem yapma
