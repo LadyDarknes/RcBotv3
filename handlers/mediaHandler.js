@@ -1,4 +1,4 @@
-const { client, API_KEYS, sohbetGecmisi, MAX_GECMIS_MESAJ, modelName, GoogleGenerativeAI } = require('../config/config');
+const { client, API_KEYS, sohbetGecmisi, MAX_GECMIS_MESAJ, modelName, GoogleGenAI } = require('../config/config');
 const { yazmayaBasla, yazmayiDurdur } = require('../utils/helpers');
 const { createPrompt } = require('../ai/aiHandler');
 const { axios, fs, ffmpeg } = require('../config/config');
@@ -91,11 +91,13 @@ async function handleAttachments(message) {
             let lastError = null;
             
             for (const [index, key] of API_KEYS.entries()) {
-                const genAI = new GoogleGenerativeAI(key);
-                const model = genAI.getGenerativeModel({ model: modelName });
+                const ai = new GoogleGenAI({ apiKey: key });
                 try {
-                    const result = await model.generateContent({ contents: CMBconts });
-                    const aiResponse = result?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    const result = await ai.models.generateContent({
+                        model: modelName,
+                        contents: CMBconts
+                    });
+                    const aiResponse = result?.text;
                     if (aiResponse) {
                         let history = sohbetGecmisi.get(message.channel.id) || [];
                         history.push({ 

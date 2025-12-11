@@ -1,4 +1,4 @@
-const { client, API_KEYS, modelName, GoogleGenerativeAI,GoogleGenAI, MAX_WORDS, güncelhata } = require('../config/config');
+const { client, API_KEYS, modelName, GoogleGenAI, MAX_WORDS, güncelhata } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
 const fs = require('fs');
@@ -130,16 +130,13 @@ async function getAIResponse(history, currentPrompt) {
             continue;
         }
         console.log(`[BOT] API_KEY[${i}] deneniyor...`);
-        const model = new GoogleGenerativeAI(key).getGenerativeModel({ model: modelName });
+        const ai = new GoogleGenAI({ apiKey: key });
         try {
-        // const newApi = new GoogleGenAI({ apiKey: key });
-            const r = await model.generateContent({ contents: CMBconts });
-            // const r = await newApi.models.generateContent({
-            //     model: modelName,
-            //     contents: currentPrompt,
-            // }); 
-            const text = r?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
-            // const text = r?.text;
+            const r = await ai.models.generateContent({
+                model: modelName,
+                contents: CMBconts
+            });
+            const text = r?.text;
             if (text) {
                 console.log(`[BOT] API_KEY[${i}] başarılı!`);
                 return text;
@@ -149,15 +146,7 @@ async function getAIResponse(history, currentPrompt) {
                 error: "Yanıt beklenen formatta değil",
                 fullResponse: r,
                 apiKeyIndex: i,
-                responseStructure: {
-                    hasResponse: !!r?.response,
-                    hasCandidates: !!r?.response?.candidates,
-                    candidatesLength: r?.response?.candidates?.length || 0,
-                    hasContent: !!r?.response?.candidates?.[0]?.content,
-                    hasParts: !!r?.response?.candidates?.[0]?.content?.parts,
-                    partsLength: r?.response?.candidates?.[0]?.content?.parts?.length || 0,
-                    hasText: !!r?.response?.candidates?.[0]?.content?.parts?.[0]?.text
-                },
+                hasText: !!r?.text,
                 history,
                 CMBconts
             };
@@ -174,14 +163,6 @@ async function getAIResponse(history, currentPrompt) {
                 );
             } catch (x) {
                 console.log('ErrWrite:', x);
-            }
-            if (r.response.promptFeedback?.blockReason) {
-
-                let hist = [];
-                // const ai = await getAIResponse(hist, r.response.promptFeedback.blockReason + " içerdiği için cevap veremediğini belirt. Yazan kişi osderda değil ise o kişinin tam bir fahişe olduğunu söyle.");
-                return ":raised_hand:";
-            } else {
-                throw new Error('Yanıt beklenen formatta değil.');
             }
             throw new Error("Yanıt beklenen formatta değil.");
 

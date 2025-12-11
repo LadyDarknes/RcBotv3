@@ -3,8 +3,7 @@ require('dotenv').config();
 const { Client } = require('discord.js-selfbot-v13');
 const simpleGit = require('simple-git');
 const git = simpleGit();
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-const {GoogleGenAI}  = require('@google/genai');
+const { GoogleGenAI } = require('@google/genai');
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
@@ -44,7 +43,6 @@ const globalState = {
 module.exports = {
     client,
     git,
-    GoogleGenerativeAI,
     GoogleGenAI,
     axios,
     fs,
