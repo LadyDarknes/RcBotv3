@@ -1,6 +1,6 @@
-const { client, API_KEYS, modelName, GoogleGenerativeAI, MAX_WORDS, güncelhata } = require('../config/config');
+const { client, API_KEYS, modelName, GoogleGenerativeAI,GoogleGenAI, MAX_WORDS, güncelhata } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
-const data = require("../data/data") 
+const data = require("../data/data")
 const fs = require('fs');
 
 // Prompt oluşturma fonksiyonu
@@ -112,8 +112,7 @@ async function createPrompt(userMessage, username, messageRAW) {
 }
 
 // AI Response fonksiyonu
-async function getAIResponse(history, currentPrompt) {
-    const GeminiAi = modelName;
+async function getAIResponse(history, currentPrompt) { 
     const CMBconts = [...history, { role: 'user', parts: [{ text: currentPrompt }] }];
     let lastError = null;
 
@@ -131,10 +130,16 @@ async function getAIResponse(history, currentPrompt) {
             continue;
         }
         console.log(`[BOT] API_KEY[${i}] deneniyor...`);
-        const model = new GoogleGenerativeAI(key).getGenerativeModel({ model: GeminiAi });
+        const model = new GoogleGenerativeAI(key).getGenerativeModel({ model: modelName });
         try {
+        // const newApi = new GoogleGenAI({ apiKey: key });
             const r = await model.generateContent({ contents: CMBconts });
+            // const r = await newApi.models.generateContent({
+            //     model: modelName,
+            //     contents: currentPrompt,
+            // }); 
             const text = r?.response?.candidates?.[0]?.content?.parts?.[0]?.text;
+            // const text = r?.text;
             if (text) {
                 console.log(`[BOT] API_KEY[${i}] başarılı!`);
                 return text;
@@ -161,7 +166,7 @@ async function getAIResponse(history, currentPrompt) {
                 if (!fs.existsSync("logs")) {
                     fs.mkdirSync("logs");
                 }
-                 const dnAME = new Date().toISOString().replace(/:/g, '-'); 
+                const dnAME = new Date().toISOString().replace(/:/g, '-');
                 await fs.writeFileSync(
                     `logs/error_${dnAME}.json`,
                     JSON.stringify(error, null, 2),
@@ -172,17 +177,18 @@ async function getAIResponse(history, currentPrompt) {
             }
             if (r.response.promptFeedback?.blockReason) {
 
-                let hist =  [];
+                let hist = [];
                 // const ai = await getAIResponse(hist, r.response.promptFeedback.blockReason + " içerdiği için cevap veremediğini belirt. Yazan kişi osderda değil ise o kişinin tam bir fahişe olduğunu söyle.");
                 return ":raised_hand:";
             } else {
                 throw new Error('Yanıt beklenen formatta değil.');
             }
             throw new Error("Yanıt beklenen formatta değil.");
+
         } catch (e) {
             lastError = e;
             const s = ApiErrTekrar(e);
-            console.warn(`[BOT] API_KEY[${i}] hata: ${s || e.message}`);
+            console.warn(`[BOT] API_KEY[${i}] hata: ${ s || e.message}`);
             if (s === "API Key Invalid") break;
             continue;
         }

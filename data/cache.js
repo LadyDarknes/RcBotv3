@@ -52,6 +52,7 @@ async function updateGuild() {
     const shuffledEmojis = emojiArray.sort(() => Math.random() - 0.5);
     
     const emojis = shuffledEmojis.map(am => {
+        if(am.animated) return;
         const typ = am.animated ? "Nitro gerekiyor." : "Nitro Gerektirmiyor. Kesinlikle kullan.";
         return `,${am.toString()} (${typ})`;
     }).join(', ');

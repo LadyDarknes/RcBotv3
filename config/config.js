@@ -4,6 +4,7 @@ const { Client } = require('discord.js-selfbot-v13');
 const simpleGit = require('simple-git');
 const git = simpleGit();
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const {GoogleGenAI}  = require('@google/genai');
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
@@ -26,8 +27,8 @@ const MAX_GECMIS_MESAJ = 220;
 const sohbetGecmisi = new Map();
 
 // Modeli hızlı değiştirmek için
-const modelName = "gemini-2.5-pro";
-const güncelhata = "Arena breakout ve Marvel Rivals hilelerinde bazı kullanıcılar çalışmamasını raporlandı.";
+const modelName = "gemini-2.5-flash";
+const güncelhata = "Yok";
 
 // Delay system
 const MIN_DELAY = 600;
@@ -44,6 +45,7 @@ module.exports = {
     client,
     git,
     GoogleGenerativeAI,
+    GoogleGenAI,
     axios,
     fs,
     path,
