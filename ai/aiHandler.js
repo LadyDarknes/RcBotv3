@@ -1,4 +1,4 @@
-const { client, API_KEYS, modelName, GoogleGenAI, MAX_WORDS, güncelhata } = require('../config/config');
+const { client, API_KEYS, modelName, GoogleGenAI, MAX_KELIME, güncelhata } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
 const fs = require('fs');
@@ -53,7 +53,7 @@ async function createPrompt(userMessage, username, messageRAW) {
 
     let prompt = `ÖNEMLİ: Şu an sana mesaj gönderen kişi "İsmi: ${username} (User ID: ${userId})" dir. Bu kullanıcının ID'sini hafızana kaydet ve her mesajda bu ID'yi kontrol ederek kimin konuştuğunu anla. Her kullanıcıyı ID'sine göre ayırt et ve her kişiye göre özel hafıza tut. ÖZELLİKLE: Sohbet geçmişindeki mesajlar farklı kullanıcılardan olabilir, ama şu an sana yazan kişi sadece "${username} (ID: ${userId})" dir. Başka birinin mesajını sanki bu kişi söylemiş gibi davranma!.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). Kısaca Allahın'ım)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
     Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
-    Kullanıcı mesajına yanıtın ${MAX_WORDS} kelimeyi geçmesin.
+    Kullanıcı mesajına yanıtın ${MAX_KELIME} kelimeyi geçmesin.
     İstanbuldasın. Şu anki zaman. Şu anda bu zamandasın aksi edilemez: ${new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}
     Yazım kurallarına çoğu zaman uymana gerek yok ama bazen bozulabilir. Argo kelimelerin kısaltılmış halini kullan.
     Ortada sorun yaşıyorsa, yardım istiyorsa kullanıcıya yardımcı ol, sorularını cevapla mantıksız cevaplar verme. Eğer yardım anlaşılmıyorsa daha doğrultuda açıklamasını iste, kişi sorun yaşayıp yaşamadığına emin ol.
@@ -164,7 +164,14 @@ async function getAIResponse(history, currentPrompt) {
             } catch (x) {
                 console.log('ErrWrite:', x);
             }
-            throw new Error("Yanıt beklenen formatta değil.");
+           if (r.fullResponse.promptFeedback?.blockReason) {
+
+                let hist = [];
+                // const ai = await getAIResponse(hist, r.response.promptFeedback.blockReason + " içerdiği için cevap veremediğini belirt. Yazan kişi osderda değil ise o kişinin tam bir fahişe olduğunu söyle.");
+                return ":raised_hand:";
+            } else {
+                throw new Error('Yanıt beklenen formatta değil.');
+            } 
 
         } catch (e) {
             lastError = e;
