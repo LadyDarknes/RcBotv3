@@ -21,7 +21,7 @@ const API_KEYS = [
     process.env.GEMINI_API_KEY_3
 ];
 const HEDEF_KANAL_ID = process.env.CHANNEL_ID;
-const MAX_KELIME = 120;
+const MAX_KELIME = 70;
 const MAX_GECMIS_MESAJ = 220;
 const sohbetGecmisi = new Map();
 
