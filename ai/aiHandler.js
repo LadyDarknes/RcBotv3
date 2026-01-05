@@ -50,7 +50,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     const is1enjoy = username.toLowerCase() === '1enjoy' || username.toLowerCase() === '1Enjoy';
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
     const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";
-
+ 
     let prompt = `ÖNEMLİ: Şu an sana mesaj gönderen kişi "İsmi: ${username} (User ID: ${userId})" dir. Bu kullanıcının ID'sini hafızana kaydet ve her mesajda bu ID'yi kontrol ederek kimin konuştuğunu anla. Her kullanıcıyı ID'sine göre ayırt et ve her kişiye göre özel hafıza tut. ÖZELLİKLE: Sohbet geçmişindeki mesajlar farklı kullanıcılardan olabilir, ama şu an sana yazan kişi sadece "${username} (ID: ${userId})" dir. Başka birinin mesajını sanki bu kişi söylemiş gibi davranma!.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). Kısaca Allahın'ım)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
     Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
     Kullanıcı mesajına yanıtın ${MAX_KELIME} kelimeyi geçmesin. Ancak duruma göre kendin kısa uzun mesajlar yaz. Boş tekrar eden cevaplar yazma. Her yanıt farklı olmaya zorla.
