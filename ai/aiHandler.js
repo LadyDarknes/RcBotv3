@@ -163,7 +163,7 @@ async function getAIResponse(history, currentPrompt) {
             } catch (x) {
                 console.log('ErrWrite:', x);
             }
-           if (r.fullResponse.promptFeedback?.blockReason) {
+            if (r.promptFeedback?.blockReason) {
 
                 let hist = [];
                 // const ai = await getAIResponse(hist, r.response.promptFeedback.blockReason + " içerdiği için cevap veremediğini belirt. Yazan kişi osderda değil ise o kişinin tam bir fahişe olduğunu söyle.");

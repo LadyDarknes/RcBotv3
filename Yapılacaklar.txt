@@ -1,0 +1,2 @@
+- Kişiye özel chat log
+- tüm güncel ufak hatalar fix
