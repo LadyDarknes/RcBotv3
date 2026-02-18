@@ -279,7 +279,6 @@ async function handleMessage(message) {
             requiredReply = true;
         }
     }
-
     // Attachments işleme
     if (message.attachments.size > 0) {
         const handled = await handleAttachments(message);
@@ -289,6 +288,8 @@ async function handleMessage(message) {
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
     const userMessageContent = message.content.replace(botMention, '').trim();
+    const isTrustedWord = (/selam|mal|salak|enayi|merhaba|hi/i.test(userMessageContent))
+    if (isTrustedWord) requiredReply = true;
     let isReplyToBot = false;
     if (message.reference) {
         try {
