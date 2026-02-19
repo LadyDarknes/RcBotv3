@@ -288,7 +288,7 @@ async function handleMessage(message) {
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
     const userMessageContent = message.content.replace(botMention, '').trim();
-    const isTrustedWord = (/selam|mal|salak|enayi|merhaba|hi/i.test(userMessageContent))
+    const isTrustedWord = (/selam|mal|salak|enayi|merhaba|hi|napıyonuz|napıyorsunuz|nasılsınız|hello|mrb|merhaba|/i.test(userMessageContent))
     if (isTrustedWord) requiredReply = true;
     let isReplyToBot = false;
     if (message.reference) {
