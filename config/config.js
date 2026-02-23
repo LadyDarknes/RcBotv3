@@ -59,7 +59,7 @@ module.exports = {
     globalState,
     güncelhata
 };
-const güncelbilgiler = "RC Free Triggerbot:  Konfigürasyon Bilgisi
+const güncelbilgiler = `RC Free Triggerbot:  Konfigürasyon Bilgisi
 CFG
 Konfigürasyon dosya yolu
 C:\Windows\System32\cfg.txt
@@ -95,4 +95,4 @@ Name Tag[N]
 Tracers[Z]
 RCFree OrbWalker Script:
 Seçili tuşa varsayılan 'C' basılı tutulduğunda kite atar. Kite atmayı açıklarsın.
-";
+`;
