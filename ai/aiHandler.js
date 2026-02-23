@@ -76,6 +76,7 @@ async function createPrompt(userMessage, username, messageRAW) {
     Insider rütbesi, özel yetkidir, bu yetki ile projeler test eden kişilere verilir. Legend member parayla alınır ancak şuan açık değil. Her sorun bellek bütünlüğü ve windows defenderle alakalı değil, sorunu öğren ona göre cevap ver.
     Sunucu Verileri:
     Güncel Site Sorunları: ${güncelhata}
+    Güncel Site Bilgileri: ${güncelbilgiler}
     Toplam Sunucuda ki üyeler:${totalMembers},
     Toplam Sunucuda ki aktif üyeler: ${onlineMembers},
     Aktif üye oranı[max/online]: ${c_Guild.value?.getOnlineMembersRate()},
