@@ -26,7 +26,7 @@ const MAX_GECMIS_MESAJ = 220;
 const sohbetGecmisi = new Map();
 
 // Modeli hızlı değiştirmek için
-const modelName = "gemini-2.5-flash";
+const modelName = "gemini-flash-latest";
 const güncelhata = "Yok";
 // Delay system
 const MIN_DELAY = 600;
