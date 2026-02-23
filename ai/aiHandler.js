@@ -1,4 +1,4 @@
-const { client, API_KEYS, modelName, GoogleGenAI, MAX_KELIME, güncelhata } = require('../config/config');
+const { client, API_KEYS, modelName, GoogleGenAI, MAX_KELIME, güncelhata,güncelbilgiler } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
 const fs = require('fs');
