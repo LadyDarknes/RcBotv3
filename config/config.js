@@ -42,12 +42,10 @@ const globalState = {
 const güncelbilgiler = `RC Free Triggerbot:  Konfigürasyon Bilgisi
 CFG
 Konfigürasyon dosya yolu
-C:\Windows\System32\cfg.txt
-veya c:\Winmdows\cfg.txt de olabilir. Gerçek konum konsolda yazar.
+C:\\Windows\\System32\\cfg.txt
+veya c:\\Winmdows\\cfg.txt de olabilir. Gerçek config dosya konumu konsolda yazar.
 Nasıl düzenlenir?
-
 Konfigürasyonu düzenlemek için Notepad'i yönetici olarak başlatmanız ve ardından C:\Windows\System32\cfg.txt dosyasını açmanız yeterlidir.
-
 Uyumluluk
 Tüm Windows sürümlerinde çalışır. (Windows 10, 11)
 Güvenlik Notu
