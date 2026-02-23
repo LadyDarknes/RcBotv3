@@ -441,7 +441,7 @@ async function handleMessage(message) {
                     const l = Date.now() - message.createdTimestamp;
                     const p = Math.round(client.ws.ping);
                     const m = `Net Gecikme: ${l}ms, API Gecikmesi: ${p}ms`;
-                    const ai = await getAIResponse(history, await createPrompt(`${userMessageContent}\nSenin(kendinin) Ping ölçümü saniye cinsinden hepsini ver: [${m}]`, message.author.username, message));
+                    const ai = await getAIResponse(history, await createPrompt(`${userMessageContent}\nSenin(kendinin) Ping ölçümü saniye cinsine çevir ve hepsini ver: ${m}`, message.author.username, message));
                     await sendedMsg.edit(ai);
                 } catch (err) { console.log('Ping edit hatası:', err); }
             }
