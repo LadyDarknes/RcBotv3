@@ -39,26 +39,6 @@ const globalState = {
     yazmaInterval: null
 };
 
-module.exports = {
-    client,
-    git,
-    GoogleGenAI,
-    axios,
-    fs,
-    path,
-    ffmpeg,
-    DISCORD_TOKEN,
-    ME,
-    API_KEYS,
-    HEDEF_KANAL_ID,
-    MAX_KELIME,
-    MAX_GECMIS_MESAJ,
-    sohbetGecmisi,
-    modelName,
-    MIN_DELAY,
-    globalState,
-    güncelhata
-};
 const güncelbilgiler = `RC Free Triggerbot:  Konfigürasyon Bilgisi
 CFG
 Konfigürasyon dosya yolu
@@ -96,3 +76,25 @@ Tracers[Z]
 RCFree OrbWalker Script:
 Seçili tuşa varsayılan 'C' basılı tutulduğunda kite atar. Kite atmayı açıklarsın.
 `;
+
+module.exports = {
+    client,
+    git,
+    GoogleGenAI,
+    axios,
+    fs,
+    path,
+    ffmpeg,
+    DISCORD_TOKEN,
+    ME,
+    API_KEYS,
+    HEDEF_KANAL_ID,
+    MAX_KELIME,
+    MAX_GECMIS_MESAJ,
+    sohbetGecmisi,
+    modelName,
+    MIN_DELAY,
+    globalState,
+    güncelhata,
+    güncelbilgiler
+};
