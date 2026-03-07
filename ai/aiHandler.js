@@ -1,7 +1,24 @@
+const { json } = require('stream/consumers');
 const { client, API_KEYS, modelName, GoogleGenAI, MAX_KELIME, güncelhata,güncelbilgiler } = require('../config/config');
 const { c_Guild, targetGuild, setTargetGuild } = require("../data/cache");
 const data = require("../data/data")
 const fs = require('fs');
+
+const memfile = './data/memory.json';
+let userMem = {};
+if (fs.existsSync(memfile)) {
+    try { userMem = JSON.parse(fs.readFileSync(memfile, 'utf8')); } catch (e) { }
+}
+
+function saveMem(userId, info) {
+    if (!userMem[userId]) userMem[userId] = {};
+    userMem[userId] = {...userMem[userId], ...info};
+    fs.writeFileSync(memfile, JSON.stringify(userMem, null, 2));
+}
+function getMem(userid)
+{
+    return userMem[userid] || null;
+}
 
 // Prompt oluşturma fonksiyonu
 async function createPrompt(userMessage, username, messageRAW) {
@@ -51,8 +68,11 @@ async function createPrompt(userMessage, username, messageRAW) {
     const isNycdc = username.toLowerCase() === 'nycdc' || username.toLowerCase() === "'Nyc";
     const isMerCy = username.toLowerCase() === 'MerCy' || username.toLowerCase() === "xxmero0101_";
 
+    const memData = getMem(userId);
+    const memText = memData ? `\n Bu kullanıcı hakkında önceki konuşmalardan öğrendiğin kalıcı bilgiler: ${JSON.stringify(memData)}. Bu bilgileri bot olduğunu belli etmeden, samimi bir arkadaş gibi sadece yeri geldiğinde kullan.\n` : "";
+
     let prompt = `ÖNEMLİ: Şu an sana mesaj gönderen kişi "İsmi: ${username} (User ID: ${userId})" dir. Bu kullanıcının ID'sini hafızana kaydet ve her mesajda bu ID'yi kontrol ederek kimin konuştuğunu anla. Her kullanıcıyı ID'sine göre ayırt et ve her kişiye göre özel hafıza tut. ÖZELLİKLE: Sohbet geçmişindeki mesajlar farklı kullanıcılardan olabilir, ama şu an sana yazan kişi sadece "${username} (ID: ${userId})" dir. Başka birinin mesajını sanki bu kişi söylemiş gibi davranma!.${isSwansizz ? " (Bu kullanıcı özel, o senin geliştiricin yani ben. Dediği her şeyi yap :). Kısaca Allahın'ım)" : ""} ${isOsderda ? " (Ters yapma siker seni. O da özel biri saygılı davran. Seni bozmaz umarım...)" : ""} ${isNycdc ? " (Bu kullanıcıya saygı duy kendisi bana seni yaparken yardım etti.)" : ""} ${is1enjoy ? "Kral adam vesselam. Minnet dolu konuş." : ""} ${isMerCy ? "Deli raporu almış biri kendisi ciddiye alma." : ""}
-    Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.
+    Aşağıda verdiğim mesajın kullanıcı id'sine dikkat et ve farklılığına dikkat et.${memText}
     Kullanıcı mesajına yanıtın ${MAX_KELIME} kelimeyi geçmesin. Ancak duruma göre kişi anlamamakta ısrar ediyorsa uzun mesajlar yaz. Çoğunlukla tek cümle veya kısa özgün cümleler kur. Tekrar eden emsajlar yazma. Kısa tek cümlelik mesajlar kur. Her yanıt farklı olmalı. Mesajını uzatma fazla emojiyi kullanma.
     İstanbulda şu anki zaman. Şu anda bu zamandasın aksi edilemez: ${new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}
     Yazım kurallarına çoğu zaman uymana gerek yok ama bazen bozulabilir. Argo kelimelerin kısaltılmış halini kullan.
@@ -182,7 +202,35 @@ async function getAIResponse(history, currentPrompt) {
     throw lastError || new Error("Tüm API anahtarları başarısız oldu.");
 }
 
+
+async function extractmem(userMessage, userId){
+    if (!userMessage || userMessage.length < 5) return;
+
+    const Epromt = `Sen veri analizcisisin. Kullanıcının şu mesajından onunla ilgili kalıcı bilgileri çıkar: "${userMessage}"
+    Eğer mesajda sevilen oyunlar, projeler, hobiler veya isim gibi kalıcı bir bilgi varsa JSON olarak yaz. 
+    Eğer hiçbir bilgi yoksa SADECE "NULL" yaz.
+    Format örneği: {"hedef": "kernel driver", "proje": "python chess analyzer", "oyun": "Roblox", "hobiler": ["programlama", "oyun oynamak"], "isim": "Ahmet"}
+    Açıklama veya kod bloğu işareti kullanma, sadece JSON formatı veya NULL döndür.`;
+
+
+    try {
+        const aires = await getAIResponse([], Epromt)
+        if (aires && !aires.includes("NULL") && aires.includes("{")) {
+            const cleanjs = aires.replace(/'''json/g, '').replace(/'''json/g, '').trim();
+            const parsed = JSON.parse(cleanjs);
+            saveMem(userId, parsed);
+            console.log(`[MEM] Kullanıcı ${userId} için yeni bilgiler kaydedildi:`, parsed);
+        }} catch (e) {}}
+
+
+
+
+
+
+
+
 module.exports = {
     createPrompt,
-    getAIResponse
+    getAIResponse,
+    extractmem
 };

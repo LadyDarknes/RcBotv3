@@ -1,6 +1,6 @@
 const { client, HEDEF_KANAL_ID, sohbetGecmisi, MAX_KELIME, MAX_GECMIS_MESAJ, modelName, MIN_DELAY, globalState } = require('../config/config');
 const { yazmayaBasla, yazmayiDurdur, bekle } = require('../utils/helpers');
-const { createPrompt, getAIResponse } = require('../ai/aiHandler');
+const { createPrompt, getAIResponse, extractmem} = require('../ai/aiHandler');
 const { handleAttachments } = require('./mediaHandler');
 const commandHandlers = require('../commands/commandHandlers');
 const data = require("../data/data")
@@ -178,6 +178,7 @@ async function TopluCevap(uid) {
         history.push({ role: "model", parts: [{ text: aiResponse }] });
         sohbetGecmisi.set(data.lastMessage.channel.id, history);
         await data.lastMessage.reply(aiResponse);
+        extractmem(aiResponse, data.lastMessage.author.id);
     } catch (e) {
         console.log(e);
     } finally {
@@ -414,9 +415,9 @@ async function handleMessage(message) {
 
         const currentPrompt = await createPrompt(userMessageContent, message.author.username, message);
         const aiResponse = await getAIResponse(history, currentPrompt);
-
         history.push({ role: 'user', parts: [{ text: userMessageContent }] });
         history.push({ role: 'model', parts: [{ text: aiResponse }] });
+        
 
         if (history.length > MAX_GECMIS_MESAJ * 2) {
             history = history.slice(2);
@@ -442,6 +443,8 @@ async function handleMessage(message) {
             } else {
                 sendedMsg = await message.reply(responseText);
             }
+
+            extractmem(aiResponse, message.author.id);
 
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(userMessageContent)) {
                 try {
