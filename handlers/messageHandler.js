@@ -185,11 +185,6 @@ async function TopluCevap(uid) {
     }
 }
 
-
-
-
-
-
 // DM fonksiyonu
 async function handleDMCommand(message, userMessageContent) {
     const mention = message.mentions.users.first();
@@ -261,25 +256,25 @@ async function handleMessage(message) {
         await commandHandlers.handleGetCachesCommand(message, cache.getUserListString())
         return;
     }
-    var requiredReply = false;
+ let requiredReply = false;
     if (data.MessageList.has(message.author.id)) {
         const info = data.MessageList.get(message.author.id);
-        if (info && message.channel.id === info.channel) {
+        if (info && message.channel.id === info.channelId) {
             const now = Date.now();
-            const elapsed = now - info.time;
+            const elapsed = now - info.timestamp;
             const limit = 2 * 60 * 1000;
             if (/teşekkür|sağ ol|eyvallah|görüş|okeydir|tamamdır|eyv|anlaşıldı|bye|okey|iyi geceler|bb|by|sg|bay|eyw|thank/.test(message.content.toLowerCase())
                 || (elapsed > limit)) {//brain
                 data.MessageList.delete(message.author.id);
+                requiredReply = false;
             } else {
-                info.time = now;
+                info.timestamp = now;
                 data.MessageList.set(message.author.id, info);
+                requiredReply = true;
             }
-
-            requiredReply = true;
         }
     }
-    // Attachments işleme
+
     if (message.attachments.size > 0) {
         const handled = await handleAttachments(message);
         if (handled) return;
@@ -288,8 +283,8 @@ async function handleMessage(message) {
     const botMention = new RegExp(`<@!?${client.user.id}>`);
     const isMentioned = message.content.match(botMention);
     const userMessageContent = message.content.replace(botMention, '').trim();
-    const isTrustedWord = (/selam|mal|salak|enayi|merhaba|hi|napıyonuz|napıyorsunuz|nasılsınız|hello|mrb|merhaba|nabersiniz/i.test(userMessageContent))
-    if (isTrustedWord) requiredReply = true;
+//  const isTrustedWord = (/selam|mal|salak|enayi|merhaba|hi|napıyonuz|napıyorsunuz|nasılsınız|hello|mrb|merhaba|nabersiniz/i.test(userMessageContent));
+
     let isReplyToBot = false;
     if (message.reference) {
         try {
@@ -300,6 +295,18 @@ async function handleMessage(message) {
         }
     }
 
+    if (isMentioned || isReplyToBot) {
+        requiredReply = true;
+        data.MessageList.set(message.author.id, {
+            channelId: message.channel.id,
+            timestamp: Date.now()
+        });
+    }
+
+    if (!requiredReply) {
+        yazmayiDurdur();
+        return;
+    }
     // Kolektör TTL temizliği: uzun süre aktivite yoksa düşür 
     // const existingCollector = mesajBiriktirMap.get(message.author.id);
     // if (existingCollector && (Date.now() - existingCollector.lastActivityAt) > (5 * 60 * 1000)) {
