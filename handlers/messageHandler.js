@@ -444,7 +444,10 @@ async function handleMessage(message) {
                 sendedMsg = await message.reply(responseText);
             }
 
-            extractmem(aiResponse, message.author.id);
+            setTimeout(() => {
+        extractmem(message.content, message.author.id);
+    }, 5000);
+
 
             if (/ping|gecikme|ölç|latency|süre|delay/i.test(userMessageContent)) {
                 try {

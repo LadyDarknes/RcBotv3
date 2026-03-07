@@ -204,8 +204,7 @@ async function getAIResponse(history, currentPrompt) {
 
 
 async function extractmem(userMessage, userId){
-    if (!userMessage || userMessage.length < 5) return;
-
+if (!userMessage || userMessage.length < 10) return;
     const Epromt = `Sen veri analizcisisin. Kullanıcının şu mesajından onunla ilgili kalıcı bilgileri çıkar: "${userMessage}"
     Eğer mesajda sevilen oyunlar, projeler, hobiler veya isim gibi kalıcı bir bilgi varsa JSON olarak yaz. 
     Eğer hiçbir bilgi yoksa SADECE "NULL" yaz.
