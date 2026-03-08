@@ -219,7 +219,8 @@ if (!userMessage || userMessage.length < 10) return;
             const parsed = JSON.parse(cleanjs);
             saveMem(userId, parsed);
             console.log(`[MEM] Kullanıcı ${userId} için yeni bilgiler kaydedildi:`, parsed);
-        }} catch (e) {console.warn(`[MEM] Kullanıcı ${userId} için bilgi çıkarılırken hata:`, e.message);}}
+        }
+        } catch (e) {}}
 
 
 
