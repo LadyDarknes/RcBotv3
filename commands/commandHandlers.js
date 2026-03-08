@@ -56,6 +56,7 @@ async function handleAi(message) {
         if (isPermUser)
         {
             globalState.aiOn = !globalState.aiOn;
+            await message.reply(`AI ${globalState.aiOn ? 'açıldı' : 'kapatıldı'}.`);
         }
         else
         {
