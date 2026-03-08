@@ -1,9 +1,16 @@
 @echo off
 cd /d "%~dp0"
-set /p n=31:
-echo --- Güncellemeler çekiliyor ---
+
+echo --- Yerel hafıza (memory.json) geçici olarak saklanıyor ---
+git stash push data/memory.json
+
+echo --- Güncellemeler GitHub'dan çekiliyor ---
 git pull --rebase
 
+echo --- Hafıza dosyası geri yükleniyor ---
+git stash pop
+
+set /p n=Commit Mesajı Gir: 
 echo --- Değişiklikler ekleniyor ---
 git add .
 
