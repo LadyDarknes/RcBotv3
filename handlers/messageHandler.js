@@ -178,7 +178,7 @@ async function TopluCevap(uid) {
         history.push({ role: "model", parts: [{ text: aiResponse }] });
         sohbetGecmisi.set(data.lastMessage.channel.id, history);
         await data.lastMessage.reply(aiResponse);
-        extractmem(aiResponse, data.lastMessage.author.id);
+        extractmem(fullText, data.lastMessage.author.id);
     } catch (e) {
         console.log(e);
     } finally {

@@ -215,11 +215,11 @@ if (!userMessage || userMessage.length < 10) return;
     try {
         const aires = await getAIResponse([], Epromt)
         if (aires && !aires.includes("NULL") && aires.includes("{")) {
-            const cleanjs = aires.replace(/'''json/g, '').replace(/'''json/g, '').trim();
+            const cleanjs = aires.replace(/```json/gi, '').replace(/```/g, '').trim();
             const parsed = JSON.parse(cleanjs);
             saveMem(userId, parsed);
             console.log(`[MEM] Kullanıcı ${userId} için yeni bilgiler kaydedildi:`, parsed);
-        }} catch (e) {}}
+        }} catch (e) {console.warn(`[MEM] Kullanıcı ${userId} için bilgi çıkarılırken hata:`, e.message);}}
 
 
 
