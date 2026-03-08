@@ -252,8 +252,8 @@ async function handleMessage(message) {
         await commandHandlers.handleUpdateCommand(message);
         return;
     }
-    if (message.content.toLowerCase() === '!ai') {
-        await commandHandlers.handleToggleAICommand(message);
+    if (message.content.toLowerCase() === '!aibot') {
+        await commandHandlers.handleAi(message);
         return;
     }
     if (message.content.toLowerCase() === 'user cacheler') {
