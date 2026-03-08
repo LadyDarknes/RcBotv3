@@ -252,7 +252,10 @@ async function handleMessage(message) {
         await commandHandlers.handleUpdateCommand(message);
         return;
     }
-
+    if (message.content.toLowerCase() === '!ai') {
+        await commandHandlers.handleToggleAICommand(message);
+        return;
+    }
     if (message.content.toLowerCase() === 'user cacheler') {
         await commandHandlers.handleGetCachesCommand(message, cache.getUserListString())
         return;
@@ -404,6 +407,14 @@ async function handleMessage(message) {
 
 
     try {
+        if (globalState.aiOn === false)
+        {
+            yazmayiDurdur();
+            return;
+        }
+
+
+
         const DTsec = await bekle();
         if (DTsec) {
             // await message.reply("1 sn su iççem...");

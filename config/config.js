@@ -36,7 +36,8 @@ const globalState = {
     yaziyorKanal: null,
     dusunuyor: false,
     yazmaBaslangic: null,
-    yazmaInterval: null
+    yazmaInterval: null,
+    aiOn: true
 };
 
 const güncelbilgiler = `RC Free Triggerbot:  Konfigürasyon Bilgisi

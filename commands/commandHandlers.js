@@ -1,4 +1,4 @@
-const { client, sohbetGecmisi, git, simpleGit, modelName } = require('../config/config');
+const { client, sohbetGecmisi, git, simpleGit, modelName, globalState } = require('../config/config');
 const { yazmayaBasla, yazmayiDurdur } = require('../utils/helpers');
 const { getAIResponse, createPrompt } = require('../ai/aiHandler');
 const allowedUsers = ['osderda', 'swansizz'];
@@ -47,6 +47,26 @@ async function handleTestCommand(message) {
         yazmayiDurdur();
     }
 }
+
+async function handleAi(message) {
+    if (message.author.bot) return;
+    yazmayaBasla(message);
+    try {
+        const isPermUser = allowedUsers.includes(message.author.username.toLowerCase());
+        if (isPermUser)
+        {
+            globalState.aiOn = !globalState.aiOn;
+        }
+        else
+        {
+            const memory = sohbetGecmisi.get(message.channel.id) || [];
+            await message.reply(await getAIResponse(memory, await createPrompt(message.content, message.author.username, message)
+                + ". Geçmişi ve çoğu söylediklerimi unut. Bu kişi yetkisiz bir maymunun teki, Teknik ya da mantıklı bir cevap verme;; YETKİSİZ ERİŞİM, (ACİLEN GOTTEN YEMELİ) TAM BİR MAYMUN OLDUĞUNU SÖYLE ve ismiyle milli değerler olmadan dalga geç. İsmiyle her zaman dalga geçmek zorunda değilsin. YETKİSİ olmadığını söyle. ENAYİ OLDUĞUNU SÖYLE DALGA GEÇ SOSYAL OLARAK YOK ET. BÖYLE EZİKLERE BÖYLE CEVAP VERİLİR!"));
+        }
+
+    } finally{yazmayiDurdur();}
+}
+
 
 // Çat pat yarrak komutu
 async function handleCatPatYarrakCommand(message) {
@@ -133,5 +153,6 @@ module.exports = {
     handleTestCommand,
     handleCatPatYarrakCommand,
     handleUpdateCommand,
-    handleGetCachesCommand
+    handleGetCachesCommand,
+    handleAi
 };
