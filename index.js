@@ -1,9 +1,8 @@
 // ---------------------------Ana Başlatma Dosyası---------------------------
-require('./data/backup');
 const { setupClientEvents, LoginToken } = require('./handlers/clientHandler');
 const { initializeCache } = require('./data/cache');
 const { DISCORD_TOKEN } = require('./config/config');
-
+require('./data/backup');
 // Client eventlerini ayarla
 setupClientEvents();
 
